@@ -48,6 +48,10 @@ def reload() -> bool:
 
 
 def notify(message: str, error: bool = False) -> None:
-    if in_session():
-        icon = "3" if error else "1"
-        subprocess.run(["hyprctl", "notify", icon, "6000", "0", f"cozyland: {message}"], capture_output=True)
+    if not in_session():
+        return
+    if shutil.which("notify-send"):
+        urgency = "critical" if error else "normal"
+        subprocess.run(["notify-send", "-a", "cozyland", "-u", urgency, "cozyland", message], capture_output=True)
+    else:
+        subprocess.run(["hyprctl", "notify", "3" if error else "1", "6000", "0", f"cozyland: {message}"], capture_output=True)
