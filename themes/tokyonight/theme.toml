@@ -1,6 +1,6 @@
 [meta]
 name = "Tokyo Night"
-recommended_styles = { bar = "pill", launcher = "spotlight" }
+recommended_styles = { bar = "minimal", launcher = "minimal" }
 
 [colors]
 bg = "#1a1b26"

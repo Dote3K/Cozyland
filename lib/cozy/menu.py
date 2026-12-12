@@ -153,12 +153,18 @@ class Menu:
             if len(styles) < 2:
                 continue
             current = chosen.get(role, {}).get("style") or tomllib.loads(impl.read_text()).get("default_style")
+            previews = {s: styles_dir / s / "preview.png" for s in styles}
+            grid = all(path.exists() for path in previews.values())
             items.append(Item(
                 f"{role}: {current}", self.i("brush"),
-                children=lambda role=role, styles=styles, current=current: [
-                    Item(s, self.i("check") if s == current else self.i("brush"), self.cozy_cmd("set", f"components.{role}.style", s))
+                children=lambda role=role, styles=styles, current=current, previews=previews, grid=grid: [
+                    Item(f"{s} {self.i('check')}" if grid and s == current else s,
+                         self.i("check") if s == current else self.i("brush"),
+                         self.cozy_cmd("set", f"components.{role}.style", s),
+                         image=str(previews[s]) if grid else None)
                     for s in styles
                 ],
+                extra={"grid": grid},
             ))
         return items or [Item("Every component has a single style for now", self.i("info"), run=lambda: BACK)]
 
