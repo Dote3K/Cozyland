@@ -1,0 +1,6 @@
+default = true
+packages = ["python-gobject", "gtk4"]
+requires = ["launcher"]
+
+[actions]
+edit = "{{ paths.unit_src }}/edit {path} {{ paths.unit }}/note.css"

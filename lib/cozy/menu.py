@@ -12,6 +12,12 @@ from .paths import Paths
 
 # BACK: escape pressed; UP: an entry finished and the parent list should be shown again; AGAIN: redraw this list.
 BACK, QUIT, AGAIN, UP = object(), object(), object(), object()
+
+
+def notes_preview_lines() -> int:
+    from .notes import PREVIEW_LINES
+
+    return PREVIEW_LINES
 EMOJI = Path("/usr/share/rofi-emoji/all_emojis.txt")
 
 
@@ -48,7 +54,8 @@ class Menu:
         return lambda: self.spawn(" ".join([shlex.quote(self.cozy), *map(shlex.quote, args)]))
 
     def choose(self, items: list[Item], prompt: str, grid: bool = False, custom: Callable[[str], object] | None = None,
-               placeholder: str | None = None) -> object:
+               placeholder: str | None = None, lines: int = 1, delete: Callable[[Item], object] | None = None,
+               matching: str | None = None) -> object:
         key = "launcher.grid" if grid and "launcher.grid" in self.actions else "launcher.dmenu"
         rows = []
         for item in items:
@@ -59,14 +66,25 @@ class Menu:
                 text += f"\0meta\x1f{item.meta}"
             rows.append(text)
         command = f"{self.actions[key]} -format 'i|f' -p '{prompt}'"
+        if lines > 1:
+            command += f" -sep $'\\x1e' -eh {lines}"
+        if delete:
+            command += " -kb-delete-entry '' -kb-custom-1 Shift+Delete"
+        if matching:
+            command += f" -matching {matching}"
         command += "" if custom else " -no-custom"
         command += "" if grid else f" -l {min(len(rows), 12) if custom else max(1, min(len(rows), 12))}"
         if placeholder:
             command += f" -theme-str 'entry {{ placeholder: \"{placeholder}\"; }}'"
-        result = subprocess.run(command, shell=True, input="\n".join(rows), text=True, capture_output=True)
+        separator = "\x1e" if lines > 1 else "\n"
+        result = subprocess.run(["bash", "-c", command], input=separator.join(rows), text=True, capture_output=True)
         if result.returncode == 1:
             return BACK
         index, _, typed = result.stdout.rstrip("\n").partition("|")
+        if result.returncode == 10 and delete and index.isdigit():
+            if items[int(index)].extra.get("path"):
+                delete(items[int(index)])
+            return AGAIN
         if result.returncode != 0 or not index.lstrip("-").isdigit():
             return QUIT
         if int(index) < 0:
@@ -74,17 +92,19 @@ class Menu:
         return items[int(index)]
 
     def show(self, items: list[Item] | Callable[[], list[Item]], prompt: str, grid: bool = False,
-             custom: Callable[[str], object] | None = None, placeholder: str | None = None) -> object:
+             custom: Callable[[str], object] | None = None, placeholder: str | None = None,
+             options: dict | None = None) -> object:
         while True:
             current = items() if callable(items) else items
-            chosen = self.choose(current, prompt, grid, custom, placeholder)
+            chosen = self.choose(current, prompt, grid, custom, placeholder, **(options or {}))
             if chosen is AGAIN:
                 continue
             if chosen is BACK or chosen is QUIT:
                 return chosen
             if chosen.children:
                 outcome = self.show(chosen.children, chosen.icon or prompt, grid=chosen.extra.get("grid", False),
-                                    custom=chosen.extra.get("custom"), placeholder=chosen.extra.get("placeholder"))
+                                    custom=chosen.extra.get("custom"), placeholder=chosen.extra.get("placeholder"),
+                                    options=chosen.extra.get("options"))
                 if outcome is QUIT or outcome is None:
                     return QUIT
                 continue
@@ -102,8 +122,12 @@ class Menu:
             Item("Style", self.i("brush"), children=self.styles),
             Item("Modes", self.i("tune"), children=self.modes),
             Item("Modules", self.i("puzzle"), children=self.modules),
-            Item("Notes", self.i("note"), children=self.notes,
-                 extra={"custom": self.add_note, "placeholder": "Type a note and press Enter"}),
+            Item("Notes", self.i("note"), children=self.notes if "notes.edit" in self.actions else None, extra={
+                "custom": self.add_note,
+                "placeholder": "Search   Ctrl+Enter: add as note   Shift+Del: delete",
+                # Fuzzy matching lets a long note match almost anything typed, hiding the "add" path.
+                "options": {"lines": notes_preview_lines(), "delete": self.delete_note, "matching": "normal"},
+            }),
             Item("Utilities", self.i("toolbox"), children=self.utilities),
             Item("Keybinds", self.i("keyboard"), children=self.keybinds),
             Item("Settings", self.i("settings"), children=self.settings),
@@ -171,19 +195,25 @@ class Menu:
     def notes(self) -> list[Item]:
         from . import notes
 
-        return [
-            Item(text, self.i("note"), children=lambda i=i, text=text: [
-                Item("Copy", self.i("clipboard"), run=lambda: subprocess.run(["wl-copy"], input=text.encode())),
-                Item("Delete", self.i("trash"), run=lambda: (notes.delete(i), UP)[1]),
-            ])
-            for i, text in enumerate(notes.load())
-        ]
+        new = Item("New note", self.i("plus"), run=lambda: self.edit_note(notes.new_path()))
+        return [new] + [Item(notes.preview(text), self.i("note"), run=lambda p=path: self.edit_note(p),
+                             extra={"path": path}) for path, text in notes.load()]
+
+    def edit_note(self, path: Path) -> object:
+        import shlex
+
+        # Runs in the foreground so the list comes back, updated, once the editor closes.
+        subprocess.run(self.actions["notes.edit"].replace("{path}", shlex.quote(str(path))), shell=True)
+        return BACK
 
     def add_note(self, text: str) -> object:
         from . import notes
 
         notes.add(text)
         return AGAIN
+
+    def delete_note(self, item: Item) -> None:
+        item.extra["path"].unlink(missing_ok=True)
 
     def keybinds(self) -> list[Item]:
         from .keybinds import rows
@@ -233,7 +263,8 @@ def run(paths: Paths, section: str | None = None) -> int:
         if match is None or match.children is None:
             raise SystemExit(f"cozy: unknown menu section {section!r}")
         menu.show(match.children, match.icon, grid=match.extra.get("grid", False),
-                  custom=match.extra.get("custom"), placeholder=match.extra.get("placeholder"))
+                  custom=match.extra.get("custom"), placeholder=match.extra.get("placeholder"),
+                  options=match.extra.get("options"))
         return 0
     menu.show(items, menu.i("menu"))
     return 0

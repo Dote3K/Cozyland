@@ -1,0 +1,30 @@
+window.cozy-note {
+	background: {{ colors.bg }};
+	border-radius: 0;
+	font-family: "{{ font.mono }}";
+	font-size: {{ font.size }}pt;
+}
+
+.cozy-note .bar {
+	background: {{ colors.surface }};
+	padding: 10px 12px;
+}
+
+.cozy-note .icon {
+	color: {{ colors.primary }};
+}
+
+.cozy-note .hint {
+	color: {{ colors.fg_subtle }};
+}
+
+.cozy-note textview,
+.cozy-note textview text {
+	background: transparent;
+	color: {{ colors.fg }};
+	caret-color: {{ colors.primary }};
+}
+
+.cozy-note textview text selection {
+	background: {{ colors.selection }};
+}

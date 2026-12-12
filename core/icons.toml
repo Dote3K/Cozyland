@@ -79,3 +79,4 @@ info = "\U000f02fd"  # nf-md-information_outline
 color_picker = "\U000f020b"  # nf-md-eyedropper_variant
 region = "\U000f0a6d"  # nf-md-selection_drag
 note = "\U000f11d7"  # nf-md-note_text_outline
+plus = "\U000f0415"  # nf-md-plus
