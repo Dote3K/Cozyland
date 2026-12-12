@@ -1,0 +1,10 @@
+-- Keyboard, mouse and touchpad overrides.
+-- https://wiki.hypr.land/Configuring/Variables/#input
+--
+-- hl.config({
+--     input = {
+--         kb_layout = "us,vn",
+--         kb_options = "grp:alt_shift_toggle",
+--         touchpad = { natural_scroll = false },
+--     },
+-- })

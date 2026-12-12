@@ -1,0 +1,8 @@
+-- Your keybinds. Press SUPER + / to see every bind, yours included.
+-- Give each bind a description so it shows up in that list.
+--
+-- Cozy.bind("SUPER + C", hl.dsp.exec_cmd(Cozy.launch("code")), "[Apps] code editor")
+--
+-- Replace a default bind by unbinding it first:
+-- hl.unbind("SUPER + B")
+-- Cozy.bind("SUPER + B", hl.dsp.exec_cmd(Cozy.launch("firefox")), "[Apps] firefox")

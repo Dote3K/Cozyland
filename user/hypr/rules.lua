@@ -1,0 +1,8 @@
+-- Window, layer and workspace rules.
+-- https://wiki.hypr.land/Configuring/Window-Rules/
+--
+-- hl.window_rule({
+--     name = "kitty-opacity",
+--     match = { class = "^kitty$" },
+--     opacity = "0.95 0.9",
+-- })
