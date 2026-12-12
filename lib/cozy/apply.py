@@ -1,4 +1,5 @@
 import json
+import os
 import shlex
 import shutil
 import subprocess
@@ -228,7 +229,16 @@ def apply(paths: Paths, dry_run: bool = False) -> Result:
         return Result(None, p.warnings, [])
     changes = _switch(paths, target)
     build.prune(paths.state)
+    changes += run_hook(paths, "post-apply", {"COZY_THEME": p.theme, "COZY_BUILD": str(target)})
     return Result(target, p.warnings, changes)
+
+
+def run_hook(paths: Paths, name: str, env: dict[str, str]) -> list[str]:
+    hook = paths.config / "hooks" / name
+    if not hook.is_file() or not os.access(hook, os.X_OK):
+        return []
+    result = subprocess.run([str(hook)], env={**os.environ, **env}, capture_output=True, text=True, timeout=60)
+    return [] if result.returncode == 0 else [f"hook {name} failed ({result.returncode}): {result.stderr.strip()[:200]}"]
 
 
 def rollback(paths: Paths) -> Path:
