@@ -35,6 +35,7 @@ def environment() -> jinja2.Environment:
         hex=lambda c: c,
         strip=lambda c: c.lstrip("#"),
         rgba=_rgba,
+        rgb=lambda c: ", ".join(str(v) for v in to_rgb(c)),
         hypr=_hypr,
         lighten=lambda c, p: _shift(c, p),
         darken=lambda c, p: _shift(c, -p),

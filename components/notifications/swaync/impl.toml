@@ -1,0 +1,11 @@
+packages = ["swaync"]
+default_style = "minimal"
+
+[[services]]
+command = "swaync -c {{ paths.unit }}/config.json -s {{ paths.unit }}/style.css"
+reload = "command:swaync-client --reload-config && swaync-client --reload-css"
+
+[actions]
+toggle = "swaync-client -t -sw"
+dnd = "swaync-client -d -sw"
+clear = "swaync-client -C"

@@ -16,6 +16,7 @@ class FiltersTest(unittest.TestCase):
         self.assertEqual(self.r("{{ c | strip }}", c=c), "7aa2f7")
         self.assertEqual(self.r("{{ c | rgba(0.5) }}", c=c), "rgba(122, 162, 247, 0.5)")
         self.assertEqual(self.r("{{ c | hypr(1) }}", c=c), "rgba(7aa2f7ff)")
+        self.assertEqual(self.r("{{ c | rgb }}", c=c), "122, 162, 247")
         self.assertEqual(self.r("{{ c | mix('#000000', 1) }}", c=c), "#000000")
         self.assertEqual(self.r("{{ '#808080' | lighten(100) }}"), "#ffffff")
         self.assertEqual(self.r("{{ '#808080' | darken(100) }}"), "#000000")

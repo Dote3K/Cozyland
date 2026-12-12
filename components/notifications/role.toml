@@ -1,0 +1,2 @@
+default = "swaync"
+actions = ["toggle", "dnd"]
