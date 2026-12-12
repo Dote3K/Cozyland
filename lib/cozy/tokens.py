@@ -62,7 +62,7 @@ def derive(tokens: dict[str, Any]) -> None:
     c.setdefault("info", c["accent"])
     c.setdefault("selection", mix(c["bg"], c["primary"], 0.3))
     for name in ("primary", "secondary", "accent", "error"):
-        c[f"on_{name}"] = max((c["bg"], c["fg"]), key=lambda fg: contrast(fg, c[name]))
+        c.setdefault(f"on_{name}", max((c["bg"], c["fg"]), key=lambda fg: contrast(fg, c[name])))
     border = c["border_active"]
     c["border_active_first"] = border[0] if isinstance(border, list) else border
 

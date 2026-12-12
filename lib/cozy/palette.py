@@ -227,6 +227,8 @@ def wallpaper_colors(image: Path, mode: str, theme_colors: dict[str, Any], schem
     merged = dict(theme_colors)
     for key in HYBRID_KEYS:
         merged[key] = generated[key]
+        # A theme's hand-picked text color for this background no longer applies to the new one.
+        merged.pop(f"on_{key}", None)
     merged["selection"] = mix(merged["bg"], merged["primary"], 0.3)
     merged["ansi"] = list(merged["ansi"])
     for index, key in ((4, "primary"), (5, "secondary"), (6, "accent"), (12, "primary"), (13, "secondary"), (14, "accent")):
