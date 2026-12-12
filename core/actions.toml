@@ -18,3 +18,6 @@
 "bluetooth.settings" = "uwsm app -- blueman-manager"
 "keyboard.next_layout" = "hyprctl switchxkblayout all next"
 "keybinds.show" = "{{ cozy }} action launcher.close || {{ cozy }} keybinds"
+"menu.open" = "{{ cozy }} action launcher.close || {{ cozy }} menu"
+"menu.wallpaper" = "{{ cozy }} action launcher.close || {{ cozy }} menu wallpaper"
+"menu.theme" = "{{ cozy }} action launcher.close || {{ cozy }} menu theme"
