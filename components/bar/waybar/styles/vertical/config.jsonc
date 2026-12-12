@@ -1,14 +1,51 @@
-{% set right = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
-{% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
-{% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
+{% set bottom = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
+{% if "notifications" in roles %}{% set bottom = bottom + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set bottom = bottom + ["custom/power"] %}{% endif %}
 {
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
-	"position": "{{ options.position }}",
-	"height": 32,
+	"position": "left",
+	"width": 38,
 	"spacing": 0,
 	"reload_style_on_change": false,
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
 	"modules-center": ["clock"],
-	"modules-right": {{ right | tojson }}
+	"modules-right": {{ bottom | tojson }},
+	{# Text that only fits a horizontal bar moves into tooltips or onto two lines. #}
+	"clock": {
+		"format": "{:%H\n%M}",
+		"format-alt": "{:%d\n%m}",
+		"tooltip-format": "<tt>{calendar}</tt>",
+		"justify": "center"
+	},
+	"battery": {
+		"format": "{icon}",
+		"format-charging": "{{ icons.battery_charging }}",
+		"format-plugged": "{{ icons.plugged }}",
+		"format-full": "{{ icons.battery_full }}",
+		"tooltip-format": "{capacity}%  {timeTo}",
+		"format-icons": [
+			"{{ icons.battery_10 }}", "{{ icons.battery_20 }}", "{{ icons.battery_30 }}",
+			"{{ icons.battery_40 }}", "{{ icons.battery_50 }}", "{{ icons.battery_60 }}",
+			"{{ icons.battery_70 }}", "{{ icons.battery_80 }}", "{{ icons.battery_90 }}"
+		],
+		"states": { "warning": 25, "critical": 10 }
+	},
+	"custom/tray-handle": {
+		"format": "{{ icons.chevron_up }}",
+		"tooltip": false,
+		"align": 0.5
+	},
+	"custom/distro": { "align": 0.5 },
+	"custom/notifications": { "align": 0.5 },
+	"custom/power": { "align": 0.5 },
+	"group/tray": {
+		"orientation": "inherit",
+		"drawer": {
+			"transition-duration": 300,
+			"transition-left-to-right": false,
+			"children-class": "tray-child"
+		},
+		"modules": ["custom/tray-handle", "tray"]
+	}
 }

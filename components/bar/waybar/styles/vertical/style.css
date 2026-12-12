@@ -1,26 +1,38 @@
 @import url("file://{{ paths.unit }}/base.css");
 
+/* A slim bar on the left: gives back vertical space on 16:9 laptop screens. */
 window#waybar {
-	background-color: {{ colors.bg }};
+	background-color: {{ colors.bg | rgba(0.92) }};
 	color: {{ colors.fg_muted }};
-	border-{{ 'bottom' if options.position == 'top' else 'top' }}: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-right: {{ deco.border_size }}px solid {{ colors.surface }};
 }
 
 .modules-left,
 .modules-right {
-	padding: 0 6px;
+	padding: 6px 0;
+}
+
+#custom-distro,
+#clock,
+#custom-tray-handle,
+#tray,
+#tray.network,
+#network,
+#pulseaudio,
+#battery,
+#custom-notifications,
+#custom-power {
+	padding: 7px 0;
 }
 
 #workspaces button {
-	padding: 0 8px;
-	border-bottom: {{ deco.border_size }}px solid transparent;
-	transition: color 0.2s ease, border-color 0.2s ease;
+	padding: 3px 0;
 }
 
-#workspaces button.active {
-	border-bottom-color: {{ colors.primary }};
-}
-
-#workspaces button.urgent {
-	border-bottom-color: {{ colors.error }};
+/* Custom modules size to their glyph and sit at the start; a full-width label lets align = 0.5 center them. */
+#custom-distro,
+#custom-tray-handle,
+#custom-notifications,
+#custom-power {
+	min-width: {{ 38 - deco.border_size }}px;
 }

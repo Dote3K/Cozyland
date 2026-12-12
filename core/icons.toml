@@ -81,3 +81,4 @@ region = "\U000f0a6d"  # nf-md-selection_drag
 note = "\U000f11d7"  # nf-md-note_text_outline
 plus = "\U000f0415"  # nf-md-plus
 refresh = "\U000f0450"  # nf-md-refresh
+chevron_up = "\U000f0143"  # nf-md-chevron_up
