@@ -17,4 +17,4 @@
 "network.settings" = "uwsm app -- nm-connection-editor"
 "bluetooth.settings" = "uwsm app -- blueman-manager"
 "keyboard.next_layout" = "hyprctl switchxkblayout all next"
-"keybinds.show" = "{{ cozy }} keybinds"
+"keybinds.show" = "{{ cozy }} action launcher.close || {{ cozy }} keybinds"

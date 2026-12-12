@@ -1,8 +1,10 @@
 packages = ["rofi"]
 default_style = "minimal"
 
+# Hyprland grabs the launcher keybind before rofi sees it, so pressing it again must close rofi here.
 [actions]
-drun = "rofi -show drun -run-command 'uwsm app -- {cmd}' -config {{ paths.unit }}/config.rasi"
-run = "rofi -show run -run-command 'uwsm app -- {cmd}' -config {{ paths.unit }}/config.rasi"
-window = "rofi -show window -config {{ paths.unit }}/config.rasi"
+drun = "pkill -x rofi || rofi -show drun -run-command 'uwsm app -- {cmd}' -config {{ paths.unit }}/config.rasi"
+run = "pkill -x rofi || rofi -show run -run-command 'uwsm app -- {cmd}' -config {{ paths.unit }}/config.rasi"
+window = "pkill -x rofi || rofi -show window -config {{ paths.unit }}/config.rasi"
+close = "pkill -x rofi"
 dmenu = "rofi -dmenu -i -config {{ paths.unit }}/config.rasi"

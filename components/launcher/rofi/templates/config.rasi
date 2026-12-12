@@ -15,7 +15,6 @@ configuration {
 	hover-select: true;
 	me-select-entry: "MouseSecondary";
 	me-accept-entry: "MousePrimary";
-	kb-cancel: "Escape,Super+a";
 }
 
 @theme "{{ paths.unit }}/theme.rasi"

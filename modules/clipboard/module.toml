@@ -18,5 +18,5 @@ command = "wl-clip-persist --clipboard regular"
 watch = false
 
 [actions]
-pick = "cliphist list | {{ cozy }} action launcher.dmenu -p '{{ icons.clipboard }}' -display-columns 2 | cliphist decode | wl-copy"
+pick = "{{ cozy }} action launcher.close || cliphist list | {{ cozy }} action launcher.dmenu -p '{{ icons.clipboard }}' -display-columns 2 | cliphist decode | wl-copy"
 clear = "cliphist wipe"
