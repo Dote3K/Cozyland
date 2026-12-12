@@ -12,7 +12,7 @@ def cmd_apply(paths: Paths, args: argparse.Namespace) -> int:
     for warning in result.warnings:
         print(f"cozy: warning: {warning}", file=sys.stderr)
     if result.warnings:
-        hypr.notify(f"{len(result.warnings)} warning(s), run cozy doctor", error=True)
+        hypr.notify(f"{len(result.warnings)} warning(s): " + "; ".join(result.warnings), error=False)
     if result.build is None:
         print("cozy: build is valid (dry run, nothing changed)")
         return 0
@@ -117,6 +117,12 @@ def cmd_module(paths: Paths, args: argparse.Namespace) -> int:
     return cmd_apply(paths, argparse.Namespace(dry_run=False))
 
 
+def cmd_menu(paths: Paths, args: argparse.Namespace) -> int:
+    from . import menu
+
+    return menu.run(paths, args.section)
+
+
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     from .doctor import run
 
@@ -137,6 +143,9 @@ def parser() -> argparse.ArgumentParser:
     p_keys = sub.add_parser("keybinds", help="show every keybind in the launcher")
     p_keys.add_argument("--print", action="store_true", help="print instead of opening the launcher")
     p_keys.set_defaults(func=cmd_keybinds)
+    p_menu = sub.add_parser("menu", help="open the cozyland menu (or one section, e.g. wallpaper)")
+    p_menu.add_argument("section", nargs="?")
+    p_menu.set_defaults(func=cmd_menu)
     p_set = sub.add_parser("set", help="change a setting in cozyland.toml and apply, e.g. components.bar.style minimal")
     p_set.add_argument("key")
     p_set.add_argument("value")
