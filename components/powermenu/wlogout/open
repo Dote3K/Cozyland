@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# wlogout sizes buttons to fill the screen, so center one row of fixed-size buttons with margins.
+# wlogout stretches buttons to fill the space inside its margins, so margins decide the button size:
+# each style's geometry file gives "size gap per_row"; size 0 lets the grid fill most of the screen.
 set -euo pipefail
 pkill -x wlogout && exit 0
 unit="$1"
-read -r size gap < "$unit/geometry"
+read -r size gap per_row < "$unit/geometry"
+per_row="${per_row:-6}"
 buttons=6
+rows=$(((buttons + per_row - 1) / per_row))
 read -r width height < <(hyprctl -j monitors | jq -r '.[] | select(.focused) | "\(.width / .scale | floor) \(.height / .scale | floor)"')
-side=$(((width - buttons * size - (buttons - 1) * gap) / 2))
-vertical=$(((height - size) / 2))
-exec wlogout --protocol layer-shell -b "$buttons" -c "$gap" -r 0 \
+if [ "$size" -eq 0 ]; then
+	side=$((width * 18 / 100))
+	vertical=$((height * 16 / 100))
+else
+	side=$(((width - per_row * size - (per_row - 1) * gap) / 2))
+	vertical=$(((height - rows * size - (rows - 1) * gap) / 2))
+fi
+exec wlogout --protocol layer-shell -b "$per_row" -c "$gap" -r "$gap" \
 	-L "$side" -R "$side" -T "$vertical" -B "$vertical" \
 	-l "$unit/layout" -C "$unit/style.css"

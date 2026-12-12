@@ -1,1 +1,1 @@
-{{ options.size or 120 }} {{ options.gap }}
+{{ options.size or 120 }} {{ options.gap }} 6
