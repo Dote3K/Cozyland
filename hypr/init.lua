@@ -28,7 +28,7 @@ end
 
 dofile(root .. "/hypr/lib.lua")
 
-for _, name in ipairs({ "actions", "looknfeel", "input", "binds", "rules" }) do
+for _, name in ipairs({ "looknfeel", "input", "binds", "rules" }) do
 	Cozy.load_file(root .. "/hypr/core/" .. name)
 end
 for _, path in ipairs(Cozy.load or {}) do

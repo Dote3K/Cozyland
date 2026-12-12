@@ -2,11 +2,12 @@ import argparse
 import sys
 
 from . import CozyError, hypr
-from .apply import apply, rollback
 from .paths import Paths, default_paths
 
 
 def cmd_apply(paths: Paths, args: argparse.Namespace) -> int:
+    from .apply import apply
+
     result = apply(paths, dry_run=args.dry_run)
     for warning in result.warnings:
         print(f"cozy: warning: {warning}", file=sys.stderr)
@@ -22,9 +23,17 @@ def cmd_apply(paths: Paths, args: argparse.Namespace) -> int:
 
 
 def cmd_rollback(paths: Paths, args: argparse.Namespace) -> int:
+    from .apply import rollback
+
     target = rollback(paths)
     print(f"cozy: rolled back to {target.name}")
     return 0
+
+
+def cmd_action(paths: Paths, args: argparse.Namespace) -> int:
+    from .actions import run
+
+    return run(paths, args.name)
 
 
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
@@ -40,6 +49,9 @@ def parser() -> argparse.ArgumentParser:
     p_apply.add_argument("--dry-run", action="store_true", help="validate without changing anything")
     p_apply.set_defaults(func=cmd_apply)
     sub.add_parser("rollback", help="switch back to the previous build").set_defaults(func=cmd_rollback)
+    p_action = sub.add_parser("action", help="run a named action, e.g. launcher.drun")
+    p_action.add_argument("name")
+    p_action.set_defaults(func=cmd_action)
     sub.add_parser("doctor", help="check that everything cozyland needs is in place").set_defaults(func=cmd_doctor)
     return root
 
