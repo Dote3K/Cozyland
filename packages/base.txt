@@ -1,0 +1,24 @@
+# Installed by install.sh and checked by `cozy doctor`. Official repos only.
+hyprland
+uwsm
+sddm
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt6-wayland
+python
+python-jinja
+python-tomlkit
+kitty
+rofi
+wlogout
+thunar
+btop
+wireplumber
+brightnessctl
+playerctl
+xdg-user-dirs
+xdg-utils
+libnotify
+ttf-jetbrains-mono-nerd
+inter-font
+noto-fonts-emoji
