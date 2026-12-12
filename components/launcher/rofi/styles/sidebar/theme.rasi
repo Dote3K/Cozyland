@@ -1,103 +1,14 @@
-* {
-	bg: {{ colors.bg }};
-	surface: {{ colors.surface }};
-	fg: {{ colors.fg }};
-	muted: {{ colors.fg_muted }};
-	subtle: {{ colors.fg_subtle }};
-	primary: {{ colors.primary }};
-	urgent: {{ colors.error }};
+@import "{{ paths.unit }}/list.rasi"
 
-	background-color: transparent;
-	text-color: @fg;
-	margin: 0;
-	padding: 0;
-	spacing: 0;
-}
-
+/* A floating panel on the left, inset by the window gaps so it lines up with floating bars too. */
 window {
 	location: west;
 	anchor: west;
-	height: 100%;
-	width: 440px;
-	background-color: @bg;
-	border: 0 {{ deco.border_size }}px 0 0;
-	border-color: @primary;
-	border-radius: 0;
-	padding: 18px 14px;
-}
-
-mainbox {
-	spacing: 12px;
-	children: [ inputbar, message, listview ];
-}
-
-inputbar {
-	padding: 10px 12px;
-	spacing: 12px;
-	background-color: @surface;
-	children: [ prompt, entry ];
-}
-
-prompt {
-	text-color: @primary;
-}
-
-entry {
-	placeholder: "Search";
-	placeholder-color: @subtle;
-	cursor: text;
-}
-
-message {
-	padding: 8px 12px;
-	background-color: @surface;
-}
-
-textbox {
-	text-color: @muted;
+	x-offset: {{ deco.gaps_out }}px;
+	height: calc( 100% - {{ deco.gaps_out * 2 }}px );
+	width: 420px;
 }
 
 listview {
-	lines: 16;
-	fixed-height: false;
-	scrollbar: false;
-	spacing: 2px;
-}
-
-element {
-	padding: 8px 12px;
-	spacing: 12px;
-	cursor: pointer;
-}
-
-element normal.normal,
-element alternate.normal {
-	text-color: @muted;
-}
-
-element selected.normal {
-	background-color: @surface;
-	text-color: @primary;
-}
-
-element normal.urgent,
-element selected.urgent {
-	text-color: @urgent;
-}
-
-element normal.active,
-element alternate.active {
-	text-color: @fg;
-}
-
-element-icon {
-	size: 1.3em;
-	background-color: inherit;
-}
-
-element-text {
-	text-color: inherit;
-	background-color: inherit;
-	vertical-align: 0.5;
-	highlight: bold;
+	lines: 30;
 }

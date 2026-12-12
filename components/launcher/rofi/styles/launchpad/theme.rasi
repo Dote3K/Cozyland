@@ -1,0 +1,49 @@
+@import "{{ paths.unit }}/list.rasi"
+
+/* Fullscreen grid of large app icons, for browsing rather than typing. */
+window {
+	location: center;
+	anchor: center;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	padding: 8% 12%;
+	background-color: {{ colors.bg | rgba(0.9) }};
+}
+
+mainbox {
+	spacing: 36px;
+}
+
+inputbar {
+	margin: 0 32%;
+}
+
+listview {
+	columns: 6;
+	lines: 3;
+	spacing: 16px;
+	flow: horizontal;
+	fixed-columns: true;
+}
+
+element {
+	orientation: vertical;
+	padding: 18px 8px;
+	spacing: 12px;
+	border: {{ deco.border_size }}px;
+	border-color: transparent;
+}
+
+element selected.normal {
+	border-color: @primary;
+}
+
+element-icon {
+	size: 64px;
+	horizontal-align: 0.5;
+}
+
+element-text {
+	horizontal-align: 0.5;
+}

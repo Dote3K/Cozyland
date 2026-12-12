@@ -1,0 +1,2 @@
+/* cozy menu and other dmenu lists; styles whose app list is not a list replace this file. */
+@import "{{ paths.unit }}/theme.rasi"

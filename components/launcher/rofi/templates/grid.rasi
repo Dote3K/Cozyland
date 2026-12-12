@@ -1,6 +1,10 @@
-@import "{{ paths.unit }}/theme.rasi"
+/* The wallpaper and style pickers. */
+@import "{{ paths.unit }}/list.rasi"
 
+/* Always a centered panel, whatever shape the launcher style gives the app list. */
 window {
+	location: center;
+	anchor: center;
 	width: 980px;
 }
 

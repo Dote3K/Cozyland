@@ -1,108 +1,28 @@
-* {
-	bg: {{ colors.bg }};
-	surface: {{ colors.surface }};
-	fg: {{ colors.fg }};
-	muted: {{ colors.fg_muted }};
-	subtle: {{ colors.fg_subtle }};
-	primary: {{ colors.primary }};
-	urgent: {{ colors.error }};
+@import "{{ paths.unit }}/list.rasi"
 
-	background-color: transparent;
-	text-color: @fg;
-	margin: 0;
-	padding: 0;
-	spacing: 0;
-}
-
+/* A prominent search box high on the screen; the list shrinks to the matches. */
 window {
 	location: north;
 	anchor: north;
-	y-offset: 18%;
-	width: 760px;
-	background-color: @bg;
-	border: {{ deco.border_size }}px;
-	border-color: @primary;
-	border-radius: {{ deco.rounding }}px;
-	padding: 18px;
-}
-
-mainbox {
-	spacing: 12px;
-	children: [ inputbar, message, listview ];
+	y-offset: 22%;
+	width: 600px;
+	padding: 14px;
 }
 
 inputbar {
-	padding: 14px 16px;
-	spacing: 14px;
-	background-color: @surface;
-	children: [ prompt, entry ];
+	padding: 12px 14px;
 }
 
 prompt,
 entry {
-	font: "{{ font.mono }} {{ font.size + 5 }}";
-}
-
-prompt {
-	text-color: @primary;
-}
-
-entry {
-	placeholder: "Search";
-	placeholder-color: @subtle;
-	cursor: text;
-}
-
-message {
-	padding: 8px 12px;
-	background-color: @surface;
-}
-
-textbox {
-	text-color: @muted;
+	font: "{{ font.mono }} {{ font.size + 3 }}";
 }
 
 listview {
-	lines: 7;
+	lines: 6;
 	fixed-height: false;
-	scrollbar: false;
-	spacing: 2px;
-}
-
-element {
-	padding: 10px 16px;
-	spacing: 12px;
-	cursor: pointer;
-}
-
-element normal.normal,
-element alternate.normal {
-	text-color: @muted;
-}
-
-element selected.normal {
-	background-color: @surface;
-	text-color: @primary;
-}
-
-element normal.urgent,
-element selected.urgent {
-	text-color: @urgent;
-}
-
-element normal.active,
-element alternate.active {
-	text-color: @fg;
 }
 
 element-icon {
-	size: 1.8em;
-	background-color: inherit;
-}
-
-element-text {
-	text-color: inherit;
-	background-color: inherit;
-	vertical-align: 0.5;
-	highlight: bold;
+	size: 1.5em;
 }
