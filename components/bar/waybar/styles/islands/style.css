@@ -1,0 +1,22 @@
+@import url("file://{{ paths.unit }}/base.css");
+
+window#waybar {
+	background-color: transparent;
+	color: {{ colors.fg_muted }};
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+	padding: 0 6px;
+	background-color: {{ colors.bg | rgba(0.92) }};
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+	transition: border-color 0.2s ease;
+}
+
+.modules-left:hover,
+.modules-center:hover,
+.modules-right:hover {
+	border-color: {{ colors.overlay }};
+}

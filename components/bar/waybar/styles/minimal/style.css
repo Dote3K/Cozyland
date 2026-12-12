@@ -1,12 +1,4 @@
-* {
-	font-family: "{{ font.mono }}";
-	font-size: {{ font.size }}pt;
-	border: none;
-	border-radius: {{ deco.rounding }}px;
-	min-height: 0;
-	box-shadow: none;
-	text-shadow: none;
-}
+@import url("file://{{ paths.unit }}/base.css");
 
 window#waybar {
 	background-color: {{ colors.bg | rgba(0.92) }};
@@ -14,102 +6,7 @@ window#waybar {
 	transition: background-color 0.3s ease;
 }
 
-tooltip {
-	background-color: {{ colors.bg }};
-	border: {{ deco.border_size }}px solid {{ colors.surface }};
-}
-
-tooltip label {
-	color: {{ colors.fg }};
-	padding: 4px;
-}
-
 .modules-left,
 .modules-right {
 	padding: 0 6px;
-}
-
-#custom-distro,
-#clock,
-#custom-tray-handle,
-#tray,
-#network,
-#pulseaudio,
-#battery,
-#custom-notifications,
-#custom-power {
-	padding: 0 10px;
-	transition: color 0.2s ease;
-}
-
-#custom-distro {
-	color: {{ colors.primary }};
-	font-size: {{ font.size + 2 }}pt;
-}
-
-#clock {
-	color: {{ colors.fg }};
-}
-
-#workspaces button {
-	padding: 0 5px;
-	color: {{ colors.fg_subtle }};
-	background: none;
-	transition: color 0.2s ease;
-}
-
-#workspaces button.empty {
-	color: {{ colors.overlay }};
-}
-
-#workspaces button.active {
-	color: {{ colors.primary }};
-}
-
-#workspaces button.urgent {
-	color: {{ colors.error }};
-}
-
-#workspaces button:hover {
-	color: {{ colors.fg }};
-	background: none;
-}
-
-#custom-distro:hover,
-#clock:hover,
-#custom-tray-handle:hover,
-#network:hover,
-#pulseaudio:hover,
-#custom-notifications:hover,
-#custom-power:hover {
-	color: {{ colors.primary }};
-}
-
-#network.disconnected,
-#pulseaudio.muted {
-	color: {{ colors.fg_subtle }};
-}
-
-#battery.charging,
-#battery.plugged {
-	color: {{ colors.success }};
-}
-
-#battery.warning:not(.charging) {
-	color: {{ colors.warning }};
-}
-
-#battery.critical:not(.charging) {
-	color: {{ colors.error }};
-	animation: blink 1s ease-in-out infinite alternate;
-}
-
-@keyframes blink {
-	to {
-		color: {{ colors.fg_subtle }};
-	}
-}
-
-#custom-power {
-	color: {{ colors.error }};
 }

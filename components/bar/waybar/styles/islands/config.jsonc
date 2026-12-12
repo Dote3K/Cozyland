@@ -1,0 +1,17 @@
+{% set right = ["group/tray", "network", "pulseaudio", "battery"] %}
+{% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "{{ options.position }}",
+	"height": 34,
+	"margin-{{ options.position }}": {{ deco.gaps_out }},
+	"margin-left": {{ deco.gaps_out }},
+	"margin-right": {{ deco.gaps_out }},
+	"spacing": 0,
+	"reload_style_on_change": false,
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
+	"modules-center": ["clock"],
+	"modules-right": {{ right | tojson }}
+}
