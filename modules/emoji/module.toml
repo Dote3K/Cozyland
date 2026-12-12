@@ -1,0 +1,6 @@
+default = true
+packages = ["rofi-emoji", "wl-clipboard"]
+requires = ["launcher"]
+
+[actions]
+pick = "pkill -x rofi || rofi -modi emoji -show emoji -emoji-mode copy -config {{ paths.build }}/rofi/config.rasi"
