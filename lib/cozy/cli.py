@@ -7,11 +7,17 @@ from .paths import Paths, default_paths
 
 
 def cmd_apply(paths: Paths, args: argparse.Namespace) -> int:
-    target = apply(paths, dry_run=args.dry_run)
-    if target is None:
+    result = apply(paths, dry_run=args.dry_run)
+    for warning in result.warnings:
+        print(f"cozy: warning: {warning}", file=sys.stderr)
+    if result.warnings:
+        hypr.notify(f"{len(result.warnings)} warning(s), run cozy doctor", error=True)
+    if result.build is None:
         print("cozy: build is valid (dry run, nothing changed)")
-    else:
-        print(f"cozy: applied {target.name}" + ("" if hypr.in_session() else " (not in a Hyprland session, reload skipped)"))
+        return 0
+    print(f"cozy: applied {result.build.name}" + ("" if hypr.in_session() else " (not in a Hyprland session, reload skipped)"))
+    for change in result.changes:
+        print(f"cozy: {change}")
     return 0
 
 

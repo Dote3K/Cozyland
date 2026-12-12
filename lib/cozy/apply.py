@@ -1,12 +1,23 @@
+import json
 import shutil
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, build, hypr
+from . import CozyError, build, hypr, services, units
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
+from .render import RenderError, environment, render_string, render_tree
 from .tokens import deep_merge, resolve_tokens
+
+
+@dataclass
+class Plan:
+    theme: str
+    tokens: dict[str, Any]
+    units: list[units.Unit]
+    warnings: list[str] = field(default_factory=list)
 
 
 def load_theme(paths: Paths, name: str) -> dict[str, Any]:
@@ -22,23 +33,88 @@ def load_theme(paths: Paths, name: str) -> dict[str, Any]:
     return theme
 
 
-def resolve(paths: Paths) -> dict[str, Any]:
+def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     config = load_user_config(paths.user_config)
-    theme = load_theme(paths, config.theme)
+    tokens = resolve_tokens(load_theme(paths, config.theme), config.vars)
+    warnings: list[str] = []
+    selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
+    selected = units.drop_conflicts(selected, warnings)
+    selected = units.drop_uninstalled(selected, warnings, check_packages)
+    return Plan(config.theme, tokens, selected, warnings)
+
+
+def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
     return {
-        "theme": config.theme,
-        "tokens": resolve_tokens(theme, config.vars),
-        "actions": {},
-        "services": [],
-        "load": [],
+        **p.tokens,
+        "theme": p.theme,
+        "style": unit.style,
+        "options": unit.options,
+        "paths": {
+            "build": str(paths.build),
+            "unit": str(paths.build / unit.name),
+            "dots": str(paths.dots),
+            "unit_src": str(unit.dir),
+            "config": str(paths.config),
+            "state": str(paths.state),
+        },
     }
 
 
-def render(paths: Paths, resolved: dict[str, Any]) -> Path:
+def _validate(target: Path) -> list[str]:
+    errors = []
+    for path in sorted(p for p in target.rglob("*") if p.is_file()):
+        rel = path.relative_to(target)
+        try:
+            text = path.read_text()
+        except UnicodeDecodeError:
+            continue
+        if "{{" in text:
+            errors.append(f"{rel}: leftover template braces")
+        if path.suffix in (".json", ".jsonc"):
+            try:
+                json.loads(text)
+            except json.JSONDecodeError as err:
+                errors.append(f"{rel}:{err.lineno}: {err.msg}")
+    return errors
+
+
+def render(paths: Paths, p: Plan) -> Path:
     target = build.create(paths.state)
+    env = environment()
+    actions: dict[str, str] = {}
+    service_specs: dict[str, dict[str, Any]] = {}
+    load: list[str] = []
     try:
+        for unit in p.units:
+            context = _context(paths, p, unit)
+            out = target / unit.name
+            try:
+                render_tree(env, unit.template_dirs(paths), out, context)
+                for key, command in unit.manifest.get("actions", {}).items():
+                    actions[f"{unit.action_prefix}.{key}"] = render_string(env, command, context, f"{unit.label} action {key}")
+                for spec in unit.manifest.get("services", []):
+                    name = spec.get("name", unit.name)
+                    command = render_string(env, spec["command"], context, f"{unit.label} service {name}")
+                    service_specs[name] = {
+                        "command": command,
+                        "reload": spec.get("reload", "restart"),
+                        "digest": units.digest(out if spec.get("watch", True) else Path("/nonexistent"), command),
+                    }
+            except RenderError as err:
+                raise CozyError(f"{unit.label}: {err}") from err
+            if (unit.dir / "hypr.lua").exists():
+                load.append(str(unit.dir / "hypr.lua"))
+        resolved = {
+            "theme": p.theme,
+            "tokens": p.tokens,
+            "actions": actions,
+            "services": [{"name": n, "command": s["command"]} for n, s in service_specs.items()],
+            "load": load,
+            "options": {u.name: u.options for u in p.units if u.options},
+        }
         (target / "resolved.lua").write_text(to_lua_module(resolved))
-        errors = hypr.verify(paths.dots, target)
+        services.write(target, service_specs)
+        errors = _validate(target) or hypr.verify(paths.dots, target)
         if errors:
             raise CozyError("the new build failed validation, keeping the current one:\n" + "\n".join(f"  {e}" for e in errors))
     except BaseException:
@@ -47,21 +123,34 @@ def render(paths: Paths, resolved: dict[str, Any]) -> Path:
     return target
 
 
-def apply(paths: Paths, dry_run: bool = False) -> Path | None:
-    target = render(paths, resolve(paths))
+@dataclass
+class Result:
+    build: Path | None
+    warnings: list[str]
+    changes: list[str]
+
+
+def _switch(paths: Paths, target: Path) -> list[str]:
+    old = services.read(build.current(paths.state))
+    build.activate(paths.state, target)
+    hypr.reload()
+    return services.sync(old, services.read(target))
+
+
+def apply(paths: Paths, dry_run: bool = False) -> Result:
+    p = plan(paths)
+    target = render(paths, p)
     if dry_run:
         shutil.rmtree(target)
-        return None
-    build.activate(paths.state, target)
+        return Result(None, p.warnings, [])
+    changes = _switch(paths, target)
     build.prune(paths.state)
-    hypr.reload()
-    return target
+    return Result(target, p.warnings, changes)
 
 
 def rollback(paths: Paths) -> Path:
     target = build.previous(paths.state)
     if target is None:
         raise CozyError("no previous build to roll back to")
-    build.activate(paths.state, target)
-    hypr.reload()
+    _switch(paths, target)
     return target

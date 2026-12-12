@@ -5,7 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import CozyError, build, hypr
-from .apply import resolve
+from .apply import plan
 from .paths import Paths
 
 OK, WARN, FAIL = "✓", "!", "✗"
@@ -63,10 +63,12 @@ def check_install(paths: Paths) -> tuple[str, str]:
 
 def check_config(paths: Paths) -> tuple[str, str]:
     try:
-        resolved = resolve(paths)
+        p = plan(paths)
     except CozyError as err:
         return FAIL, str(err)
-    return OK, f"config valid, theme {resolved['theme']}"
+    if p.warnings:
+        return WARN, "config warnings:\n" + "\n".join(f"    {w}" for w in p.warnings)
+    return OK, f"config valid, theme {p.theme}, {len(p.units)} components and modules"
 
 
 def check_build(paths: Paths) -> tuple[str, str]:

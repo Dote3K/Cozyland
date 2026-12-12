@@ -10,6 +10,8 @@ from . import CozyError
 class UserConfig:
     theme: str = "tokyonight"
     vars: dict[str, Any] = field(default_factory=dict)
+    components: dict[str, Any] = field(default_factory=dict)
+    modules: dict[str, Any] = field(default_factory=dict)
 
 
 def read_toml(path: Path) -> dict[str, Any]:
@@ -23,4 +25,9 @@ def load_user_config(path: Path) -> UserConfig:
     if not path.exists():
         return UserConfig()
     data = read_toml(path)
-    return UserConfig(theme=data.get("theme", UserConfig.theme), vars=data.get("vars", {}))
+    return UserConfig(
+        theme=data.get("theme", UserConfig.theme),
+        vars=data.get("vars", {}),
+        components=data.get("components", {}),
+        modules=data.get("modules", {}),
+    )
