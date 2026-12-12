@@ -1,0 +1,12 @@
+packages = ["kitty"]
+
+[actions]
+open = "uwsm app -- kitty"
+run = "uwsm app -- kitty -e"
+"sysmonitor.open" = "uwsm app -- kitty -e btop"
+
+# kitty keeps the user's own kitty.conf; cozy only adds an include of the themed file at its top.
+[inject]
+file = "~/.config/kitty/kitty.conf"
+line = "include {{ paths.unit }}/theme.conf"
+reload = "pkill -USR1 -x kitty"

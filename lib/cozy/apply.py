@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, build, hypr, services, units
+from . import CozyError, build, hypr, inject, services, units
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
@@ -81,9 +81,11 @@ def _validate(target: Path) -> list[str]:
 def render(paths: Paths, p: Plan) -> Path:
     target = build.create(paths.state)
     env = environment()
-    actions: dict[str, str] = {}
+    defaults = paths.dots / "core" / "actions.toml"
+    actions: dict[str, str] = read_toml(defaults) if defaults.exists() else {}
     service_specs: dict[str, dict[str, Any]] = {}
     load: list[str] = []
+    injects: list[dict[str, Any]] = []
     try:
         for unit in p.units:
             context = _context(paths, p, unit)
@@ -91,7 +93,8 @@ def render(paths: Paths, p: Plan) -> Path:
             try:
                 render_tree(env, unit.template_dirs(paths), out, context)
                 for key, command in unit.manifest.get("actions", {}).items():
-                    actions[f"{unit.action_prefix}.{key}"] = render_string(env, command, context, f"{unit.label} action {key}")
+                    name = key if "." in key else f"{unit.action_prefix}.{key}"
+                    actions[name] = render_string(env, command, context, f"{unit.label} action {key}")
                 for spec in unit.manifest.get("services", []):
                     name = spec.get("name", unit.name)
                     command = render_string(env, spec["command"], context, f"{unit.label} service {name}")
@@ -100,10 +103,16 @@ def render(paths: Paths, p: Plan) -> Path:
                         "reload": spec.get("reload", "restart"),
                         "digest": units.digest(out if spec.get("watch", True) else Path("/nonexistent"), command),
                     }
+                if "inject" in unit.manifest:
+                    spec = dict(unit.manifest["inject"])
+                    spec["line"] = render_string(env, spec["line"], context, f"{unit.label} inject")
+                    injects.append(spec)
             except RenderError as err:
                 raise CozyError(f"{unit.label}: {err}") from err
             if (unit.dir / "hypr.lua").exists():
                 load.append(str(unit.dir / "hypr.lua"))
+        if (paths.config / "actions.toml").exists():
+            actions.update(read_toml(paths.config / "actions.toml"))
         resolved = {
             "theme": p.theme,
             "tokens": p.tokens,
@@ -114,6 +123,8 @@ def render(paths: Paths, p: Plan) -> Path:
         }
         (target / "resolved.lua").write_text(to_lua_module(resolved))
         services.write(target, service_specs)
+        (target / "actions.json").write_text(json.dumps(actions, indent=2) + "\n")
+        (target / "injects.json").write_text(json.dumps(injects, indent=2) + "\n")
         errors = _validate(target) or hypr.verify(paths.dots, target)
         if errors:
             raise CozyError("the new build failed validation, keeping the current one:\n" + "\n".join(f"  {e}" for e in errors))
@@ -134,7 +145,8 @@ def _switch(paths: Paths, target: Path) -> list[str]:
     old = services.read(build.current(paths.state))
     build.activate(paths.state, target)
     hypr.reload()
-    return services.sync(old, services.read(target))
+    injects = json.loads((target / "injects.json").read_text()) if (target / "injects.json").exists() else []
+    return inject.apply_all(paths, injects) + services.sync(old, services.read(target))
 
 
 def apply(paths: Paths, dry_run: bool = False) -> Result:
