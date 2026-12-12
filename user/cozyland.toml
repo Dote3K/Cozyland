@@ -3,10 +3,16 @@
 
 theme = "tokyonight"
 
+# Where colors come from: "theme", "wallpaper" (the whole palette follows the wallpaper),
+# or "hybrid" (the theme's backgrounds and text, accents from the wallpaper).
+# palette = "theme"
+
+# Any base16/base24 scheme can become a theme: cozy theme import scheme.yaml
+
 # Swap or tune a component. `impl = "none"` turns a role off.
 # [components.bar]
 # impl = "waybar"
-# style = "minimal"
+# style = "minimal"  # bar: minimal, islands, underline; launcher: minimal, spotlight, sidebar; powermenu: minimal, icons
 # options = { position = "bottom" }
 
 # Modules that are on by default: network-applet, bluetooth-applet, automount,
