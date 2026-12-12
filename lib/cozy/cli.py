@@ -33,7 +33,18 @@ def cmd_rollback(paths: Paths, args: argparse.Namespace) -> int:
 def cmd_action(paths: Paths, args: argparse.Namespace) -> int:
     from .actions import run
 
-    return run(paths, args.name)
+    return run(paths, args.name, args.args)
+
+
+def cmd_keybinds(paths: Paths, args: argparse.Namespace) -> int:
+    from . import keybinds
+
+    if args.print:
+        print("\n".join(keybinds.rows()))
+        return 0
+    from .config import read_toml
+
+    return keybinds.show(paths, read_toml(paths.dots / "core" / "icons.toml").get("keyboard", "keys"))
 
 
 def cmd_wallpaper(paths: Paths, args: argparse.Namespace) -> int:
@@ -72,7 +83,11 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("rollback", help="switch back to the previous build").set_defaults(func=cmd_rollback)
     p_action = sub.add_parser("action", help="run a named action, e.g. launcher.drun")
     p_action.add_argument("name")
+    p_action.add_argument("args", nargs=argparse.REMAINDER, help="extra arguments appended to the command")
     p_action.set_defaults(func=cmd_action)
+    p_keys = sub.add_parser("keybinds", help="show every keybind in the launcher")
+    p_keys.add_argument("--print", action="store_true", help="print instead of opening the launcher")
+    p_keys.set_defaults(func=cmd_keybinds)
     p_wall = sub.add_parser("wallpaper", help="fetch, restore, cycle or set the wallpaper")
     p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
     p_wall.set_defaults(func=cmd_wallpaper)

@@ -91,7 +91,8 @@ def render(paths: Paths, p: Plan) -> Path:
     target = build.create(paths.state)
     env = environment()
     defaults = paths.dots / "core" / "actions.toml"
-    actions: dict[str, str] = read_toml(defaults) if defaults.exists() else {}
+    base = {"cozy": str(paths.dots / "bin" / "cozy"), "icons": p.icons, "paths": {"build": str(paths.build)}}
+    actions = {k: render_string(env, v, base, f"core action {k}") for k, v in (read_toml(defaults) if defaults.exists() else {}).items()}
     service_specs: dict[str, dict[str, Any]] = {}
     load: list[str] = []
     injects: list[dict[str, Any]] = []

@@ -1,5 +1,6 @@
 import json
 import os
+import shlex
 
 from . import CozyError
 from .paths import Paths
@@ -12,8 +13,9 @@ def load(paths: Paths) -> dict[str, str]:
     return json.loads(path.read_text())
 
 
-def run(paths: Paths, name: str) -> int:
+def run(paths: Paths, name: str, extra: list[str] | None = None) -> int:
     actions = load(paths)
     if name not in actions:
         raise CozyError(f"action {name} is not available")
-    os.execvp("sh", ["sh", "-c", actions[name]])
+    command = " ".join([actions[name], *map(shlex.quote, extra or [])])
+    os.execvp("sh", ["sh", "-c", command])
