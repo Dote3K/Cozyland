@@ -1,0 +1,7 @@
+default = true
+packages = ["blueman"]
+
+[[services]]
+name = "blueman-applet"
+command = "blueman-applet"
+watch = false

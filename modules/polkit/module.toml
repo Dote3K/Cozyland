@@ -1,0 +1,7 @@
+default = true
+packages = ["hyprpolkitagent"]
+
+[[services]]
+name = "polkit-agent"
+command = "/usr/lib/hyprpolkitagent/hyprpolkitagent"
+watch = false

@@ -1,0 +1,7 @@
+default = true
+packages = ["udiskie"]
+
+[[services]]
+name = "udiskie"
+command = "udiskie --smart-tray"
+watch = false

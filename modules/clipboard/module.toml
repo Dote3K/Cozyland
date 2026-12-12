@@ -1,0 +1,22 @@
+default = true
+packages = ["cliphist", "wl-clipboard", "wl-clip-persist"]
+requires = ["launcher"]
+
+[[services]]
+name = "cliphist-text"
+command = "wl-paste --type text --watch cliphist store"
+watch = false
+
+[[services]]
+name = "cliphist-image"
+command = "wl-paste --type image --watch cliphist store"
+watch = false
+
+[[services]]
+name = "wl-clip-persist"
+command = "wl-clip-persist --clipboard regular"
+watch = false
+
+[actions]
+pick = "cliphist list | {{ cozy }} action launcher.dmenu -p '{{ icons.clipboard }}' -display-columns 2 | cliphist decode | wl-copy"
+clear = "cliphist wipe"

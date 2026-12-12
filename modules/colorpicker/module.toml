@@ -1,0 +1,5 @@
+default = true
+packages = ["hyprpicker"]
+
+[actions]
+pick = "hyprpicker -a"

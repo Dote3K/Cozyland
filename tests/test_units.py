@@ -56,5 +56,13 @@ class UnitsTest(unittest.TestCase):
         self.assertIn("sudo pacman -S cliphist", warnings[-1])
 
 
+    def test_requires_drops_module_without_role(self) -> None:
+        self.write("modules/clip/module.toml", 'default = true\nrequires = ["launcher"]\n')
+        warnings: list[str] = []
+        kept = units.drop_unmet(units.modules(self.paths, {}, warnings), warnings)
+        self.assertNotIn("clip", [m.name for m in kept])
+        self.assertIn("needs launcher", warnings[-1])
+
+
 if __name__ == "__main__":
     unittest.main()

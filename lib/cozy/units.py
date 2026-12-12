@@ -125,6 +125,18 @@ def drop_conflicts(units: list[Unit], warnings: list[str]) -> list[Unit]:
     return kept
 
 
+def drop_unmet(units: list[Unit], warnings: list[str]) -> list[Unit]:
+    roles = {u.role for u in units if u.role}
+    kept = []
+    for unit in units:
+        lacking = sorted(set(unit.manifest.get("requires", [])) - roles)
+        if lacking:
+            warnings.append(f"{unit.label} disabled, it needs {', '.join(lacking)}")
+            continue
+        kept.append(unit)
+    return kept
+
+
 def missing_packages(names: list[str]) -> set[str]:
     if not names:
         return set()

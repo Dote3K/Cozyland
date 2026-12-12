@@ -1,0 +1,7 @@
+default = true
+packages = ["network-manager-applet"]
+
+[[services]]
+name = "nm-applet"
+command = "nm-applet --indicator"
+watch = false

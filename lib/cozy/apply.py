@@ -41,6 +41,7 @@ def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
     selected = units.drop_conflicts(selected, warnings)
     selected = units.drop_uninstalled(selected, warnings, check_packages)
+    selected = units.drop_unmet(selected, warnings)
     icons_file = paths.dots / "core" / "icons.toml"
     icons = read_toml(icons_file) if icons_file.exists() else {}
     if (paths.config / "icons.toml").exists():
