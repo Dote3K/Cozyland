@@ -2,7 +2,8 @@
 # wlogout sizes buttons to fill the screen, so center one row of fixed-size buttons with margins.
 set -euo pipefail
 pkill -x wlogout && exit 0
-unit="$1" size="${2:-120}" gap="${3:-14}"
+unit="$1"
+read -r size gap < "$unit/geometry"
 buttons=6
 read -r width height < <(hyprctl -j monitors | jq -r '.[] | select(.focused) | "\(.width / .scale | floor) \(.height / .scale | floor)"')
 side=$(((width - buttons * size - (buttons - 1) * gap) / 2))

@@ -2,8 +2,9 @@ packages = ["wlogout", "jq"]
 default_style = "minimal"
 
 [actions]
-open = "{{ paths.unit_src }}/open {{ paths.unit }} {{ options.size }} {{ options.gap }}"
+open = "{{ paths.unit_src }}/open {{ paths.unit }}"
 
+# 0 lets the style pick its own button size and gap.
 [options]
-size = { default = 120 }
+size = { default = 0 }
 gap = { default = 14 }

@@ -1,0 +1,42 @@
+* {
+	background-image: none;
+	box-shadow: none;
+	font-family: "{{ font.mono }}";
+	font-size: {{ font.size }}pt;
+}
+
+window {
+	background-color: {{ colors.bg | rgba(0.6) }};
+}
+
+button {
+	/* Icons only; the label shows up on hover and focus. */
+	color: transparent;
+	font-size: {{ font.size - 2 }}pt;
+	background-color: {{ colors.bg }};
+	background-repeat: no-repeat;
+	background-position: center 35%;
+	background-size: 68%;
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+	/* GTK sizes buttons by their label otherwise, which makes "Hibernate" wider than "Lock". */
+	padding: 0;
+	min-width: {{ options.size or 72 }}px;
+	min-height: {{ options.size or 72 }}px;
+	transition: all 0.2s ease;
+}
+
+button:focus,
+button:hover {
+	color: {{ colors.primary }};
+	background-color: {{ colors.surface }};
+	border-color: {{ colors.primary }};
+	background-size: 68%;
+	outline-style: none;
+}
+
+{% for name in ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"] %}
+#{{ name }} {
+	background-image: url("{{ paths.unit }}/icons/{{ name }}.svg");
+}
+{% endfor %}
