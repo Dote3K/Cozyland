@@ -99,3 +99,18 @@ element-text {
 	vertical-align: 0.5;
 	highlight: bold;
 }
+
+/* Mode tabs, shown by styles that add a mode-switcher. */
+button {
+	padding: 12px 0;
+	background-color: @surface;
+	text-color: @muted;
+	horizontal-align: 0.5;
+	cursor: pointer;
+	font: "{{ font.mono }} {{ font.size + 4 }}";
+}
+
+button selected {
+	background-color: @primary;
+	text-color: @bg;
+}

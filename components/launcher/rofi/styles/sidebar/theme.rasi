@@ -1,14 +1,44 @@
 @import "{{ paths.unit }}/list.rasi"
 
-/* A floating panel on the left, inset by the window gaps so it lines up with floating bars too. */
+/* A floating drawer on the left, inset by the window gaps so it lines up with floating bars too:
+   a strip of the current wallpaper on top, the list, and mode tabs at the bottom. */
 window {
 	location: west;
 	anchor: west;
 	x-offset: {{ deco.gaps_out }}px;
 	height: calc( 100% - {{ deco.gaps_out * 2 }}px );
 	width: 420px;
+	padding: 0;
+}
+
+mainbox {
+	spacing: 0;
+	children: [ imagebox, listbox ];
+}
+
+imagebox {
+	expand: false;
+	padding: 130px 14px 14px 14px;
+	background-image: url("{{ paths.state }}/wallpaper", width);
+	children: [ inputbar ];
+}
+
+inputbar {
+	background-color: {{ colors.bg | rgba(0.88) }};
+}
+
+listbox {
+	padding: 14px;
+	spacing: 12px;
+	children: [ message, listview, mode-switcher ];
 }
 
 listview {
 	lines: 30;
+	fixed-height: false;
+}
+
+mode-switcher {
+	expand: false;
+	spacing: 8px;
 }

@@ -1,6 +1,6 @@
 @import "{{ paths.unit }}/list.rasi"
 
-/* Fullscreen grid of large app icons, for browsing rather than typing. */
+/* Fullscreen grid of large app icons, for browsing rather than typing, with mode tabs below. */
 window {
 	location: center;
 	anchor: center;
@@ -13,6 +13,13 @@ window {
 
 mainbox {
 	spacing: 36px;
+	children: [ inputbar, message, listview, mode-switcher ];
+}
+
+mode-switcher {
+	expand: false;
+	margin: 0 26%;
+	spacing: 10px;
 }
 
 inputbar {

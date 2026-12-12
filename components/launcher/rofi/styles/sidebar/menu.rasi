@@ -1,0 +1,12 @@
+/* Menus keep the drawer but drop the wallpaper strip and mode tabs, which mean nothing for a dmenu list. */
+@import "{{ paths.unit }}/theme.rasi"
+
+mainbox {
+	padding: 14px;
+	spacing: 12px;
+	children: [ inputbar, message, listview ];
+}
+
+inputbar {
+	background-color: @surface;
+}

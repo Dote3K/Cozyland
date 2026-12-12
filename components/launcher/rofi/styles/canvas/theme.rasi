@@ -1,0 +1,44 @@
+@import "{{ paths.unit }}/list.rasi"
+
+/* A wide card split in two: the current wallpaper on the left framed beside the list, with mode tabs under it, the list on the right. */
+window {
+	location: center;
+	anchor: center;
+	width: 1000px;
+	height: 520px;
+	padding: 0;
+}
+
+mainbox {
+	orientation: horizontal;
+	spacing: 0;
+	children: [ imagebox, listbox ];
+}
+
+mainbox {
+	padding: 18px;
+	spacing: 18px;
+}
+
+imagebox {
+	expand: false;
+	width: 380px;
+	border: {{ deco.border_size }}px;
+	border-color: @surface;
+	background-image: url("{{ paths.state }}/wallpaper", height);
+}
+
+listbox {
+	spacing: 12px;
+	children: [ inputbar, message, listview, mode-switcher ];
+}
+
+mode-switcher {
+	expand: false;
+	spacing: 8px;
+}
+
+listview {
+	lines: 8;
+}
+
