@@ -1,0 +1,21 @@
+configuration {
+	modi: "drun,run,window";
+	show-icons: true;
+	icon-theme: "{{ gtk.icons }}";
+	font: "{{ font.mono }} {{ font.size }}";
+	display-drun: "{{ icons.search }}";
+	display-run: "{{ icons.terminal }}";
+	display-window: "{{ icons.apps }}";
+	display-dmenu: "{{ icons.search }}";
+	drun-display-format: "{name}";
+	window-format: "{c}  {t}";
+	matching: "fuzzy";
+	sort: true;
+	sorting-method: "fzf";
+	hover-select: true;
+	me-select-entry: "MouseSecondary";
+	me-accept-entry: "MousePrimary";
+	kb-cancel: "Escape,Super+a";
+}
+
+@theme "{{ paths.unit }}/theme.rasi"

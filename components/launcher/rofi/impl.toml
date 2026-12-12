@@ -1,0 +1,8 @@
+packages = ["rofi"]
+default_style = "minimal"
+
+[actions]
+drun = "rofi -show drun -run-command 'uwsm app -- {cmd}' -config {{ paths.unit }}/config.rasi"
+run = "rofi -show run -run-command 'uwsm app -- {cmd}' -config {{ paths.unit }}/config.rasi"
+window = "rofi -show window -config {{ paths.unit }}/config.rasi"
+dmenu = "rofi -dmenu -i -config {{ paths.unit }}/config.rasi"

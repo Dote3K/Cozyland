@@ -1,0 +1,2 @@
+default = "rofi"
+actions = ["drun", "dmenu", "window"]
