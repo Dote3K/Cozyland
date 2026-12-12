@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, build, hypr, inject, services, units
+from . import CozyError, autostart, build, hypr, inject, services, units
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
@@ -102,6 +102,8 @@ def render(paths: Paths, p: Plan) -> Path:
     injects: list[dict[str, Any]] = []
     on_apply: list[str] = []
     session_env: dict[str, str] = {}
+    modes: dict[str, dict[str, str]] = {}
+    hidden: list[str] = []
     try:
         for unit in p.units:
             context = _context(paths, p, unit)
@@ -123,6 +125,12 @@ def render(paths: Paths, p: Plan) -> Path:
                     on_apply.append(render_string(env, command, context, f"{unit.label} on_apply {i}"))
                 for key, value in unit.manifest.get("env", {}).items():
                     session_env[key] = render_string(env, str(value), context, f"{unit.label} env {key}")
+                hidden += unit.manifest.get("hide_autostart", [])
+                if "mode" in unit.manifest:
+                    spec = unit.manifest["mode"]
+                    modes[spec.get("name", unit.name)] = {
+                        k: render_string(env, str(v), context, f"{unit.label} mode {k}") for k, v in spec.items() if k != "name"
+                    }
                 raw = unit.manifest.get("inject", [])
                 for spec in [raw] if isinstance(raw, dict) else raw:
                     spec = dict(spec)
@@ -149,6 +157,8 @@ def render(paths: Paths, p: Plan) -> Path:
         (target / "injects.json").write_text(json.dumps(injects, indent=2) + "\n")
         (target / "on_apply.json").write_text(json.dumps(on_apply, indent=2) + "\n")
         (target / "env.json").write_text(json.dumps(session_env, indent=2) + "\n")
+        (target / "modes.json").write_text(json.dumps(modes, indent=2) + "\n")
+        (target / "autostart.json").write_text(json.dumps(sorted(set(hidden))) + "\n")
         (target / "meta.json").write_text(json.dumps({"theme": p.theme, "roles": sorted(u.role for u in p.units if u.role)}) + "\n")
         errors = _validate(target) or hypr.verify(paths.dots, target)
         if errors:
@@ -173,6 +183,7 @@ def _switch(paths: Paths, target: Path) -> list[str]:
     hypr.reload()
     injects = _read_json(target / "injects.json", [])
     changes = _write_env(paths, _read_json(target / "env.json", {}))
+    changes += autostart.sync(paths, _read_json(target / "autostart.json", []))
     changes += inject.apply_all(paths, injects) + services.sync(old, services.read(target))
     if hypr.in_session():
         for command in _read_json(target / "on_apply.json", []):

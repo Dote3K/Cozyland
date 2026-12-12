@@ -49,3 +49,7 @@ function Cozy.bind(keys, dispatcher, description, opts)
 	opts.description = description
 	return hl.bind(keys, dispatcher, opts)
 end
+
+function Cozy.mode(name)
+	return Cozy.modes[name] == true
+end

@@ -87,6 +87,22 @@ def cmd_theme(paths: Paths, args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
+    from . import modes
+
+    if args.name == "list":
+        current = modes.active(paths)
+        for name, spec in sorted(modes.available(paths).items()):
+            print(f"{'on ' if current.get(name) else 'off'}  {name}  {spec.get('label', '')}")
+        return 0
+    if args.name == "restore":
+        modes.restore(paths)
+        return 0
+    on = modes.set_mode(paths, args.name, args.value)
+    print(f"cozy: {args.name} {'on' if on else 'off'}")
+    return 0
+
+
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     from .doctor import run
 
@@ -107,6 +123,10 @@ def parser() -> argparse.ArgumentParser:
     p_keys = sub.add_parser("keybinds", help="show every keybind in the launcher")
     p_keys.add_argument("--print", action="store_true", help="print instead of opening the launcher")
     p_keys.set_defaults(func=cmd_keybinds)
+    p_mode = sub.add_parser("mode", help="toggle runtime modes such as gaming or nightlight")
+    p_mode.add_argument("name", help="list | restore | <mode>")
+    p_mode.add_argument("value", nargs="?", default="toggle", choices=["on", "off", "toggle"])
+    p_mode.set_defaults(func=cmd_mode)
     p_theme = sub.add_parser("theme", help="list themes or check them against the theme standard")
     p_theme.add_argument("what", choices=["list", "check"])
     p_theme.add_argument("name", nargs="?")

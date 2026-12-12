@@ -17,6 +17,10 @@ Cozy = {
 	warnings = {},
 }
 
+local state = Cozy.build:match("^(.*)/[^/]+$")
+local modes_ok, modes = pcall(dofile, state .. "/modes.lua")
+Cozy.modes = modes_ok and type(modes) == "table" and modes or {}
+
 local ok, data = pcall(dofile, Cozy.build .. "/resolved.lua")
 if not ok or type(data) ~= "table" then
 	data = dofile(root .. "/hypr/core/fallback.lua")
@@ -39,6 +43,7 @@ hl.on("hyprland.start", function()
 	for _, service in ipairs(Cozy.services or {}) do
 		Cozy.start_service(service.name, service.command)
 	end
+	hl.exec_cmd(root .. "/bin/cozy mode restore")
 
 	if not hl.version():match("^0%.57%.") then
 		Cozy.warn("built for Hyprland 0.57, running " .. hl.version())
