@@ -1,0 +1,5 @@
+packages = ["hyprlock"]
+default_style = "minimal"
+
+[actions]
+"session.lock" = "pidof hyprlock || hyprlock -c {{ paths.unit }}/hyprlock.conf"

@@ -1,0 +1,11 @@
+packages = ["hypridle", "brightnessctl"]
+requires = ["lock"]
+
+[options]
+dim = { default = 150 }
+lock = { default = 300 }
+screen_off = { default = 330 }
+suspend = { default = 1800 }
+
+[[services]]
+command = "hypridle -c {{ paths.unit }}/hypridle.conf"
