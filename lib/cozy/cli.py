@@ -1,0 +1,48 @@
+import argparse
+import sys
+
+from . import CozyError, hypr
+from .apply import apply, rollback
+from .paths import Paths, default_paths
+
+
+def cmd_apply(paths: Paths, args: argparse.Namespace) -> int:
+    target = apply(paths, dry_run=args.dry_run)
+    if target is None:
+        print("cozy: build is valid (dry run, nothing changed)")
+    else:
+        print(f"cozy: applied {target.name}" + ("" if hypr.in_session() else " (not in a Hyprland session, reload skipped)"))
+    return 0
+
+
+def cmd_rollback(paths: Paths, args: argparse.Namespace) -> int:
+    target = rollback(paths)
+    print(f"cozy: rolled back to {target.name}")
+    return 0
+
+
+def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
+    from .doctor import run
+
+    return run(paths)
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(prog="cozy", description="Manage the cozyland Hyprland desktop.")
+    sub = root.add_subparsers(dest="command", required=True, metavar="<command>")
+    p_apply = sub.add_parser("apply", help="render the config and reload the desktop")
+    p_apply.add_argument("--dry-run", action="store_true", help="validate without changing anything")
+    p_apply.set_defaults(func=cmd_apply)
+    sub.add_parser("rollback", help="switch back to the previous build").set_defaults(func=cmd_rollback)
+    sub.add_parser("doctor", help="check that everything cozyland needs is in place").set_defaults(func=cmd_doctor)
+    return root
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        return args.func(default_paths(), args)
+    except CozyError as err:
+        print(f"cozy: {err}", file=sys.stderr)
+        hypr.notify(str(err).splitlines()[0], error=True)
+        return 1
