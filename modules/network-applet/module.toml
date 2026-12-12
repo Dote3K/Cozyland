@@ -1,8 +1,0 @@
-default = true
-packages = ["network-manager-applet"]
-hide_autostart = ["nm-applet.desktop"]
-
-[[services]]
-name = "nm-applet"
-command = "nm-applet --indicator"
-watch = false

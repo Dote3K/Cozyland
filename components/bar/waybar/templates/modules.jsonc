@@ -59,7 +59,8 @@
 		"tooltip-format-wifi": "{essid}  {signalStrength}%",
 		"tooltip-format-ethernet": "{ifname}  {ipaddr}",
 		"tooltip-format-disconnected": "Disconnected",
-		"on-click": "{{ cozy }} action network.settings"
+		"on-click": "{{ cozy }} action {{ 'network.menu' if 'network' in modules else 'network.settings' }}",
+		"on-click-right": "{{ cozy }} action network.settings"
 	},
 	"pulseaudio": {
 		"format": "{icon}",

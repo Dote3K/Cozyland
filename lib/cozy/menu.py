@@ -55,7 +55,7 @@ class Menu:
 
     def choose(self, items: list[Item], prompt: str, grid: bool = False, custom: Callable[[str], object] | None = None,
                placeholder: str | None = None, lines: int = 1, delete: Callable[[Item], object] | None = None,
-               matching: str | None = None) -> object:
+               matching: str | None = None, password: bool = False) -> object:
         key = "launcher.grid" if grid and "launcher.grid" in self.actions else "launcher.dmenu"
         rows = []
         for item in items:
@@ -72,6 +72,8 @@ class Menu:
             command += " -kb-delete-entry '' -kb-custom-1 Shift+Delete"
         if matching:
             command += f" -matching {matching}"
+        if password:
+            command += " -password"
         command += "" if custom else " -no-custom"
         command += "" if grid else f" -l {min(len(rows), 12) if custom else max(1, min(len(rows), 12))}"
         if placeholder:
@@ -130,6 +132,7 @@ class Menu:
             }),
             Item("Utilities", self.i("toolbox"), children=self.utilities),
             Item("Keybinds", self.i("keyboard"), children=self.keybinds),
+            Item("Wi-Fi", self.i("wifi_4"), children=self.wifi if "network.menu" in self.actions else None),
             Item("Settings", self.i("settings"), children=self.settings),
             Item("Power", self.i("shutdown"), self.action("powermenu.open")),
         ]
@@ -252,6 +255,54 @@ class Menu:
         decoded = subprocess.run(["cliphist", "decode"], input=entry.encode(), capture_output=True).stdout
         subprocess.run(["wl-copy"], input=decoded)
 
+    def wifi(self) -> list[Item]:
+        from . import hypr, wifi
+
+        def toggle(on: bool) -> object:
+            wifi.set_enabled(on)
+            if on:
+                # The radio needs a moment before a scan returns anything.
+                import time
+
+                time.sleep(3)
+            return BACK
+
+        def join(net: "wifi.Network", password: str | None = None) -> object:
+            hypr.notify(f"Connecting to {net.ssid}…")
+            ok, message = wifi.connect(net, password)
+            hypr.notify(f"Connected to {net.ssid}" if ok else f"Could not connect to {net.ssid}: {message}", error=not ok)
+            return QUIT
+
+        def signal(net: "wifi.Network") -> str:
+            return self.i(f"wifi_{min(4, 1 + net.signal // 25)}")
+
+        if not wifi.enabled():
+            return [Item("Turn Wi-Fi on", self.i("wifi_off"), run=lambda: toggle(True)),
+                    Item("Network connections", self.i("settings"), self.action("network.settings"))]
+        items = []
+        for net in wifi.networks():
+            label = net.ssid + (f"  {self.i('lock')}" if net.secure and not net.active else "")
+            if net.active:
+                items.append(Item(f"{label}  {self.i('check')}", signal(net), children=lambda net=net: [
+                    Item("Disconnect", self.i("close"), run=lambda: (wifi.disconnect(net), UP)[1]),
+                    Item("Forget", self.i("trash"), run=lambda: (wifi.forget(net), UP)[1]),
+                ]))
+            elif net.secure and not net.known:
+                items.append(Item(label, signal(net), children=lambda: [], extra={
+                    "custom": lambda typed, net=net: join(net, typed),
+                    "placeholder": f"Password for {net.ssid}",
+                    "options": {"password": True},
+                }))
+            else:
+                items.append(Item(label, signal(net), run=lambda net=net: join(net)))
+        if not items:
+            items.append(Item("No networks found", self.i("info"), run=lambda: BACK))
+        return items + [
+            Item("Rescan", self.i("refresh"), run=lambda: (wifi.networks(rescan=True), BACK)[1]),
+            Item("Turn Wi-Fi off", self.i("wifi_off"), run=lambda: toggle(False)),
+            Item("Network connections", self.i("settings"), self.action("network.settings")),
+        ]
+
     def settings(self) -> list[Item]:
         terminal = self.actions.get("terminal.run")
         items = [
@@ -260,7 +311,7 @@ class Menu:
             Item("Edit keybinds", self.i("keyboard"),
                  (lambda: self.spawn(f"{terminal} ${{EDITOR:-nano}} {self.paths.hypr_config / 'binds.lua'}")) if terminal else None),
             Item("Audio", self.i("volume_high"), self.action("audio.settings")),
-            Item("Network", self.i("wifi_4"), self.action("network.settings")),
+            Item("Network connections", self.i("wifi_4"), self.action("network.settings")),
             Item("Bluetooth", self.i("bluetooth"), self.action("bluetooth.settings")),
             Item("Check installation", self.i("stethoscope"),
                  (lambda: self.spawn(f"{terminal} sh -c '{self.cozy} doctor; read -r -p \"Press Enter to close\" _'")) if terminal else None),

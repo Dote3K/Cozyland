@@ -15,7 +15,7 @@ theme = "tokyonight"
 # style = "minimal"  # bar: minimal, islands, underline; launcher: minimal, spotlight, sidebar; powermenu: minimal, icons
 # options = { position = "bottom" }
 
-# Modules that are on by default: network-applet, bluetooth-applet, automount,
+# Modules that are on by default: network, bluetooth-applet, automount,
 # polkit, clipboard, screenshot, colorpicker, gtk.
 # [modules]
 # disable = ["bluetooth-applet"]

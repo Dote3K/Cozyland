@@ -1,0 +1,7 @@
+default = true
+packages = ["networkmanager"]
+# The bar's network icon opens cozy's Wi-Fi menu, so nm-applet's tray icon would be a second copy.
+hide_autostart = ["nm-applet.desktop"]
+
+[actions]
+menu = "{{ cozy }} action launcher.close || {{ cozy }} menu wi-fi"
