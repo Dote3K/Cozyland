@@ -68,6 +68,25 @@ def cmd_wallpaper(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_theme(paths: Paths, args: argparse.Namespace) -> int:
+    from .apply import load_theme
+    from .config import load_user_config
+    from .themecheck import check
+
+    names = sorted({p.parent.name for base in paths.search for p in (base / "themes").glob("*/theme.toml")})
+    if args.what == "list":
+        current = load_user_config(paths.user_config).theme
+        for name in names:
+            print(("* " if name == current else "  ") + name)
+        return 0
+    failed = False
+    for name in [args.name] if args.name else names:
+        problems = check(load_theme(paths, name))
+        failed |= bool(problems)
+        print(f"{'✗' if problems else '✓'} {name}" + "".join(f"\n    {p}" for p in problems))
+    return 1 if failed else 0
+
+
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     from .doctor import run
 
@@ -88,6 +107,10 @@ def parser() -> argparse.ArgumentParser:
     p_keys = sub.add_parser("keybinds", help="show every keybind in the launcher")
     p_keys.add_argument("--print", action="store_true", help="print instead of opening the launcher")
     p_keys.set_defaults(func=cmd_keybinds)
+    p_theme = sub.add_parser("theme", help="list themes or check them against the theme standard")
+    p_theme.add_argument("what", choices=["list", "check"])
+    p_theme.add_argument("name", nargs="?")
+    p_theme.set_defaults(func=cmd_theme)
     p_wall = sub.add_parser("wallpaper", help="fetch, restore, cycle or set the wallpaper")
     p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
     p_wall.set_defaults(func=cmd_wallpaper)
