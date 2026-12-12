@@ -148,8 +148,18 @@ class Menu:
             Item(label, self.i("check") if key == mode else self.i("brush"), self.cozy_cmd("set", "palette", key))
             for key, label in labels.items()
         ])
-        return [colors] + [Item(n, self.i("check") if n == current else self.i("palette"), self.cozy_cmd("set", "theme", n))
-                           for n in names]
+        dirs = {n: next(base / "themes" / n for base in self.paths.search if (base / "themes" / n / "theme.toml").exists())
+                for n in names}
+        previews = {n: dirs[n] / "preview.png" for n in names}
+        if not all(path.exists() for path in previews.values()):
+            return [colors] + [Item(n, self.i("check") if n == current else self.i("palette"), self.cozy_cmd("set", "theme", n))
+                               for n in names]
+        pick = Item(f"Theme: {current}", self.i("palette"), extra={"grid": True}, children=lambda: [
+            Item(f"{n} {self.i('check')}" if n == current else n, self.i("palette"), self.cozy_cmd("set", "theme", n),
+                 image=str(previews[n]))
+            for n in names
+        ])
+        return [pick, colors]
 
     def styles(self) -> list[Item]:
         chosen = load_user_config(self.paths.user_config).components

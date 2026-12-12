@@ -1,0 +1,81 @@
+[meta]
+name = "Rosé Pine"
+recommended_styles = { bar = "minimal", launcher = "minimal" }
+
+[colors]
+bg = "#191724"
+bg_alt = "#13111c"
+surface = "#26233a"
+overlay = "#524f67"
+fg = "#e0def4"
+fg_muted = "#908caa"
+fg_subtle = "#6e6a86"
+primary = "#c4a7e7"
+secondary = "#ebbcba"
+accent = "#9ccfd8"
+error = "#eb6f92"
+warning = "#f6c177"
+success = "#9ccfd8"
+info = "#31748f"
+selection = "#403d52"
+border_active = ["#c4a7e7", "#ebbcba"]
+border_inactive = "#403d52"
+ansi = [
+  "#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+  "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+]
+
+[deco]
+border_size = 2
+rounding = 0
+gaps_in = 5
+gaps_out = 10
+active_opacity = 1.0
+inactive_opacity = 0.95
+blur = true
+shadow = true
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
+
+[wallpaper]
+default = "lakeside.png"
+
+[[wallpapers]]
+name = "lakeside.png"
+url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/4bf9d2cd07cd8f68d62f2b7af28d5f064c66409b/Configs/.config/hyde/themes/Ros%C3%A9%20Pine/wallpapers/lakeside_sunset.png"
+sha256 = "9a32106018bcf3b110c9329bbd20f41a6a33fe714de3e02486cb9d41babacd06"
+source = "https://github.com/HyDE-Project/hyde-themes/tree/Rose-Pine"
+
+[[wallpapers]]
+name = "mushrooms.png"
+url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/4bf9d2cd07cd8f68d62f2b7af28d5f064c66409b/Configs/.config/hyde/themes/Ros%C3%A9%20Pine/wallpapers/mushrooms_1.png"
+sha256 = "5b09e16b8c1664360afcf8196793da4ed73b48e94abfc440defc22955e039d19"
+source = "https://github.com/HyDE-Project/hyde-themes/tree/Rose-Pine"
+
+[[wallpapers]]
+name = "leafy-moon.png"
+url = "https://raw.githubusercontent.com/rose-pine/wallpapers/5231136a4c03c027bad61f9a9d775f23feb1e5d9/illustration/leafy-moon.png"
+sha256 = "69dc70f6c2a9a6c12cf489622ed985a45e789eba7a86bf3f0b46245f16998255"
+source = "https://github.com/rose-pine/wallpapers"
+
+[[wallpapers]]
+name = "contour.png"
+url = "https://raw.githubusercontent.com/rose-pine/wallpapers/5231136a4c03c027bad61f9a9d775f23feb1e5d9/generative/contour-line.png"
+sha256 = "f0e4025cccb6ec8226a7539cfd7e22d78ffc93d5e3bae53ee9c961d2b45c0106"
+source = "https://github.com/rose-pine/wallpapers"
+
+[[wallpapers]]
+name = "moon.jpg"
+url = "https://raw.githubusercontent.com/rose-pine/wallpapers/5231136a4c03c027bad61f9a9d775f23feb1e5d9/photography/kainoa-kanter/moon.jpg"
+sha256 = "d888d7dcceada13740c722ba6c19ea940a75d325601e36586ab577f643feb74b"
+source = "https://github.com/rose-pine/wallpapers"

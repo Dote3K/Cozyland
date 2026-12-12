@@ -1,0 +1,89 @@
+[meta]
+name = "Gruvbox Dark"
+recommended_styles = { bar = "minimal", launcher = "minimal" }
+
+[colors]
+bg = "#282828"
+bg_alt = "#1d2021"
+surface = "#3c3836"
+overlay = "#665c54"
+fg = "#ebdbb2"
+fg_muted = "#bdae93"
+fg_subtle = "#928374"
+primary = "#fabd2f"
+secondary = "#fe8019"
+accent = "#8ec07c"
+error = "#fb4934"
+# bg leaves text on the bright red just under 4.5:1; the harder bg0_h clears it.
+on_error = "#1d2021"
+warning = "#fe8019"
+success = "#b8bb26"
+info = "#83a598"
+selection = "#504945"
+border_active = ["#fabd2f", "#8ec07c"]
+border_inactive = "#504945"
+ansi = [
+  "#282828", "#cc241d", "#98971a", "#d79921", "#458588", "#b16286", "#689d6a", "#a89984",
+  "#928374", "#fb4934", "#b8bb26", "#fabd2f", "#83a598", "#d3869b", "#8ec07c", "#ebdbb2",
+]
+
+[deco]
+border_size = 2
+rounding = 0
+gaps_in = 5
+gaps_out = 10
+active_opacity = 1.0
+inactive_opacity = 0.95
+blur = true
+shadow = true
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
+
+[wallpaper]
+default = "bookshelf.jpg"
+
+[[wallpapers]]
+name = "bookshelf.jpg"
+url = "https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/gruvbox/a_bookshelf_with_lights_from_the_ceiling.jpeg"
+sha256 = "f1931e98967656b9e4e4d993e621695e14a1369a21aa7bc0c852678fa9000dba"
+source = "https://github.com/dharmx/walls"
+
+[[wallpapers]]
+name = "kyoto-street.png"
+url = "https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/gruvbox/a_street_with_buildings_and_a_street_lamp.png"
+sha256 = "3b06840543add33a603ecd641a26db3ce07bc3be6a3768b6e6e1c769e4a5e091"
+source = "https://github.com/dharmx/walls"
+
+[[wallpapers]]
+name = "mountains.png"
+url = "https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/gruvbox/a_mountain_range_with_snow.png"
+sha256 = "df732d59e8df6b689f321a611c560778aff9e2a6abeac4b5d8d91e46cd42cfbb"
+source = "https://github.com/dharmx/walls"
+
+[[wallpapers]]
+name = "lake.jpg"
+url = "https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/gruvbox/a_body_of_water_with_buildings_in_the_background.jpg"
+sha256 = "6bef592846cc46c7dd1f4345e1adfe4dd8181e52fbd5bff3eef98968a9ea04c4"
+source = "https://github.com/dharmx/walls"
+
+[[wallpapers]]
+name = "alley.jpg"
+url = "https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/gruvbox/a_dark_alleyway_with_a_brick_building_and_a_window.jpg"
+sha256 = "d7f394ba2acadc24bee905dc95d9acadc212af925287c7345c9d5a0b36bf29e0"
+source = "https://github.com/dharmx/walls"
+
+[[wallpapers]]
+name = "castle.png"
+url = "https://raw.githubusercontent.com/michaelScopic/Wallpapers/b5cfa24456b52d7565467054f84b48e0a41accff/gruvbox/image2x.png"
+sha256 = "a2605660b55da646544c37c26bdfece39d7f03da8101dee99af8f2a31e744a48"
+source = "https://github.com/michaelScopic/Wallpapers"
