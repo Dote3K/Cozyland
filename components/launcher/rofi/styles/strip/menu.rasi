@@ -1,2 +1,0 @@
-/* Menus stay a plain list; only the app launcher takes this style's shape. */
-@import "{{ paths.unit }}/list.rasi"
