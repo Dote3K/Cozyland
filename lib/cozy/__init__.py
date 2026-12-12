@@ -1,0 +1,2 @@
+class CozyError(Exception):
+    pass
