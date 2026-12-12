@@ -1,0 +1,15 @@
+packages = ["swayosd"]
+default_style = "minimal"
+
+[[services]]
+command = "swayosd-server --config {{ paths.unit }}/config.toml --style {{ paths.unit }}/style.css"
+
+# Hardware keys keep calling audio.* and brightness.*; with an OSD they also show a popup.
+[actions]
+"audio.up" = "swayosd-client --output-volume raise --max-volume 100"
+"audio.down" = "swayosd-client --output-volume lower"
+"audio.mute" = "swayosd-client --output-volume mute-toggle"
+"audio.mic_mute" = "swayosd-client --input-volume mute-toggle"
+"brightness.up" = "swayosd-client --brightness raise"
+"brightness.down" = "swayosd-client --brightness lower"
+"keyboard.caps_lock" = "swayosd-client --caps-lock"

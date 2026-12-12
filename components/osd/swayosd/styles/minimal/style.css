@@ -1,0 +1,54 @@
+window#osd {
+	background: {{ colors.bg | rgba(0.94) }};
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+	font-family: "{{ font.mono }}";
+}
+
+window#osd #container {
+	margin: 14px 18px;
+}
+
+window#osd image,
+window#osd label {
+	color: {{ colors.fg }};
+}
+
+window#osd progressbar:disabled,
+window#osd image:disabled {
+	opacity: 0.5;
+}
+
+window#osd progressbar,
+window#osd segmentedprogress {
+	min-height: 4px;
+	min-width: 200px;
+	border-radius: {{ deco.rounding }}px;
+	background: transparent;
+	border: none;
+}
+
+window#osd trough,
+window#osd segment {
+	min-height: inherit;
+	border-radius: inherit;
+	border: none;
+	background: {{ colors.surface }};
+}
+
+window#osd progress,
+window#osd segment.active {
+	min-height: inherit;
+	border-radius: inherit;
+	border: none;
+	background: {{ colors.primary }};
+	transition: all 0.15s ease;
+}
+
+window#osd segment {
+	margin-left: 6px;
+}
+
+window#osd segment:first-child {
+	margin-left: 0;
+}
