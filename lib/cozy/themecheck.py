@@ -21,7 +21,7 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 IMAGE = re.compile(r"\.(png|jpe?g|webp)$")
 
 
-def check(theme: dict[str, Any]) -> list[str]:
+def check(theme: dict[str, Any], shipped: bool = True) -> list[str]:
     try:
         tokens = resolve_tokens(theme, {})
     except CozyError as err:
@@ -37,7 +37,8 @@ def check(theme: dict[str, Any]) -> list[str]:
     if not theme.get("meta", {}).get("name"):
         problems.append("missing meta.name")
     wallpapers = theme.get("wallpapers", [])
-    if not wallpapers:
+    # A user's own theme may rely on images they drop into the wallpaper folder themselves.
+    if not wallpapers and shipped:
         problems.append("no [[wallpapers]]")
     names = [w.get("name", "") for w in wallpapers]
     if len(set(names)) != len(names):
@@ -53,7 +54,7 @@ def check(theme: dict[str, Any]) -> list[str]:
         if not w.get("source"):
             problems.append(f"wallpaper {name}: missing source (repo it came from)")
     default = theme.get("wallpaper", {}).get("default")
-    if default not in names:
+    if (default or wallpapers) and default not in names:
         problems.append(f"wallpaper.default {default!r} is not one of the theme's wallpapers")
     return problems
 

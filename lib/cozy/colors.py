@@ -7,6 +7,23 @@ def to_hex(rgb: tuple[float, float, float]) -> str:
     return "#" + "".join(f"{round(max(0, min(255, c))):02x}" for c in rgb)
 
 
+def hls(color: str) -> tuple[float, float, float]:
+    import colorsys
+
+    return colorsys.rgb_to_hls(*(v / 255 for v in to_rgb(color)))
+
+
+def from_hls(h: float, l: float, s: float) -> str:
+    import colorsys
+
+    return to_hex(tuple(c * 255 for c in colorsys.hls_to_rgb(h % 1.0, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))))
+
+
+def shift(color: str, percent: float) -> str:
+    h, l, s = hls(color)
+    return from_hls(h, l + percent / 100, s)
+
+
 def mix(a: str, b: str, ratio: float) -> str:
     ra, rb = to_rgb(a), to_rgb(b)
     return to_hex(tuple(x * (1 - ratio) + y * ratio for x, y in zip(ra, rb)))
@@ -34,11 +51,6 @@ ACCENTS = {
 
 
 def nearest_accent(color: str) -> str:
-    import colorsys
-
-    def hls(c: str) -> tuple[float, float, float]:
-        return colorsys.rgb_to_hls(*(v / 255 for v in to_rgb(c)))
-
     h, _, s = hls(color)
     if s < 0.2:
         return "slate"

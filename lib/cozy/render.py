@@ -1,10 +1,9 @@
-import colorsys
 from pathlib import Path
 from typing import Any
 
 import jinja2
 
-from .colors import mix, nearest_accent, to_hex, to_rgb
+from .colors import mix, nearest_accent, shift, to_rgb
 
 
 def _rgba(color: str, alpha: float = 1.0) -> str:
@@ -14,13 +13,6 @@ def _rgba(color: str, alpha: float = 1.0) -> str:
 
 def _hypr(color: str, alpha: float = 1.0) -> str:
     return f"rgba({color.lstrip('#')}{round(alpha * 255):02x})"
-
-
-def _shift(color: str, percent: float) -> str:
-    r, g, b = (c / 255 for c in to_rgb(color))
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    l = max(0.0, min(1.0, l + percent / 100))
-    return to_hex(tuple(c * 255 for c in colorsys.hls_to_rgb(h, l, s)))
 
 
 def environment() -> jinja2.Environment:
@@ -37,8 +29,8 @@ def environment() -> jinja2.Environment:
         rgba=_rgba,
         rgb=lambda c: ", ".join(str(v) for v in to_rgb(c)),
         hypr=_hypr,
-        lighten=lambda c, p: _shift(c, p),
-        darken=lambda c, p: _shift(c, -p),
+        lighten=lambda c, p: shift(c, p),
+        darken=lambda c, p: shift(c, -p),
         mix=lambda c, other, ratio: mix(c, other, ratio),
         accent_name=nearest_accent,
     )

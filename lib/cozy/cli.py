@@ -1,5 +1,6 @@
 import argparse
 import sys
+from pathlib import Path
 
 from . import CozyError, hypr
 from .paths import Paths, default_paths
@@ -74,6 +75,8 @@ def cmd_theme(paths: Paths, args: argparse.Namespace) -> int:
     from .themecheck import check
 
     names = sorted({p.parent.name for base in paths.search for p in (base / "themes").glob("*/theme.toml")})
+    if args.what == "import":
+        return _import_theme(paths, args)
     if args.what == "list":
         current = load_user_config(paths.user_config).theme
         for name in names:
@@ -81,10 +84,42 @@ def cmd_theme(paths: Paths, args: argparse.Namespace) -> int:
         return 0
     failed = False
     for name in [args.name] if args.name else names:
-        problems = check(load_theme(paths, name))
+        problems = check(load_theme(paths, name), shipped=(paths.dots / "themes" / name / "theme.toml").exists())
         failed |= bool(problems)
         print(f"{'✗' if problems else '✓'} {name}" + "".join(f"\n    {p}" for p in problems))
     return 1 if failed else 0
+
+
+def _import_theme(paths: Paths, args: argparse.Namespace) -> int:
+    import re
+
+    import tomlkit
+
+    from . import palette
+    from .apply import load_theme
+    from .config import UserConfig
+
+    if not args.name:
+        raise CozyError("usage: cozy theme import <scheme.yaml> [--as NAME]")
+    source = Path(args.name).expanduser()
+    if not source.is_file():
+        raise CozyError(f"{source} is not a file")
+    scheme = palette.parse_base16(source.read_text())
+    theme, fixes = palette.base16_theme(scheme, load_theme(paths, UserConfig.theme))
+    slug = args.as_name or re.sub(r"[^a-z0-9]+", "-", theme["meta"]["name"].lower()).strip("-")
+    target = paths.config / "themes" / slug / "theme.toml"
+    if target.exists() and not args.force:
+        raise CozyError(f"{target} exists; pass --force to replace it")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(tomlkit.dumps(theme))
+    print(f"cozy: imported {theme['meta']['name']} as {slug} ({target})")
+    for fix in fixes:
+        print(f"  contrast fix: {fix}")
+    from .wallpaper import theme_dir
+
+    print(f"  wallpapers: put images in {theme_dir(slug)}")
+    print(f"  use it: cozy set theme {slug}")
+    return 0
 
 
 def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
@@ -184,9 +219,11 @@ def parser() -> argparse.ArgumentParser:
     p_mode.add_argument("name", help="list | restore | <mode>")
     p_mode.add_argument("value", nargs="?", default="toggle", choices=["on", "off", "toggle"])
     p_mode.set_defaults(func=cmd_mode)
-    p_theme = sub.add_parser("theme", help="list themes or check them against the theme standard")
-    p_theme.add_argument("what", choices=["list", "check"])
-    p_theme.add_argument("name", nargs="?")
+    p_theme = sub.add_parser("theme", help="list themes, check them against the theme standard, or import a base16 scheme")
+    p_theme.add_argument("what", choices=["list", "check", "import"])
+    p_theme.add_argument("name", nargs="?", help="theme name, or a base16/base24 scheme file for import")
+    p_theme.add_argument("--as", dest="as_name", help="name for the imported theme")
+    p_theme.add_argument("--force", action="store_true", help="replace an imported theme of the same name")
     p_theme.set_defaults(func=cmd_theme)
     p_wall = sub.add_parser("wallpaper", help="fetch, restore, cycle or set the wallpaper")
     p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
