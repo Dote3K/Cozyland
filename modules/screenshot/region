@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Opens satty only when a region was actually captured; pressing the keybind again cancels the selection.
+set -uo pipefail
+pkill -x slurp && exit 0
+dir="$(xdg-user-dir PICTURES)/Screenshots"
+mkdir -p "$dir"
+image="$(mktemp --suffix=.png)"
+trap 'rm -f "$image"' EXIT
+hyprshot -m region --raw >"$image" 2>/dev/null
+[[ -s "$image" ]] || exit 0
+satty --filename "$image" --output-filename "$dir/%Y-%m-%d_%H-%M-%S.png" --early-exit --copy-command wl-copy

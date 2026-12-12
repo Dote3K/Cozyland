@@ -2,6 +2,6 @@ default = true
 packages = ["hyprshot", "grim", "satty", "wl-clipboard", "libnotify"]
 
 [actions]
-region = 'd="$(xdg-user-dir PICTURES)/Screenshots"; mkdir -p "$d"; hyprshot -m region --raw | satty --filename - --output-filename "$d/%Y-%m-%d_%H-%M-%S.png" --early-exit --copy-command wl-copy'
+region = "{{ paths.unit_src }}/region"
 monitor = 'd="$(xdg-user-dir PICTURES)/Screenshots"; mkdir -p "$d"; hyprshot -m output -m active -o "$d"'
 all = 'd="$(xdg-user-dir PICTURES)/Screenshots"; mkdir -p "$d"; f="$d/$(date +%Y-%m-%d_%H-%M-%S).png"; grim "$f" && wl-copy < "$f" && notify-send -i "$f" "Screenshot saved" "$f"'
