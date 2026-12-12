@@ -82,12 +82,22 @@ def _set_command(paths: Paths) -> str:
     return actions["wallpaper.set"]
 
 
+def _link_current(paths: Paths, image: Path) -> None:
+    # Stable path for apps that cannot follow the wallpaper themselves, such as hyprlock.
+    link = paths.state / "wallpaper"
+    staging = paths.state / ".wallpaper.next"
+    staging.unlink(missing_ok=True)
+    staging.symlink_to(image)
+    staging.replace(link)
+
+
 def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None:
     command = _set_command(paths).replace("{path}", shlex.quote(str(image)))
     # Right after login the daemon may still be starting.
     for _ in range(attempts):
         if subprocess.run(command, shell=True, capture_output=True).returncode == 0:
             state.update(paths, "wallpaper", theme_name, str(image))
+            _link_current(paths, image)
             return
         time.sleep(0.25)
     raise CozyError(f"could not set wallpaper {image}")
