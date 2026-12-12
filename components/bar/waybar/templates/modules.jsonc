@@ -40,7 +40,15 @@
 	},
 	"tray": {
 		"icon-size": 16,
-		"spacing": 10
+		"spacing": 10{% if "network" in modules %},
+		"ignore-list": ["nm-applet"]{% endif %}
+
+	},
+	{# nm-applet on the bar itself: live Wi-Fi status and its own menu. Tray filters are a blocklist that also
+	   matches the item category, so dropping every other category leaves just nm-applet (SystemServices). #}
+	"tray#network": {
+		"icon-size": 14,
+		"ignore-list": ["ApplicationStatus", "Communications", "Hardware"]
 	},
 	"group/tray": {
 		"orientation": "horizontal",
@@ -59,8 +67,7 @@
 		"tooltip-format-wifi": "{essid}  {signalStrength}%",
 		"tooltip-format-ethernet": "{ifname}  {ipaddr}",
 		"tooltip-format-disconnected": "Disconnected",
-		"on-click": "{{ cozy }} action {{ 'network.menu' if 'network' in modules else 'network.settings' }}",
-		"on-click-right": "{{ cozy }} action network.settings"
+		"on-click": "{{ cozy }} action network.settings"
 	},
 	"pulseaudio": {
 		"format": "{icon}",
