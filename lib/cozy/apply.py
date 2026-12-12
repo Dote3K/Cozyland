@@ -18,6 +18,7 @@ class Plan:
     tokens: dict[str, Any]
     units: list[units.Unit]
     warnings: list[str] = field(default_factory=list)
+    icons: dict[str, str] = field(default_factory=dict)
 
 
 def load_theme(paths: Paths, name: str) -> dict[str, Any]:
@@ -40,13 +41,19 @@ def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
     selected = units.drop_conflicts(selected, warnings)
     selected = units.drop_uninstalled(selected, warnings, check_packages)
-    return Plan(config.theme, tokens, selected, warnings)
+    icons_file = paths.dots / "core" / "icons.toml"
+    icons = read_toml(icons_file) if icons_file.exists() else {}
+    if (paths.config / "icons.toml").exists():
+        icons.update(read_toml(paths.config / "icons.toml"))
+    return Plan(config.theme, tokens, selected, warnings, icons)
 
 
 def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
     return {
         **p.tokens,
         "theme": p.theme,
+        "icons": p.icons,
+        "cozy": str(paths.dots / "bin" / "cozy"),
         "style": unit.style,
         "options": unit.options,
         "paths": {
