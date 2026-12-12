@@ -1,0 +1,15 @@
+{% for b in [
+	("lock", "Lock", "l", "loginctl lock-session"),
+	("logout", "Log out", "e", "uwsm stop"),
+	("suspend", "Suspend", "u", "systemctl suspend"),
+	("hibernate", "Hibernate", "h", "systemctl hibernate"),
+	("reboot", "Reboot", "r", "systemctl reboot"),
+	("shutdown", "Shut down", "s", "systemctl poweroff"),
+] %}
+{
+	"label": "{{ b[0] }}",
+	"text": "{{ b[1] }}",
+	"keybind": "{{ b[2] }}",
+	"action": "{{ b[3] }}"
+}
+{% endfor %}

@@ -1,0 +1,36 @@
+* {
+	background-image: none;
+	box-shadow: none;
+	font-family: "{{ font.mono }}";
+	font-size: {{ font.size }}pt;
+}
+
+window {
+	background-color: {{ colors.bg | rgba(0.6) }};
+}
+
+button {
+	color: {{ colors.fg_muted }};
+	background-color: {{ colors.bg }};
+	background-repeat: no-repeat;
+	background-position: center 40%;
+	background-size: 45%;
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+	transition: all 0.2s ease;
+}
+
+button:focus,
+button:hover {
+	color: {{ colors.primary }};
+	background-color: {{ colors.surface }};
+	border-color: {{ colors.primary }};
+	background-size: 50%;
+	outline-style: none;
+}
+
+{% for name in ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"] %}
+#{{ name }} {
+	background-image: url("{{ paths.unit }}/icons/{{ name }}.svg");
+}
+{% endfor %}
