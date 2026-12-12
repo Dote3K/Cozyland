@@ -35,5 +35,11 @@ class InjectTest(unittest.TestCase):
         self.assertEqual(self.file.read_text(), f"{MARKER}\ninclude b\n")
 
 
+    def test_custom_comment_marker(self) -> None:
+        ensure_line(self.file, '@import url("a.css");', self.touched, "/* cozy */")
+        ensure_line(self.file, '@import url("b.css");', self.touched, "/* cozy */")
+        self.assertEqual(self.file.read_text(), '/* cozy */\n@import url("b.css");\n')
+
+
 if __name__ == "__main__":
     unittest.main()

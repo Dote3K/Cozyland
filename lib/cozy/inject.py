@@ -8,14 +8,15 @@ import tomlkit
 
 from .paths import Paths
 
-MARKER = "# cozyland: the next line is managed by `cozy apply`"
+MARKER_TEXT = "cozyland: the next line is managed by `cozy apply`"
+MARKER = f"# {MARKER_TEXT}"
 
 
-def ensure_line(file: Path, line: str, touched: Path) -> bool:
+def ensure_line(file: Path, line: str, touched: Path, marker: str = MARKER) -> bool:
     if file.exists():
         lines = file.read_text().splitlines()
-        if MARKER in lines[:-1]:
-            at = lines.index(MARKER) + 1
+        if marker in lines[:-1]:
+            at = lines.index(marker) + 1
             if lines[at] == line:
                 return False
             lines[at] = line
@@ -24,11 +25,11 @@ def ensure_line(file: Path, line: str, touched: Path) -> bool:
             shutil.copy2(file, backup)
             _record(touched, file, backup)
             # At the top, so the user's own settings below still win.
-            lines[0:0] = [MARKER, line, ""]
+            lines[0:0] = [marker, line, ""]
         file.write_text("\n".join(lines) + "\n")
     else:
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(f"{MARKER}\n{line}\n")
+        file.write_text(f"{marker}\n{line}\n")
         _record(touched, file, None)
     return True
 
@@ -48,7 +49,8 @@ def apply_all(paths: Paths, injects: list[dict[str, Any]]) -> list[str]:
     changes = []
     for spec in injects:
         file = Path(spec["file"]).expanduser()
-        if ensure_line(file, spec["line"], paths.state / "touched.toml"):
+        marker = spec.get("comment", "# {}").format(MARKER_TEXT)
+        if ensure_line(file, spec["line"], paths.state / "touched.toml", marker):
             changes.append(f"linked theme into {file}")
         if spec.get("reload"):
             subprocess.run(spec["reload"], shell=True, capture_output=True)

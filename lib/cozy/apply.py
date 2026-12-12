@@ -123,8 +123,9 @@ def render(paths: Paths, p: Plan) -> Path:
                     on_apply.append(render_string(env, command, context, f"{unit.label} on_apply {i}"))
                 for key, value in unit.manifest.get("env", {}).items():
                     session_env[key] = render_string(env, str(value), context, f"{unit.label} env {key}")
-                if "inject" in unit.manifest:
-                    spec = dict(unit.manifest["inject"])
+                raw = unit.manifest.get("inject", [])
+                for spec in [raw] if isinstance(raw, dict) else raw:
+                    spec = dict(spec)
                     spec["line"] = render_string(env, spec["line"], context, f"{unit.label} inject")
                     spec["file"] = render_string(env, spec["file"], context, f"{unit.label} inject")
                     injects.append(spec)
