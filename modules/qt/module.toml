@@ -1,0 +1,15 @@
+default = true
+packages = ["qt6ct"]
+
+[env]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+
+# qt6ct has no include or path override, and its GUI rewrites the file, so cozy owns it as a link.
+[[link]]
+file = "{{ paths.config_home }}/qt6ct/qt6ct.conf"
+source = "{{ paths.unit }}/qt6ct.conf"
+
+# Read by hyprland-qt-support, the Qt Quick style of hyprpolkitagent and other hypr* dialogs.
+[[link]]
+file = "{{ paths.config_home }}/hypr/application-style.conf"
+source = "{{ paths.unit }}/application-style.conf"

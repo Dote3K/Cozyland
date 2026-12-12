@@ -1,0 +1,39 @@
+QMenuBar, QMenu, QToolBar, QStatusBar, QScrollBar {
+	border: none;
+}
+
+QScrollBar:vertical {
+	width: 8px;
+	background: palette(base);
+}
+
+QScrollBar:horizontal {
+	height: 8px;
+	background: palette(base);
+}
+
+QScrollBar::handle {
+	background: palette(mid);
+	min-height: 24px;
+	min-width: 24px;
+}
+
+QScrollBar::handle:hover {
+	background: palette(highlight);
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+	width: 0;
+	height: 0;
+}
+
+QScrollBar::add-page, QScrollBar::sub-page {
+	background: none;
+}
+
+QToolTip {
+	color: palette(tooltip-text);
+	background: palette(tooltip-base);
+	border: 1px solid palette(highlight);
+	padding: 4px;
+}
