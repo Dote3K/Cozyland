@@ -1,7 +1,7 @@
 # Nerd Font glyphs by role, available to templates as {{ icons.<name> }}.
 # Codepoints from github.com/ryanoasis/nerd-fonts glyphnames.json; names in comments.
 
-search = "\uf002"  # nf-fa-search
+search = "\U000f0349"  # nf-md-magnify
 distro = "\uf303"  # nf-linux-archlinux
 apps = "\U000f003b"  # nf-md-apps
 lock = "\U000f033e"  # nf-md-lock
