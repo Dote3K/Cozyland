@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # Small note editor sized like the rofi window, so editing feels like part of the menu.
 # Escape, Ctrl+S or closing saves; saving an empty note deletes it.
+import subprocess
 import sys
 from pathlib import Path
 
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gdk, Gio, Gtk
+from gi.repository import Gdk, Gio, GLib, Gtk
 
-ICON = "\U000f11d7"
+ICON, COPY, DELETE, DONE = "\U000f11d7", "\U000f0a38", "\U000f0a7a", "\U000f012c"
+HINT = "Esc: save and go back"
 
 path, css = Path(sys.argv[1]), Path(sys.argv[2])
 original = path.read_text() if path.exists() else ""
@@ -27,7 +29,8 @@ def activate(app: Gtk.Application) -> None:
 
     bar = Gtk.Box(spacing=12, css_classes=["bar"])
     bar.append(Gtk.Label(label=ICON, css_classes=["icon"]))
-    bar.append(Gtk.Label(label="Esc: save and go back   Empty: delete", css_classes=["hint"], xalign=0))
+    hint = Gtk.Label(label=HINT, css_classes=["hint"], xalign=0, hexpand=True)
+    bar.append(hint)
 
     view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, vexpand=True,
                         top_margin=12, bottom_margin=12, left_margin=12, right_margin=12)
@@ -41,17 +44,43 @@ def activate(app: Gtk.Application) -> None:
     window.set_child(box)
 
     def save(*_) -> bool:
-        buffer = view.get_buffer()
-        text = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False).strip()
-        if not text:
+        current = text()
+        if not current:
             path.unlink(missing_ok=True)
-        elif text != original.strip():
-            path.write_text(text + "\n")
+        elif current != original.strip():
+            path.write_text(current + "\n")
         app.quit()
         return True
 
+    def text() -> str:
+        buffer = view.get_buffer()
+        return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False).strip()
+
+    def flash(message: str) -> None:
+        hint.set_label(message)
+        GLib.timeout_add(1500, lambda: hint.set_label(HINT) and False)
+
+    def copy(*_) -> None:
+        # wl-copy (kept alive by wl-clip-persist) so the text survives this window closing.
+        subprocess.run(["wl-copy"], input=text().encode())
+        flash("Copied")
+
+    def delete(*_) -> None:
+        path.unlink(missing_ok=True)
+        app.quit()
+
+    for glyph, tip, handler in ((COPY, "Copy  Ctrl+Shift+C", copy), (DELETE, "Delete  Ctrl+Shift+D", delete),
+                                (DONE, "Save and close  Ctrl+S", save)):
+        button = Gtk.Button(label=glyph, tooltip_text=tip, focus_on_click=False,
+                            css_classes=["action", "danger"] if handler is delete else ["action"])
+        button.connect("clicked", handler)
+        bar.append(button)
+
     def key(_controller, keyval, _code, state) -> bool:
         ctrl = state & Gdk.ModifierType.CONTROL_MASK
+        if ctrl and state & Gdk.ModifierType.SHIFT_MASK and keyval in (Gdk.KEY_C, Gdk.KEY_D):
+            (copy if keyval == Gdk.KEY_C else delete)()
+            return True
         if keyval == Gdk.KEY_Escape or (ctrl and keyval in (Gdk.KEY_s, Gdk.KEY_Return)):
             return save()
         return False
