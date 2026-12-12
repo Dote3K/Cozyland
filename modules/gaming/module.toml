@@ -1,0 +1,7 @@
+default = true
+
+[mode]
+label = "Gaming mode"
+
+[actions]
+toggle = "{{ cozy }} mode gaming toggle"

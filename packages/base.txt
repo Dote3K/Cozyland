@@ -49,3 +49,5 @@ papirus-icon-theme
 bibata-cursor-theme
 hyprlock
 hypridle
+hyprsunset
+rofi-emoji

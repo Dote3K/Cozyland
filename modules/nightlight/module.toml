@@ -1,0 +1,13 @@
+default = true
+packages = ["hyprsunset"]
+
+[options]
+temperature = { default = 4500 }
+
+[mode]
+label = "Night light"
+on = "systemctl --user is-active -q cozy-nightlight.service || uwsm app -s b -t service -u cozy-nightlight.service -- hyprsunset -t {{ options.temperature }}"
+off = "systemctl --user stop cozy-nightlight.service"
+
+[actions]
+toggle = "{{ cozy }} mode nightlight toggle"
