@@ -43,7 +43,7 @@ hl.on("hyprland.start", function()
 	for _, service in ipairs(Cozy.services or {}) do
 		Cozy.start_service(service.name, service.command)
 	end
-	hl.exec_cmd(root .. "/bin/cozy mode restore")
+	hl.exec_cmd(root .. "/bin/cozy startup")
 
 	if not hl.version():match("^0%.57%.") then
 		Cozy.warn("built for Hyprland 0.57, running " .. hl.version())

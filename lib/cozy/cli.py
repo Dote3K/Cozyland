@@ -123,6 +123,28 @@ def cmd_menu(paths: Paths, args: argparse.Namespace) -> int:
     return menu.run(paths, args.section)
 
 
+def cmd_reset(paths: Paths, args: argparse.Namespace) -> int:
+    from . import reset
+
+    if args.file is None:
+        for name, state in reset.status(paths):
+            print(f"{state:<8} {name}")
+        return 0
+    backup = reset.reset(paths, args.file)
+    print(f"cozy: restored {args.file}" + (f", previous version saved as {backup}" if backup else ""))
+    if args.file == "cozyland.toml":
+        return cmd_apply(paths, argparse.Namespace(dry_run=False))
+    return 0
+
+
+def cmd_startup(paths: Paths, args: argparse.Namespace) -> int:
+    from . import modes, startup
+
+    modes.restore(paths)
+    startup.welcome(paths)
+    return 0
+
+
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     from .doctor import run
 
@@ -146,6 +168,10 @@ def parser() -> argparse.ArgumentParser:
     p_menu = sub.add_parser("menu", help="open the cozyland menu (or one section, e.g. wallpaper)")
     p_menu.add_argument("section", nargs="?")
     p_menu.set_defaults(func=cmd_menu)
+    p_reset = sub.add_parser("reset", help="restore one of your config files to the default (keeps a backup)")
+    p_reset.add_argument("file", nargs="?", help="e.g. hypr/binds.lua; omit to list files and whether you edited them")
+    p_reset.set_defaults(func=cmd_reset)
+    sub.add_parser("startup", help=argparse.SUPPRESS).set_defaults(func=cmd_startup)
     p_set = sub.add_parser("set", help="change a setting in cozyland.toml and apply, e.g. components.bar.style minimal")
     p_set.add_argument("key")
     p_set.add_argument("value")
