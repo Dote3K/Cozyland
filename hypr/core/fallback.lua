@@ -13,8 +13,8 @@ return {
 			border_inactive = "#414868",
 		},
 		deco = {
-			border_size = 0,
-			rounding = 10,
+			border_size = 2,
+			rounding = 0,
 			gaps_in = 5,
 			gaps_out = 10,
 			active_opacity = 1.0,
