@@ -82,7 +82,7 @@
 		"format": "{icon} {capacity}%",
 		"format-charging": "{{ icons.battery_charging }} {capacity}%",
 		"format-plugged": "{{ icons.plugged }} {capacity}%",
-		"format-full": "{{ icons.battery_full }}",
+		"format-full": "{{ icons.battery_full }} {capacity}%",
 		"format-icons": [
 			"{{ icons.battery_10 }}", "{{ icons.battery_20 }}", "{{ icons.battery_30 }}",
 			"{{ icons.battery_40 }}", "{{ icons.battery_50 }}", "{{ icons.battery_60 }}",
