@@ -40,3 +40,10 @@ wl-clipboard
 wl-clip-persist
 hyprshot
 satty
+jq
+grim
+slurp
+hyprpicker
+adw-gtk-theme
+papirus-icon-theme
+bibata-cursor-theme
