@@ -10,7 +10,8 @@ from .apply import load_icons
 from .config import load_user_config
 from .paths import Paths
 
-BACK, QUIT = object(), object()
+# BACK: escape pressed; UP: an entry finished and the parent list should be shown again; AGAIN: redraw this list.
+BACK, QUIT, AGAIN, UP = object(), object(), object(), object()
 EMOJI = Path("/usr/share/rofi-emoji/all_emojis.txt")
 
 
@@ -46,7 +47,8 @@ class Menu:
 
         return lambda: self.spawn(" ".join([shlex.quote(self.cozy), *map(shlex.quote, args)]))
 
-    def choose(self, items: list[Item], prompt: str, grid: bool = False) -> object:
+    def choose(self, items: list[Item], prompt: str, grid: bool = False, custom: Callable[[str], object] | None = None,
+               placeholder: str | None = None) -> object:
         key = "launcher.grid" if grid and "launcher.grid" in self.actions else "launcher.dmenu"
         rows = []
         for item in items:
@@ -56,28 +58,41 @@ class Menu:
             elif item.meta:
                 text += f"\0meta\x1f{item.meta}"
             rows.append(text)
-        result = subprocess.run(
-            f"{self.actions[key]} -no-custom -format i -p '{prompt}'" + ("" if grid else f" -l {min(len(rows), 12)}"),
-            shell=True, input="\n".join(rows), text=True, capture_output=True,
-        )
+        command = f"{self.actions[key]} -format 'i|f' -p '{prompt}'"
+        command += "" if custom else " -no-custom"
+        command += "" if grid else f" -l {min(len(rows), 12) if custom else max(1, min(len(rows), 12))}"
+        if placeholder:
+            command += f" -theme-str 'entry {{ placeholder: \"{placeholder}\"; }}'"
+        result = subprocess.run(command, shell=True, input="\n".join(rows), text=True, capture_output=True)
         if result.returncode == 1:
             return BACK
-        if result.returncode != 0 or not result.stdout.strip().isdigit():
+        index, _, typed = result.stdout.rstrip("\n").partition("|")
+        if result.returncode != 0 or not index.lstrip("-").isdigit():
             return QUIT
-        return items[int(result.stdout.strip())]
+        if int(index) < 0:
+            return custom(typed) if custom and typed.strip() else BACK
+        return items[int(index)]
 
-    def show(self, items: list[Item], prompt: str, grid: bool = False) -> object:
+    def show(self, items: list[Item] | Callable[[], list[Item]], prompt: str, grid: bool = False,
+             custom: Callable[[str], object] | None = None, placeholder: str | None = None) -> object:
         while True:
-            chosen = self.choose(items, prompt, grid)
+            current = items() if callable(items) else items
+            chosen = self.choose(current, prompt, grid, custom, placeholder)
+            if chosen is AGAIN:
+                continue
             if chosen is BACK or chosen is QUIT:
                 return chosen
             if chosen.children:
-                outcome = self.show(chosen.children(), chosen.icon or prompt, grid=chosen.extra.get("grid", False))
+                outcome = self.show(chosen.children, chosen.icon or prompt, grid=chosen.extra.get("grid", False),
+                                    custom=chosen.extra.get("custom"), placeholder=chosen.extra.get("placeholder"))
                 if outcome is QUIT or outcome is None:
                     return QUIT
                 continue
-            if chosen.run and chosen.run() is BACK:
+            outcome = chosen.run() if chosen.run else None
+            if outcome is BACK:
                 continue
+            if outcome is UP:
+                return BACK
             return None
 
     def root(self) -> list[Item]:
@@ -87,6 +102,8 @@ class Menu:
             Item("Style", self.i("brush"), children=self.styles),
             Item("Modes", self.i("tune"), children=self.modes),
             Item("Modules", self.i("puzzle"), children=self.modules),
+            Item("Notes", self.i("note"), children=self.notes,
+                 extra={"custom": self.add_note, "placeholder": "Type a note and press Enter"}),
             Item("Utilities", self.i("toolbox"), children=self.utilities),
             Item("Keybinds", self.i("keyboard"), children=self.keybinds),
             Item("Settings", self.i("settings"), children=self.settings),
@@ -151,6 +168,23 @@ class Menu:
         ]
         return [item for item in items if item.run or item.children]
 
+    def notes(self) -> list[Item]:
+        from . import notes
+
+        return [
+            Item(text, self.i("note"), children=lambda i=i, text=text: [
+                Item("Copy", self.i("clipboard"), run=lambda: subprocess.run(["wl-copy"], input=text.encode())),
+                Item("Delete", self.i("trash"), run=lambda: (notes.delete(i), UP)[1]),
+            ])
+            for i, text in enumerate(notes.load())
+        ]
+
+    def add_note(self, text: str) -> object:
+        from . import notes
+
+        notes.add(text)
+        return AGAIN
+
     def keybinds(self) -> list[Item]:
         from .keybinds import rows
 
@@ -198,7 +232,8 @@ def run(paths: Paths, section: str | None = None) -> int:
         match = next((item for item in items if item.label.lower() == section.lower()), None)
         if match is None or match.children is None:
             raise SystemExit(f"cozy: unknown menu section {section!r}")
-        menu.show(match.children(), match.icon, grid=match.extra.get("grid", False))
+        menu.show(match.children, match.icon, grid=match.extra.get("grid", False),
+                  custom=match.extra.get("custom"), placeholder=match.extra.get("placeholder"))
         return 0
     menu.show(items, menu.i("menu"))
     return 0
