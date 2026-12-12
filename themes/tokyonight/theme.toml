@@ -1,0 +1,81 @@
+[meta]
+name = "Tokyo Night"
+recommended_styles = { bar = "pill", launcher = "spotlight" }
+
+[colors]
+bg = "#1a1b26"
+bg_alt = "#16161e"
+surface = "#292e42"
+overlay = "#414868"
+fg = "#c0caf5"
+fg_muted = "#a9b1d6"
+fg_subtle = "#565f89"
+primary = "#7aa2f7"
+secondary = "#bb9af7"
+accent = "#7dcfff"
+error = "#f7768e"
+warning = "#e0af68"
+success = "#9ece6a"
+info = "#2ac3de"
+selection = "#283457"
+border_active = ["#7aa2f7", "#bb9af7"]
+border_inactive = "#414868"
+ansi = [
+  "#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
+  "#414868", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5",
+]
+
+[deco]
+border_size = 2
+rounding = 10
+gaps_in = 5
+gaps_out = 10
+active_opacity = 1.0
+inactive_opacity = 0.95
+blur = true
+shadow = true
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
+
+[wallpaper]
+default = "street.png"
+
+[[wallpapers]]
+name = "street.png"
+url = "https://raw.githubusercontent.com/michaelScopic/Wallpapers/b5cfa24456b52d7565467054f84b48e0a41accff/tokyo-night/street-tn.png"
+sha256 = "51e2b8752847eaac837b645bd1b325f6bd8b0b3cb148c7d3a8af5fdea625412f"
+source = "https://github.com/michaelScopic/Wallpapers"
+
+[[wallpapers]]
+name = "tokyo-pink.png"
+url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/4c4bda0ce67385fe865dc42be75b8931608793c6/Configs/.config/hyde/themes/Tokyo%20Night/wallpapers/tokyo_pink.png"
+sha256 = "5199f6c13851f5f30817d003ea84d057179b871e356aaa5e9e6bc661da057c51"
+source = "https://github.com/HyDE-Project/hyde-themes/tree/Tokyo-Night"
+
+[[wallpapers]]
+name = "lantern.png"
+url = "https://raw.githubusercontent.com/michaelScopic/Wallpapers/b5cfa24456b52d7565467054f84b48e0a41accff/tokyo-night/lantern.png"
+sha256 = "c1a4904d4acec028656f11db8ef80860e25b3a43e40bba6e380ad7e69df97b10"
+source = "https://github.com/michaelScopic/Wallpapers"
+
+[[wallpapers]]
+name = "lofi-cafe.jpg"
+url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/4c4bda0ce67385fe865dc42be75b8931608793c6/Configs/.config/hyde/themes/Tokyo%20Night/wallpapers/cat_lofi_cafe.jpg"
+sha256 = "c33d982a12e00e3ffca99eaa72bb668ddab9b9ed67d74af10edd6a6802885d69"
+source = "https://github.com/HyDE-Project/hyde-themes/tree/Tokyo-Night"
+
+[[wallpapers]]
+name = "lines.png"
+url = "https://raw.githubusercontent.com/D3Ext/aesthetic-wallpapers/e34f05935c5b768f4c016b0893924d18ec1dba61/images/wide_tokyonight_lines.png"
+sha256 = "ecac1e80546304079fe2b9453f14517831fe967d61812c2d1bc7579015617ee6"
+source = "https://github.com/D3Ext/aesthetic-wallpapers"
