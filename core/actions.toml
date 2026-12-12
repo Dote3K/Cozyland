@@ -1,7 +1,7 @@
 # Default actions. Components and modules override these; so does
 # ~/.config/cozyland/actions.toml. Keybinds and bar modules only ever call action names.
 "browser.open" = 'uwsm app -- "$(xdg-settings get default-web-browser)"'
-"sysmonitor.open" = "uwsm app -- kitty -e btop"
+"sysmonitor.open" = "pkill -x btop || uwsm app -- kitty -e btop"
 "session.logout" = "uwsm stop"
 "session.lock" = "loginctl lock-session"
 "audio.up" = "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"

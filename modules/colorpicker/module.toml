@@ -2,4 +2,4 @@ default = true
 packages = ["hyprpicker"]
 
 [actions]
-pick = "hyprpicker -a"
+pick = "pkill -x hyprpicker || hyprpicker -a"
