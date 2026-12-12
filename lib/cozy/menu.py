@@ -142,7 +142,14 @@ class Menu:
     def themes(self) -> list[Item]:
         current = load_user_config(self.paths.user_config).theme
         names = sorted({p.parent.name for base in self.paths.search for p in (base / "themes").glob("*/theme.toml")})
-        return [Item(n, self.i("check") if n == current else self.i("palette"), self.cozy_cmd("set", "theme", n)) for n in names]
+        mode = load_user_config(self.paths.user_config).palette
+        labels = {"theme": "From the theme", "wallpaper": "From the wallpaper", "hybrid": "Theme, accents from the wallpaper"}
+        colors = Item(f"Colors: {labels[mode].lower()}", self.i("brush"), children=lambda: [
+            Item(label, self.i("check") if key == mode else self.i("brush"), self.cozy_cmd("set", "palette", key))
+            for key, label in labels.items()
+        ])
+        return [colors] + [Item(n, self.i("check") if n == current else self.i("palette"), self.cozy_cmd("set", "theme", n))
+                           for n in names]
 
     def styles(self) -> list[Item]:
         chosen = load_user_config(self.paths.user_config).components

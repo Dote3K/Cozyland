@@ -54,3 +54,4 @@ rofi-emoji
 python-gobject
 gtk4
 qt6ct
+ffmpeg

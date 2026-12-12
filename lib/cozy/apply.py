@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, autostart, build, hypr, inject, services, units
+from . import CozyError, autostart, build, hypr, inject, palette, services, units
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
@@ -37,10 +37,28 @@ def load_theme(paths: Paths, name: str) -> dict[str, Any]:
     return theme
 
 
+def _recolor(paths: Paths, theme: dict[str, Any], config, warnings: list[str]) -> dict[str, Any]:
+    from . import state
+
+    if config.palette == "theme":
+        return theme
+    saved = state.load(paths).get("wallpaper", {}).get(config.theme)
+    if not saved or not Path(saved).is_file():
+        warnings.append(f"palette = \"{config.palette}\" needs a wallpaper; using the theme's colors until one is set")
+        return theme
+    scheme = theme.get("gtk", {}).get("scheme", "dark")
+    try:
+        colors = palette.wallpaper_colors(Path(saved), config.palette, theme["colors"], scheme, paths.cache / "palette")
+    except CozyError as err:
+        warnings.append(f"{err}; using the theme's colors")
+        return theme
+    return {**theme, "colors": colors}
+
+
 def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     config = load_user_config(paths.user_config)
-    tokens = resolve_tokens(load_theme(paths, config.theme), config.vars)
     warnings: list[str] = []
+    tokens = resolve_tokens(_recolor(paths, load_theme(paths, config.theme), config, warnings), config.vars)
     selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
     selected = units.drop_conflicts(selected, warnings)
     selected = units.drop_uninstalled(selected, warnings, check_packages)
@@ -59,6 +77,8 @@ def load_icons(paths: Paths) -> dict[str, str]:
 def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
     return {
         **p.tokens,
+        # base16 slots of the same colors, so templates written for tinted-theming work unchanged.
+        "base16": palette.base16_view(p.tokens["colors"]),
         "theme": p.theme,
         "icons": p.icons,
         "cozy": str(paths.dots / "bin" / "cozy"),
@@ -226,6 +246,16 @@ def _read_json(path: Path, default: Any) -> Any:
 
 
 def apply(paths: Paths, dry_run: bool = False) -> Result:
+    import fcntl
+
+    # Wallpaper changes re-apply in the background; quick successive changes must not swap builds concurrently.
+    paths.state.mkdir(parents=True, exist_ok=True)
+    with open(paths.state / "apply.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _apply(paths, dry_run)
+
+
+def _apply(paths: Paths, dry_run: bool) -> Result:
     p = plan(paths)
     target = render(paths, p)
     if dry_run:

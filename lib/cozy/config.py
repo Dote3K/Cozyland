@@ -12,6 +12,10 @@ class UserConfig:
     vars: dict[str, Any] = field(default_factory=dict)
     components: dict[str, Any] = field(default_factory=dict)
     modules: dict[str, Any] = field(default_factory=dict)
+    palette: str = "theme"
+
+
+PALETTES = ("theme", "wallpaper", "hybrid")
 
 
 def read_toml(path: Path) -> dict[str, Any]:
@@ -25,9 +29,12 @@ def load_user_config(path: Path) -> UserConfig:
     if not path.exists():
         return UserConfig()
     data = read_toml(path)
+    if data.get("palette", "theme") not in PALETTES:
+        raise CozyError(f"{path}: palette must be one of {', '.join(PALETTES)}, got {data['palette']!r}")
     return UserConfig(
         theme=data.get("theme", UserConfig.theme),
         vars=data.get("vars", {}),
         components=data.get("components", {}),
         modules=data.get("modules", {}),
+        palette=data.get("palette", UserConfig.palette),
     )

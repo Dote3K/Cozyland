@@ -91,6 +91,15 @@ def _link_current(paths: Paths, image: Path) -> None:
     staging.replace(link)
 
 
+def _recolor(paths: Paths) -> None:
+    from .config import load_user_config
+
+    if load_user_config(paths.user_config).palette != "theme":
+        # Detached so the picker closes right away; the desktop recolors a moment later.
+        subprocess.Popen([str(paths.dots / "bin" / "cozy"), "apply"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None:
     command = _set_command(paths).replace("{path}", shlex.quote(str(image)))
     # Right after login the daemon may still be starting.
@@ -98,6 +107,7 @@ def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None
         if subprocess.run(command, shell=True, capture_output=True).returncode == 0:
             state.update(paths, "wallpaper", theme_name, str(image))
             _link_current(paths, image)
+            _recolor(paths)
             return
         time.sleep(0.25)
     raise CozyError(f"could not set wallpaper {image}")
