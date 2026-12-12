@@ -55,6 +55,8 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
         "icons": p.icons,
         "cozy": str(paths.dots / "bin" / "cozy"),
         "style": unit.style,
+        "roles": {u.role: u.name for u in p.units if u.role},
+        "modules": [u.name for u in p.units if u.kind == "module"],
         "options": unit.options,
         "paths": {
             "build": str(paths.build),
