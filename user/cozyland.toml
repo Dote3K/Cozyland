@@ -1,11 +1,21 @@
-# Cozyland settings. `cozy apply` (or any `cozy ... set` command) applies changes.
+# Cozyland settings. Run `cozy apply` after editing.
 # Hyprland itself (monitors, input, keybinds, rules) lives in ~/.config/hypr/*.lua.
 
 theme = "tokyonight"
+
+# Swap or tune a component. `impl = "none"` turns a role off.
+# [components.bar]
+# impl = "waybar"
+# style = "minimal"
+# options = { position = "bottom" }
+
+# Modules that are on by default: network-applet, bluetooth-applet, automount,
+# polkit, clipboard, screenshot, colorpicker, gtk.
+# [modules]
+# disable = ["bluetooth-applet"]
 
 # Override tokens for every theme. Names are listed in each theme.toml.
 # To tweak only one theme, create ~/.config/cozyland/themes/<name>/theme.toml
 # containing just the keys you change; the rest keeps following updates.
 [vars]
-# deco.rounding = 12
 # deco.gaps_out = 8
