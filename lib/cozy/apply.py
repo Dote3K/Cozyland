@@ -1,5 +1,7 @@
 import json
+import shlex
 import shutil
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -65,6 +67,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
             "dots": str(paths.dots),
             "unit_src": str(unit.dir),
             "config": str(paths.config),
+            "config_home": str(paths.config.parent),
             "state": str(paths.state),
         },
     }
@@ -97,6 +100,8 @@ def render(paths: Paths, p: Plan) -> Path:
     service_specs: dict[str, dict[str, Any]] = {}
     load: list[str] = []
     injects: list[dict[str, Any]] = []
+    on_apply: list[str] = []
+    session_env: dict[str, str] = {}
     try:
         for unit in p.units:
             context = _context(paths, p, unit)
@@ -114,9 +119,14 @@ def render(paths: Paths, p: Plan) -> Path:
                         "reload": spec.get("reload", "restart"),
                         "digest": units.digest(out if spec.get("watch", True) else Path("/nonexistent"), command),
                     }
+                for i, command in enumerate(unit.manifest.get("on_apply", [])):
+                    on_apply.append(render_string(env, command, context, f"{unit.label} on_apply {i}"))
+                for key, value in unit.manifest.get("env", {}).items():
+                    session_env[key] = render_string(env, str(value), context, f"{unit.label} env {key}")
                 if "inject" in unit.manifest:
                     spec = dict(unit.manifest["inject"])
                     spec["line"] = render_string(env, spec["line"], context, f"{unit.label} inject")
+                    spec["file"] = render_string(env, spec["file"], context, f"{unit.label} inject")
                     injects.append(spec)
             except RenderError as err:
                 raise CozyError(f"{unit.label}: {err}") from err
@@ -136,6 +146,8 @@ def render(paths: Paths, p: Plan) -> Path:
         services.write(target, service_specs)
         (target / "actions.json").write_text(json.dumps(actions, indent=2) + "\n")
         (target / "injects.json").write_text(json.dumps(injects, indent=2) + "\n")
+        (target / "on_apply.json").write_text(json.dumps(on_apply, indent=2) + "\n")
+        (target / "env.json").write_text(json.dumps(session_env, indent=2) + "\n")
         errors = _validate(target) or hypr.verify(paths.dots, target)
         if errors:
             raise CozyError("the new build failed validation, keeping the current one:\n" + "\n".join(f"  {e}" for e in errors))
@@ -156,8 +168,31 @@ def _switch(paths: Paths, target: Path) -> list[str]:
     old = services.read(build.current(paths.state))
     build.activate(paths.state, target)
     hypr.reload()
-    injects = json.loads((target / "injects.json").read_text()) if (target / "injects.json").exists() else []
-    return inject.apply_all(paths, injects) + services.sync(old, services.read(target))
+    injects = _read_json(target / "injects.json", [])
+    changes = _write_env(paths, _read_json(target / "env.json", {}))
+    changes += inject.apply_all(paths, injects) + services.sync(old, services.read(target))
+    if hypr.in_session():
+        for command in _read_json(target / "on_apply.json", []):
+            if subprocess.run(command, shell=True, capture_output=True).returncode != 0:
+                changes.append(f"failed: {command}")
+    return changes
+
+
+def _write_env(paths: Paths, env: dict[str, str]) -> list[str]:
+    # uwsm sources env.d at login; set-environment covers apps started before the next login.
+    file = paths.config.parent / "uwsm" / "env.d" / "cozyland"
+    text = "".join(f"export {k}={shlex.quote(v)}\n" for k, v in sorted(env.items()))
+    if (file.read_text() if file.exists() else "") == text:
+        return []
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text)
+    if hypr.in_session() and env:
+        subprocess.run(["systemctl", "--user", "set-environment", *(f"{k}={v}" for k, v in env.items())], capture_output=True)
+    return [f"updated session environment in {file}"]
+
+
+def _read_json(path: Path, default: Any) -> Any:
+    return json.loads(path.read_text()) if path.exists() else default
 
 
 def apply(paths: Paths, dry_run: bool = False) -> Result:
