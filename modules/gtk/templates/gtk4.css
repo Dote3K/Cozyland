@@ -1,0 +1,63 @@
+:root {
+	--window-radius: {{ deco.rounding }}px;
+	--accent-color: {{ colors.primary }};
+	--accent-bg-color: {{ colors.primary }};
+	--accent-fg-color: {{ colors.on_primary }};
+	--destructive-color: {{ colors.error }};
+	--destructive-bg-color: {{ colors.error }};
+	--destructive-fg-color: {{ colors.on_error }};
+	--success-color: {{ colors.success }};
+	--success-bg-color: {{ colors.success }};
+	--success-fg-color: {{ colors.bg }};
+	--warning-color: {{ colors.warning }};
+	--warning-bg-color: {{ colors.warning }};
+	--warning-fg-color: {{ colors.bg }};
+	--error-color: {{ colors.error }};
+	--error-bg-color: {{ colors.error }};
+	--error-fg-color: {{ colors.on_error }};
+	--window-bg-color: {{ colors.bg }};
+	--window-fg-color: {{ colors.fg }};
+	--view-bg-color: {{ colors.bg }};
+	--view-fg-color: {{ colors.fg }};
+	--headerbar-bg-color: {{ colors.bg_alt }};
+	--headerbar-fg-color: {{ colors.fg }};
+	--headerbar-border-color: {{ colors.surface }};
+	--headerbar-backdrop-color: {{ colors.bg_alt }};
+	--sidebar-bg-color: {{ colors.bg_alt }};
+	--sidebar-fg-color: {{ colors.fg }};
+	--sidebar-backdrop-color: {{ colors.bg_alt }};
+	--sidebar-border-color: {{ colors.surface }};
+	--secondary-sidebar-bg-color: {{ colors.bg_alt }};
+	--secondary-sidebar-fg-color: {{ colors.fg }};
+	--secondary-sidebar-backdrop-color: {{ colors.bg_alt }};
+	--secondary-sidebar-border-color: {{ colors.surface }};
+	--card-bg-color: {{ colors.surface | rgba(0.6) }};
+	--card-fg-color: {{ colors.fg }};
+	--dialog-bg-color: {{ colors.bg }};
+	--dialog-fg-color: {{ colors.fg }};
+	--popover-bg-color: {{ colors.bg_alt }};
+	--popover-fg-color: {{ colors.fg }};
+	--thumbnail-bg-color: {{ colors.surface }};
+	--thumbnail-fg-color: {{ colors.fg }};
+	--border-color: {{ colors.surface }};
+}
+
+/* libadwaita hardcodes corner radii on these instead of reading a variable. */
+window,
+dialog,
+floating-sheet,
+sheet,
+popover > contents,
+popover > arrow,
+headerbar,
+button,
+entry,
+spinbutton,
+dropdown > button,
+.card,
+list.boxed-list,
+toast,
+.osd,
+tooltip {
+	border-radius: {{ deco.rounding }}px;
+}

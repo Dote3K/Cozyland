@@ -15,3 +15,14 @@ on_apply = [
 [env]
 XCURSOR_THEME = "{{ gtk.cursor }}"
 XCURSOR_SIZE = "{{ gtk.cursor_size }}"
+
+# GTK reads one user stylesheet per version; cozy imports its themed file at the top of each.
+[[inject]]
+file = "{{ paths.config_home }}/gtk-4.0/gtk.css"
+line = '@import url("file://{{ paths.unit }}/gtk4.css");'
+comment = "/* {} */"
+
+[[inject]]
+file = "{{ paths.config_home }}/gtk-3.0/gtk.css"
+line = '@import url("file://{{ paths.unit }}/gtk3.css");'
+comment = "/* {} */"
