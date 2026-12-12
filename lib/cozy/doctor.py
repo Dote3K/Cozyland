@@ -78,8 +78,23 @@ def check_build(paths: Paths) -> tuple[str, str]:
     return OK, f"active build {active.name}"
 
 
+def check_services(paths: Paths) -> tuple[str, str]:
+    from . import services
+
+    names = list(services.read(build.current(paths.state)))
+    if not names:
+        return OK, "no services"
+    if not hypr.in_session():
+        return OK, f"{len(names)} services (not in a Hyprland session, not checked)"
+    down = [n for n in names if not services.is_active(n)]
+    if down:
+        units = " ".join(services.unit_name(n) for n in down)
+        return FAIL, f"services not running: {', '.join(down)}\n    see: journalctl --user -u {units.split()[0]}"
+    return OK, f"{len(names)} services running"
+
+
 CHECKS: list[Callable[[Paths], tuple[str, str]]] = [
-    check_hyprland, check_packages, check_session, check_install, check_config, check_build,
+    check_hyprland, check_packages, check_session, check_install, check_config, check_build, check_services,
 ]
 
 
