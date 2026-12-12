@@ -148,6 +148,7 @@ def render(paths: Paths, p: Plan) -> Path:
         (target / "injects.json").write_text(json.dumps(injects, indent=2) + "\n")
         (target / "on_apply.json").write_text(json.dumps(on_apply, indent=2) + "\n")
         (target / "env.json").write_text(json.dumps(session_env, indent=2) + "\n")
+        (target / "meta.json").write_text(json.dumps({"theme": p.theme, "roles": sorted(u.role for u in p.units if u.role)}) + "\n")
         errors = _validate(target) or hypr.verify(paths.dots, target)
         if errors:
             raise CozyError("the new build failed validation, keeping the current one:\n" + "\n".join(f"  {e}" for e in errors))
@@ -165,7 +166,8 @@ class Result:
 
 
 def _switch(paths: Paths, target: Path) -> list[str]:
-    old = services.read(build.current(paths.state))
+    previous = build.current(paths.state)
+    old = services.read(previous)
     build.activate(paths.state, target)
     hypr.reload()
     injects = _read_json(target / "injects.json", [])
@@ -175,6 +177,13 @@ def _switch(paths: Paths, target: Path) -> list[str]:
         for command in _read_json(target / "on_apply.json", []):
             if subprocess.run(command, shell=True, capture_output=True).returncode != 0:
                 changes.append(f"failed: {command}")
+        meta = _read_json(target / "meta.json", {})
+        old_meta = _read_json(previous / "meta.json", {}) if previous else {}
+        new_services = set(services.read(target)) - set(old)
+        if "wallpaper" in meta.get("roles", []) and (meta.get("theme") != old_meta.get("theme") or new_services):
+            # Detached: the first restore may download the theme's default wallpaper.
+            subprocess.Popen([str(paths.dots / "bin" / "cozy"), "wallpaper", "restore"], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return changes
 
 
