@@ -103,6 +103,20 @@ def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_set(paths: Paths, args: argparse.Namespace) -> int:
+    from . import settings
+
+    settings.set_value(paths, args.key, settings.parse_value(args.value))
+    return cmd_apply(paths, argparse.Namespace(dry_run=False))
+
+
+def cmd_module(paths: Paths, args: argparse.Namespace) -> int:
+    from . import settings
+
+    settings.set_module(paths, args.name, args.state == "enable")
+    return cmd_apply(paths, argparse.Namespace(dry_run=False))
+
+
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     from .doctor import run
 
@@ -123,6 +137,14 @@ def parser() -> argparse.ArgumentParser:
     p_keys = sub.add_parser("keybinds", help="show every keybind in the launcher")
     p_keys.add_argument("--print", action="store_true", help="print instead of opening the launcher")
     p_keys.set_defaults(func=cmd_keybinds)
+    p_set = sub.add_parser("set", help="change a setting in cozyland.toml and apply, e.g. components.bar.style minimal")
+    p_set.add_argument("key")
+    p_set.add_argument("value")
+    p_set.set_defaults(func=cmd_set)
+    p_module = sub.add_parser("module", help="enable or disable a module and apply")
+    p_module.add_argument("state", choices=["enable", "disable"])
+    p_module.add_argument("name")
+    p_module.set_defaults(func=cmd_module)
     p_mode = sub.add_parser("mode", help="toggle runtime modes such as gaming or nightlight")
     p_mode.add_argument("name", help="list | restore | <mode>")
     p_mode.add_argument("value", nargs="?", default="toggle", choices=["on", "off", "toggle"])
