@@ -1,0 +1,10 @@
+packages = ["awww"]
+
+[[services]]
+command = "awww-daemon"
+watch = false
+
+[actions]
+set = "awww img {path} --resize crop --transition-type grow --transition-pos 0.5,0.5 --transition-duration 1.2 --transition-fps 60"
+next = "{{ cozy }} wallpaper next"
+prev = "{{ cozy }} wallpaper prev"

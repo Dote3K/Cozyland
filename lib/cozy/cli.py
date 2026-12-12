@@ -36,6 +36,27 @@ def cmd_action(paths: Paths, args: argparse.Namespace) -> int:
     return run(paths, args.name)
 
 
+def cmd_wallpaper(paths: Paths, args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from . import wallpaper
+
+    if args.what == "fetch":
+        name, theme = wallpaper.current_theme(paths)
+        for path in wallpaper.fetch(name, theme):
+            print(f"cozy: downloaded {path}")
+        print(f"cozy: wallpapers for {name} are in {wallpaper.theme_dir(name)}")
+        return 0
+    if args.what == "restore":
+        image = wallpaper.restore(paths)
+    elif args.what in ("next", "prev"):
+        image = wallpaper.step(paths, 1 if args.what == "next" else -1)
+    else:
+        image = wallpaper.set_path(paths, Path(args.what).expanduser())
+    print(f"cozy: wallpaper {image}")
+    return 0
+
+
 def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     from .doctor import run
 
@@ -52,6 +73,9 @@ def parser() -> argparse.ArgumentParser:
     p_action = sub.add_parser("action", help="run a named action, e.g. launcher.drun")
     p_action.add_argument("name")
     p_action.set_defaults(func=cmd_action)
+    p_wall = sub.add_parser("wallpaper", help="fetch, restore, cycle or set the wallpaper")
+    p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
+    p_wall.set_defaults(func=cmd_wallpaper)
     sub.add_parser("doctor", help="check that everything cozyland needs is in place").set_defaults(func=cmd_doctor)
     return root
 
