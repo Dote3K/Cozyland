@@ -3,6 +3,8 @@ packages = ["adw-gtk-theme", "papirus-icon-theme", "bibata-cursor-theme", "glib2
 
 on_apply = [
 	"gsettings set org.gnome.desktop.interface color-scheme 'prefer-{{ gtk.scheme }}'",
+	# Read through xdg-desktop-portal by browsers and libadwaita apps that never load cozy's gtk.css.
+	"gsettings set org.gnome.desktop.interface accent-color '{{ colors.primary | accent_name }}'",
 	"gsettings set org.gnome.desktop.interface gtk-theme '{{ gtk.theme }}'",
 	"gsettings set org.gnome.desktop.interface icon-theme '{{ gtk.icons }}'",
 	"gsettings set org.gnome.desktop.interface cursor-theme '{{ gtk.cursor }}'",

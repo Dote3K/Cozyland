@@ -4,7 +4,7 @@ from typing import Any
 
 import jinja2
 
-from .colors import mix, to_hex, to_rgb
+from .colors import mix, nearest_accent, to_hex, to_rgb
 
 
 def _rgba(color: str, alpha: float = 1.0) -> str:
@@ -40,6 +40,7 @@ def environment() -> jinja2.Environment:
         lighten=lambda c, p: _shift(c, p),
         darken=lambda c, p: _shift(c, -p),
         mix=lambda c, other, ratio: mix(c, other, ratio),
+        accent_name=nearest_accent,
     )
     return env
 
