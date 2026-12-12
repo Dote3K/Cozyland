@@ -1,0 +1,11 @@
+packages = ["waybar"]
+default_style = "minimal"
+
+[options]
+position = { default = "top", choices = ["top", "bottom"] }
+
+[[services]]
+command = "waybar -c {{ paths.unit }}/config.jsonc -s {{ paths.unit }}/style.css"
+
+[actions]
+toggle = "systemctl --user kill -s SIGUSR1 cozy-waybar.service"

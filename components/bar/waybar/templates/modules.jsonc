@@ -1,0 +1,110 @@
+{
+	"custom/distro": {
+		"format": "{{ icons.distro }}",
+		"tooltip": false,
+		"on-click": "{{ cozy }} action launcher.drun"
+	},
+	"hyprland/workspaces": {
+		"format": "{icon}",
+		"format-icons": {
+			"active": "{{ icons.ws_active }}",
+			"default": "{{ icons.ws_default }}",
+			"empty": "{{ icons.ws_empty }}"
+		},
+		"persistent-workspaces": { "*": 5 },
+		"on-click": "activate",
+		"sort-by-number": true
+	},
+	"hyprland/window": {
+		"format": "{title}",
+		"max-length": 48,
+		"separate-outputs": true
+	},
+	"clock": {
+		"format": "{:%H:%M}",
+		"format-alt": "{:%a %d %b  %H:%M}",
+		"tooltip-format": "<tt>{calendar}</tt>",
+		"calendar": {
+			"mode": "month",
+			"weeks-pos": "",
+			"format": {
+				"months": "<span color='{{ colors.primary }}'><b>{}</b></span>",
+				"weekdays": "<span color='{{ colors.fg_subtle }}'>{}</span>",
+				"today": "<span color='{{ colors.accent }}'><b><u>{}</u></b></span>"
+			}
+		}
+	},
+	"custom/tray-handle": {
+		"format": "{{ icons.chevron_left }}",
+		"tooltip": false
+	},
+	"tray": {
+		"icon-size": 16,
+		"spacing": 10
+	},
+	"group/tray": {
+		"orientation": "horizontal",
+		"drawer": {
+			"transition-duration": 300,
+			"transition-left-to-right": false,
+			"children-class": "tray-child"
+		},
+		"modules": ["custom/tray-handle", "tray"]
+	},
+	"network": {
+		"format-wifi": "{icon}",
+		"format-ethernet": "{{ icons.ethernet }}",
+		"format-disconnected": "{{ icons.wifi_off }}",
+		"format-icons": ["{{ icons.wifi_1 }}", "{{ icons.wifi_2 }}", "{{ icons.wifi_3 }}", "{{ icons.wifi_4 }}"],
+		"tooltip-format-wifi": "{essid}  {signalStrength}%",
+		"tooltip-format-ethernet": "{ifname}  {ipaddr}",
+		"tooltip-format-disconnected": "Disconnected",
+		"on-click": "{{ cozy }} action network.settings"
+	},
+	"pulseaudio": {
+		"format": "{icon}",
+		"format-muted": "{{ icons.volume_muted }}",
+		"format-icons": { "default": ["{{ icons.volume_low }}", "{{ icons.volume_medium }}", "{{ icons.volume_high }}"] },
+		"tooltip-format": "{desc}  {volume}%",
+		"scroll-step": 5,
+		"on-click": "{{ cozy }} action audio.settings",
+		"on-click-right": "{{ cozy }} action audio.mute"
+	},
+	"battery": {
+		"format": "{icon} {capacity}%",
+		"format-charging": "{{ icons.battery_charging }} {capacity}%",
+		"format-plugged": "{{ icons.plugged }} {capacity}%",
+		"format-full": "{{ icons.battery_full }}",
+		"format-icons": [
+			"{{ icons.battery_10 }}", "{{ icons.battery_20 }}", "{{ icons.battery_30 }}",
+			"{{ icons.battery_40 }}", "{{ icons.battery_50 }}", "{{ icons.battery_60 }}",
+			"{{ icons.battery_70 }}", "{{ icons.battery_80 }}", "{{ icons.battery_90 }}"
+		],
+		"states": { "warning": 25, "critical": 10 },
+		"tooltip-format": "{timeTo}"
+	},
+	"custom/notifications": {
+		"exec": "swaync-client -swb",
+		"return-type": "json",
+		"format": "{icon}",
+		"format-icons": {
+			"none": "{{ icons.bell }}",
+			"notification": "{{ icons.bell_unread }}",
+			"inhibited-none": "{{ icons.bell }}",
+			"inhibited-notification": "{{ icons.bell_unread }}",
+			"dnd-none": "{{ icons.bell_dnd }}",
+			"dnd-notification": "{{ icons.bell_dnd }}",
+			"dnd-inhibited-none": "{{ icons.bell_dnd }}",
+			"dnd-inhibited-notification": "{{ icons.bell_dnd }}"
+		},
+		"tooltip": false,
+		"escape": true,
+		"on-click": "{{ cozy }} action notifications.toggle",
+		"on-click-right": "{{ cozy }} action notifications.dnd"
+	},
+	"custom/power": {
+		"format": "{{ icons.shutdown }}",
+		"tooltip": false,
+		"on-click": "{{ cozy }} action powermenu.open"
+	}
+}
