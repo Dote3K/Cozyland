@@ -29,6 +29,7 @@ end
 
 bind("SUPER + Delete", run("session.logout"), "[Session] log out")
 bind("CTRL + ALT + Delete", run("powermenu.open"), "[Session] power menu")
+bind("SUPER + L", run("session.lock"), "[Session] lock screen")
 
 bind("SUPER + T", run("terminal.open"), "[Apps] terminal")
 bind("SUPER + E", run("files.open"), "[Apps] file manager")

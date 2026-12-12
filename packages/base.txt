@@ -47,3 +47,5 @@ hyprpicker
 adw-gtk-theme
 papirus-icon-theme
 bibata-cursor-theme
+hyprlock
+hypridle

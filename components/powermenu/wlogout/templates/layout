@@ -1,5 +1,5 @@
 {% for b in [
-	("lock", "Lock", "l", "loginctl lock-session"),
+	("lock", "Lock", "l", cozy ~ " action session.lock"),
 	("logout", "Log out", "e", "uwsm stop"),
 	("suspend", "Suspend", "u", "systemctl suspend"),
 	("hibernate", "Hibernate", "h", "systemctl hibernate"),
