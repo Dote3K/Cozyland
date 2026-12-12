@@ -34,6 +34,19 @@ def ensure_line(file: Path, line: str, touched: Path, marker: str = MARKER) -> b
     return True
 
 
+def ensure_link(file: Path, source: Path, touched: Path) -> bool:
+    if file.is_symlink() and Path(file.readlink()) == source:
+        return False
+    backup = None
+    if file.exists() or file.is_symlink():
+        backup = file.with_name(f"{file.name}.bak.{time.strftime('%Y%m%d-%H%M%S')}")
+        file.rename(backup)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.symlink_to(source)
+    _record(touched, file, backup)
+    return True
+
+
 def _record(touched: Path, file: Path, backup: Path | None) -> None:
     doc = tomlkit.parse(touched.read_text()) if touched.exists() else tomlkit.document()
     entry = tomlkit.table()
@@ -49,6 +62,10 @@ def apply_all(paths: Paths, injects: list[dict[str, Any]]) -> list[str]:
     changes = []
     for spec in injects:
         file = Path(spec["file"]).expanduser()
+        if spec.get("link"):
+            if ensure_link(file, Path(spec["source"]), paths.state / "touched.toml"):
+                changes.append(f"linked {file} to the build")
+            continue
         marker = spec.get("comment", "# {}").format(MARKER_TEXT)
         if ensure_line(file, spec["line"], paths.state / "touched.toml", marker):
             changes.append(f"linked theme into {file}")

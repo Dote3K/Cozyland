@@ -142,6 +142,10 @@ def render(paths: Paths, p: Plan) -> Path:
                     spec["line"] = render_string(env, spec["line"], context, f"{unit.label} inject")
                     spec["file"] = render_string(env, spec["file"], context, f"{unit.label} inject")
                     injects.append(spec)
+                # For apps that cannot include another file: the whole file becomes a link into the build.
+                for spec in unit.manifest.get("link", []):
+                    injects.append({key: render_string(env, str(spec[key]), context, f"{unit.label} link")
+                                    for key in ("file", "source")} | {"link": True})
             except RenderError as err:
                 raise CozyError(f"{unit.label}: {err}") from err
             if (unit.dir / "hypr.lua").exists():

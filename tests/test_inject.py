@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cozy.inject import MARKER, ensure_line
+from cozy.inject import MARKER, ensure_line, ensure_link
 
 
 class InjectTest(unittest.TestCase):
@@ -39,6 +39,34 @@ class InjectTest(unittest.TestCase):
         ensure_line(self.file, '@import url("a.css");', self.touched, "/* cozy */")
         ensure_line(self.file, '@import url("b.css");', self.touched, "/* cozy */")
         self.assertEqual(self.file.read_text(), '/* cozy */\n@import url("b.css");\n')
+
+
+class LinkTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.touched = self.root / "touched.toml"
+        self.source = self.root / "build" / "app.conf"
+        self.source.parent.mkdir()
+        self.source.write_text("themed\n")
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_links_missing_file_then_is_idempotent(self) -> None:
+        file = self.root / "app" / "app.conf"
+        self.assertTrue(ensure_link(file, self.source, self.touched))
+        self.assertEqual(file.read_text(), "themed\n")
+        self.assertFalse(ensure_link(file, self.source, self.touched))
+        self.assertIn(str(file), self.touched.read_text())
+
+    def test_backs_up_a_user_file_before_linking(self) -> None:
+        file = self.root / "app.conf"
+        file.write_text("mine\n")
+        self.assertTrue(ensure_link(file, self.source, self.touched))
+        backups = list(self.root.glob("app.conf.bak.*"))
+        self.assertEqual([b.read_text() for b in backups], ["mine\n"])
+        self.assertIn(str(backups[0]), self.touched.read_text())
 
 
 if __name__ == "__main__":
