@@ -1,0 +1,109 @@
+/* A full-height drawer on the right edge: quick settings on top, notifications as a flat list below. */
+@import url("file:///etc/xdg/swaync/style.css");
+
+:root {
+	--cc-bg: {{ colors.bg }};
+	--noti-border-color: {{ colors.surface }};
+	--noti-bg: {{ colors.bg | rgb }};
+	--noti-bg-alpha: 0.97;
+	--noti-bg-darker: {{ colors.bg_alt }};
+	--noti-bg-hover: {{ colors.surface }};
+	--noti-bg-focus: {{ colors.surface | rgba(0.6) }};
+	--noti-close-bg: {{ colors.surface }};
+	--noti-close-bg-hover: {{ colors.overlay }};
+	--text-color: {{ colors.fg }};
+	--text-color-disabled: {{ colors.fg_subtle }};
+	--bg-selected: {{ colors.primary }};
+	--border: {{ deco.border_size }}px solid var(--noti-border-color);
+	--border-radius: {{ deco.rounding }}px;
+	--notification-shadow: none;
+	--font-size-body: {{ font.size + 2 }}px;
+	--font-size-summary: {{ font.size + 3 }}px;
+}
+
+* {
+	font-family: "{{ font.mono }}";
+}
+
+.close-button,
+.widget-title > button {
+	border-radius: var(--border-radius);
+}
+
+.notification-row .notification-background .notification.critical {
+	border: {{ deco.border_size }}px solid {{ colors.error }};
+}
+
+.control-center {
+	border: none;
+	border-left: {{ deco.border_size }}px solid {{ colors.surface }};
+	padding: 8px 6px;
+}
+
+.control-center .notification-row .notification-background .notification {
+	background: transparent;
+	border: none;
+	border-bottom: 1px solid {{ colors.surface }};
+}
+
+.widget-buttons-grid {
+	padding: 8px;
+	margin: 6px 8px;
+	background: {{ colors.bg_alt }};
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+	min-height: 52px;
+	margin: 3px;
+	border-radius: var(--border-radius);
+	border: {{ deco.border_size }}px solid transparent;
+	background: {{ colors.surface | rgba(0.5) }};
+	color: {{ colors.fg }};
+	font-size: {{ font.size + 8 }}px;
+	transition: background 150ms ease, border-color 150ms ease;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+	background: {{ colors.surface }};
+	border-color: {{ colors.primary }};
+	color: {{ colors.primary }};
+}
+
+.widget-volume {
+	margin: 6px 8px;
+	padding: 10px 12px;
+	background: {{ colors.bg_alt }};
+	font-size: {{ font.size + 6 }}px;
+}
+
+.widget-volume trough {
+	min-height: 4px;
+	border-radius: var(--border-radius);
+	background: {{ colors.surface }};
+}
+
+.widget-volume highlight {
+	border-radius: var(--border-radius);
+	background: {{ colors.primary }};
+}
+
+.widget-volume slider {
+	min-width: 12px;
+	min-height: 12px;
+	border-radius: var(--border-radius);
+	background: {{ colors.fg }};
+	box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player {
+	border-radius: var(--border-radius);
+}
+
+.widget-title {
+	margin: 14px 10px 4px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
+	background: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+}
