@@ -7,6 +7,6 @@ run = "uwsm app -- kitty -e"
 
 # kitty keeps the user's own kitty.conf; cozy only adds an include of the themed file at its top.
 [inject]
-file = "~/.config/kitty/kitty.conf"
+file = "{{ paths.config_home }}/kitty/kitty.conf"
 line = "include {{ paths.unit }}/theme.conf"
 reload = "pkill -USR1 -x kitty"
