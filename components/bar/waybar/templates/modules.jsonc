@@ -20,6 +20,26 @@
 		"max-length": 48,
 		"separate-outputs": true
 	},
+	"cpu": {
+		"format": "{{ icons.cpu }} {usage}%",
+		"interval": 5,
+		"on-click": "{{ cozy }} action sysmonitor.open"
+	},
+	"memory": {
+		"format": "{{ icons.memory }} {percentage}%",
+		"interval": 5,
+		"tooltip-format": "{used:0.1f} / {total:0.1f} GiB",
+		"on-click": "{{ cozy }} action sysmonitor.open"
+	},
+	"wlr/taskbar": {
+		"format": "{icon}",
+		"icon-size": 18,
+		"icon-theme": "{{ gtk.icons }}",
+		"tooltip-format": "{title}",
+		"on-click": "activate",
+		"on-click-middle": "close",
+		"sort-by-app-id": true
+	},
 	"clock": {
 		"format": "{:%H:%M}",
 		"format-alt": "{:%a %d %b  %H:%M}",

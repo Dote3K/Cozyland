@@ -1,6 +1,7 @@
-{% set right = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
-{% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
-{% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
+{% set status = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
+{% set session = [] %}
+{% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}
 {
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
@@ -9,9 +10,17 @@
 	"margin-{{ options.position }}": {{ deco.gaps_out }},
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
-	"spacing": 0,
+	"spacing": 8,
 	"reload_style_on_change": false,
-	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
+	{# Each island is one job: where you are, what is focused, the time, the machine, its links, the session. #}
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "hyprland/window"],
 	"modules-center": ["clock"],
-	"modules-right": {{ right | tojson }}
+	"modules-right": ["group/system", "group/status"{% if session %}, "group/session"{% endif %}],
+	"group/system": { "orientation": "inherit", "modules": ["cpu", "memory"] },
+	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
+	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
+	"clock": {
+		"format": "{{ icons.clock }}  {:%H:%M    %a %d}",
+		"tooltip-format": "<tt>{calendar}</tt>"
+	}
 }

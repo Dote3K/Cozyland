@@ -1,22 +1,82 @@
 @import url("file://{{ paths.unit }}/base.css");
 
+/* A transparent bar where only the islands are solid, one island per job. */
 window#waybar {
 	background-color: transparent;
 	color: {{ colors.fg_muted }};
 }
 
-.modules-left,
-.modules-center,
-.modules-right {
-	padding: 0 6px;
+#custom-distro,
+#workspaces,
+#window,
+#clock,
+#system,
+#status,
+#session {
+	padding: 0 4px;
+	margin: 2px 0;
 	background-color: {{ colors.bg | rgba(0.92) }};
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	border-radius: {{ deco.rounding }}px;
-	transition: border-color 0.2s ease;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.modules-left:hover,
-.modules-center:hover,
-.modules-right:hover {
+#custom-distro:hover,
+#workspaces:hover,
+#clock:hover,
+#system:hover,
+#status:hover,
+#session:hover {
 	border-color: {{ colors.overlay }};
+}
+
+#custom-distro {
+	padding: 0 14px;
+	font-size: {{ font.size }}pt;
+	background-color: {{ colors.primary }};
+	border-color: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+}
+
+#workspaces button {
+	padding: 0 7px;
+	margin: 4px 1px;
+}
+
+#workspaces button.active {
+	background-color: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+}
+
+window#waybar.empty #window,
+#window.empty {
+	background-color: transparent;
+	border-color: transparent;
+}
+
+#window {
+	padding: 0 12px;
+	color: {{ colors.fg_muted }};
+}
+
+#clock {
+	padding: 0 14px;
+}
+
+#cpu,
+#memory {
+	padding: 0 8px;
+	color: {{ colors.fg_muted }};
+}
+
+#cpu {
+	color: {{ colors.secondary }};
+}
+
+#memory {
+	color: {{ colors.accent }};
+}
+
+#custom-power {
+	color: {{ colors.error }};
 }

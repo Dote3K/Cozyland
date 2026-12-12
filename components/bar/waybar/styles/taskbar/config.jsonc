@@ -1,0 +1,29 @@
+{% set right = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery", "clock"] %}
+{% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "bottom",
+	"height": 42,
+	"spacing": 0,
+	"reload_style_on_change": false,
+	{# Running apps sit in the middle as icons: click to focus, middle-click to close. #}
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
+	"modules-center": ["wlr/taskbar"],
+	"modules-right": {{ right | tojson }},
+	"clock": {
+		"format": "{:%H:%M\n%d/%m}",
+		"justify": "center",
+		"tooltip-format": "<tt>{calendar}</tt>"
+	},
+	"wlr/taskbar": {
+		"format": "{icon}",
+		"icon-size": 22,
+		"icon-theme": "{{ gtk.icons }}",
+		"tooltip-format": "{title}",
+		"on-click": "activate",
+		"on-click-middle": "close",
+		"sort-by-app-id": true
+	}
+}

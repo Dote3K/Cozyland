@@ -1,0 +1,38 @@
+@import url("file://{{ paths.unit }}/base.css");
+
+/* A bottom taskbar: workspaces on the left, open apps as icons in the middle, status and a two-line clock on the right. */
+window#waybar {
+	background-color: {{ colors.bg | rgba(0.95) }};
+	color: {{ colors.fg_muted }};
+	border-top: {{ deco.border_size }}px solid {{ colors.surface }};
+}
+
+#custom-distro {
+	padding: 0 16px;
+}
+
+#taskbar button {
+	padding: 0 10px;
+	margin: 0 2px;
+	background: none;
+	border-bottom: {{ deco.border_size }}px solid transparent;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#taskbar button:hover {
+	background-color: {{ colors.surface }};
+}
+
+#taskbar button.active {
+	background-color: {{ colors.surface | rgba(0.6) }};
+	border-bottom-color: {{ colors.primary }};
+}
+
+#taskbar button.minimized {
+	opacity: 0.5;
+}
+
+#clock {
+	padding: 0 12px;
+	font-size: {{ font.size - 1 }}pt;
+}
