@@ -1,0 +1,52 @@
+local home = os.getenv("HOME")
+
+local function xdg(var, fallback)
+	local value = os.getenv(var)
+	if value and value ~= "" then
+		return value
+	end
+	return home .. fallback
+end
+
+local root = assert(debug.getinfo(1, "S").source:match("^@(.+)/hypr/init%.lua$"), "cozyland: init.lua must be loaded from a file")
+
+Cozy = {
+	root = root,
+	-- The CLI validates a new build by pointing COZY_BUILD at it before swapping it in.
+	build = rawget(_G, "COZY_BUILD") or (xdg("XDG_STATE_HOME", "/.local/state") .. "/cozyland/build"),
+	warnings = {},
+}
+
+local ok, data = pcall(dofile, Cozy.build .. "/resolved.lua")
+if not ok or type(data) ~= "table" then
+	data = dofile(root .. "/hypr/core/fallback.lua")
+	Cozy.fallback = true
+end
+for key, value in pairs(data) do
+	Cozy[key] = value
+end
+
+dofile(root .. "/hypr/lib.lua")
+
+for _, name in ipairs({ "actions", "looknfeel", "input", "binds", "rules" }) do
+	Cozy.load_file(root .. "/hypr/core/" .. name)
+end
+for _, path in ipairs(Cozy.load or {}) do
+	Cozy.load_file(path)
+end
+
+hl.on("hyprland.start", function()
+	for _, service in ipairs(Cozy.services or {}) do
+		Cozy.start_service(service.name, service.command)
+	end
+
+	if not hl.version():match("^0%.57%.") then
+		Cozy.warn("built for Hyprland 0.57, running " .. hl.version())
+	end
+	if Cozy.fallback then
+		hl.exec_cmd(root .. "/bin/cozy apply")
+	end
+	for _, message in ipairs(Cozy.warnings) do
+		hl.notification.create({ text = "cozyland: " .. message, timeout = 8000, color = "rgb(e0af68)" })
+	end
+end)
