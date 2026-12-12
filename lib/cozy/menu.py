@@ -11,6 +11,7 @@ from .config import load_user_config
 from .paths import Paths
 
 BACK, QUIT = object(), object()
+EMOJI = Path("/usr/share/rofi-emoji/all_emojis.txt")
 
 
 @dataclass
@@ -20,6 +21,7 @@ class Item:
     run: Callable[[], object] | None = None
     children: Callable[[], list["Item"]] | None = None
     image: str | None = None
+    meta: str = ""
     extra: dict = field(default_factory=dict)
 
 
@@ -49,7 +51,11 @@ class Menu:
         rows = []
         for item in items:
             text = f"{item.icon}  {item.label}" if item.icon and not item.image else item.label
-            rows.append(f"{text}\0icon\x1f{item.image}" if item.image else text)
+            if item.image:
+                text += f"\0icon\x1f{item.image}"
+            elif item.meta:
+                text += f"\0meta\x1f{item.meta}"
+            rows.append(text)
         result = subprocess.run(
             f"{self.actions[key]} -no-custom -format i -p '{prompt}'" + ("" if grid else f" -l {min(len(rows), 12)}"),
             shell=True, input="\n".join(rows), text=True, capture_output=True,
@@ -70,20 +76,19 @@ class Menu:
                 if outcome is QUIT or outcome is None:
                     return QUIT
                 continue
-            if chosen.run:
-                chosen.run()
+            if chosen.run and chosen.run() is BACK:
+                continue
             return None
 
     def root(self) -> list[Item]:
         items = [
-            Item("Apps", self.i("apps"), self.action("launcher.drun")),
             Item("Wallpaper", self.i("wallpaper"), children=self.wallpapers, extra={"grid": True}),
             Item("Theme", self.i("palette"), children=self.themes),
             Item("Style", self.i("brush"), children=self.styles),
             Item("Modes", self.i("tune"), children=self.modes),
             Item("Modules", self.i("puzzle"), children=self.modules),
             Item("Utilities", self.i("toolbox"), children=self.utilities),
-            Item("Keybinds", self.i("keyboard"), self.action("keybinds.show")),
+            Item("Keybinds", self.i("keyboard"), children=self.keybinds),
             Item("Settings", self.i("settings"), children=self.settings),
             Item("Power", self.i("shutdown"), self.action("powermenu.open")),
         ]
@@ -114,7 +119,7 @@ class Menu:
                     for s in styles
                 ],
             ))
-        return items or [Item("Every component has a single style for now", self.i("info"), run=lambda: None)]
+        return items or [Item("Every component has a single style for now", self.i("info"), run=lambda: BACK)]
 
     def modes(self) -> list[Item]:
         current = modes.active(self.paths)
@@ -141,10 +146,34 @@ class Menu:
             Item("Screenshot monitor", self.i("monitor"), self.action("screenshot.monitor")),
             Item("Screenshot all monitors", self.i("screenshot"), self.action("screenshot.all")),
             Item("Color picker", self.i("color_picker"), self.action("colorpicker.pick")),
-            Item("Clipboard history", self.i("clipboard"), self.action("clipboard.pick")),
-            Item("Emoji", self.i("emoji"), self.action("emoji.pick")),
+            Item("Clipboard history", self.i("clipboard"), children=self.clipboard if "clipboard.pick" in self.actions else None),
+            Item("Emoji", self.i("emoji"), children=self.emoji if "emoji.pick" in self.actions and EMOJI.exists() else None),
         ]
-        return [item for item in items if item.run]
+        return [item for item in items if item.run or item.children]
+
+    def keybinds(self) -> list[Item]:
+        from .keybinds import rows
+
+        return [Item(row, run=lambda: BACK) for row in rows()]
+
+    def clipboard(self) -> list[Item]:
+        entries = subprocess.run(["cliphist", "list"], capture_output=True, text=True).stdout.splitlines()
+        if not entries:
+            return [Item("Clipboard history is empty", self.i("info"), run=lambda: BACK)]
+        return [Item(e.split("\t", 1)[-1][:120], run=lambda e=e: self.copy(e)) for e in entries]
+
+    def emoji(self) -> list[Item]:
+        items = []
+        for line in EMOJI.read_text().splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 4:
+                items.append(Item(f"{parts[0]}  {parts[3]}", meta=" ".join(parts[1:]),
+                                  run=lambda e=parts[0]: subprocess.run(["wl-copy"], input=e.encode())))
+        return items
+
+    def copy(self, entry: str) -> None:
+        decoded = subprocess.run(["cliphist", "decode"], input=entry.encode(), capture_output=True).stdout
+        subprocess.run(["wl-copy"], input=decoded)
 
     def settings(self) -> list[Item]:
         terminal = self.actions.get("terminal.run")
