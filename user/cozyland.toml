@@ -3,7 +3,9 @@
 
 theme = "tokyonight"
 
-# Override theme tokens. Names are listed in the theme's theme.toml.
+# Override tokens for every theme. Names are listed in each theme.toml.
+# To tweak only one theme, create ~/.config/cozyland/themes/<name>/theme.toml
+# containing just the keys you change; the rest keeps following updates.
 [vars]
 # deco.rounding = 12
 # deco.gaps_out = 8

@@ -6,15 +6,20 @@ from . import CozyError, build, hypr
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
-from .tokens import resolve_tokens
+from .tokens import deep_merge, resolve_tokens
 
 
 def load_theme(paths: Paths, name: str) -> dict[str, Any]:
-    path = paths.find("themes", name, "theme.toml")
-    if path is None:
+    # A user theme with a shipped name is a partial override, so dots updates still reach it.
+    layers = [base / "themes" / name / "theme.toml" for base in reversed(paths.search)]
+    found = [path for path in layers if path.exists()]
+    if not found:
         searched = ", ".join(str(base / "themes") for base in paths.search)
         raise CozyError(f"theme '{name}' not found (searched {searched})")
-    return read_toml(path)
+    theme: dict[str, Any] = {}
+    for path in found:
+        theme = deep_merge(theme, read_toml(path))
+    return theme
 
 
 def resolve(paths: Paths) -> dict[str, Any]:
