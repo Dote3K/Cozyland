@@ -1,11 +1,12 @@
 {
-	"width": 700,
+	"width": 600,
 	"spacing": 8,
 	"cards": [
 		{ "card": "header", "row": 0, "col": 0, "w": 2 },
-		{ "card": "toggles", "row": 1, "col": 0, "h": 2, "variant": "tiles" },
+		{ "card": "toggles", "row": 1, "col": 0, "variant": "tiles" },
+		{ "card": "shortcuts", "row": 2, "col": 0 },
 		{ "card": "media", "row": 1, "col": 1, "variant": "row" },
-		{ "card": "sliders", "row": 2, "col": 1, "variant": "labelled", "expand": true },
+		{ "card": "sliders", "row": 2, "col": 1, "variant": "labelled" },
 		{ "card": "clock", "row": 3, "col": 0 },
 		{ "card": "resources", "row": 3, "col": 1 }
 	]

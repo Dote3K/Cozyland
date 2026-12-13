@@ -47,6 +47,10 @@ DEMO = {
     "disk": 41, "battery": (86, ""), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
     "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 1),
 }
+# SDDM's generic face (256px) when present, so previews show how a real avatar sizes.
+FACE = Path("/usr/share/sddm/faces/.face.icon")
+if FACE.is_file():
+    DEMO["avatar"] = (str(FACE), 0)
 
 
 class Panel:

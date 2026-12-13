@@ -8,7 +8,7 @@
 	border-radius: 0;
 	box-shadow: none;
 	font-family: "{{ font.ui }}", "{{ font.mono }}";
-	font-size: {{ font.size }}pt;
+	font-size: {{ font.size - 1 }}pt;
 	color: {{ colors.fg }};
 	-gtk-icon-shadow: none;
 }
@@ -16,18 +16,18 @@
 .panel {
 	background-color: {{ colors.bg | rgba(0.97) }};
 	border: {{ deco.border_size }}px solid {{ ui.border_active }};
-	padding: 14px;
+	padding: 12px;
 }
 
 .card {
 	background-color: {{ colors.surface | rgba(0.55) }};
-	padding: 12px;
+	padding: 10px;
 }
 
 .cozy-controlcenter .icon {
 	font-family: "{{ font.mono }}";
-	font-size: {{ font.size + 4 }}pt;
-	min-width: 24px;
+	font-size: {{ font.size + 2 }}pt;
+	min-width: 20px;
 }
 
 .cozy-controlcenter .title {
@@ -37,13 +37,13 @@
 .cozy-controlcenter .dim,
 .cozy-controlcenter .dim * {
 	color: {{ colors.fg_muted }};
-	font-size: {{ font.size - 1 }}pt;
+	font-size: {{ font.size - 2 }}pt;
 }
 
 .cozy-controlcenter button {
 	background: transparent;
 	border: none;
-	padding: 6px 8px;
+	padding: 4px 6px;
 	min-height: 0;
 	transition: background-color 150ms ease, color 150ms ease;
 }
@@ -62,32 +62,34 @@
 }
 
 .avatar-icon {
-	font-size: 22pt;
+	min-width: 40px;
+	min-height: 40px;
+	font-size: 20pt;
 	color: {{ colors.primary }};
 }
 
 .cozy-controlcenter .user-name {
-	font-size: {{ font.size + 2 }}pt;
+	font-size: {{ font.size + 1 }}pt;
 	font-weight: bold;
 }
 
 .cozy-controlcenter .user-detail {
 	color: {{ colors.fg_muted }};
-	font-size: {{ font.size - 1 }}pt;
+	font-size: {{ font.size - 2 }}pt;
 }
 
 .cozy-controlcenter .header-button .icon {
-	font-size: {{ font.size + 3 }}pt;
+	font-size: {{ font.size + 2 }}pt;
 }
 
 /* Toggles: off is a quiet surface, on is filled with the accent. */
 .cozy-controlcenter .toggle {
 	background-color: {{ colors.overlay | rgba(0.45) }};
-	padding: 12px 0;
+	padding: 8px 0;
 }
 
 .cozy-controlcenter .variant-tiles .toggle {
-	padding: 10px 12px;
+	padding: 7px 10px;
 }
 
 .cozy-controlcenter .toggle:checked {
@@ -164,13 +166,26 @@
 }
 
 .slider-glyph {
-	padding: 0 8px;
+	padding: 0 6px;
 }
 
 .slider-value,
 .resource-value {
 	color: {{ colors.fg_muted }};
 	font-family: "{{ font.mono }}";
+}
+
+.cozy-controlcenter .shortcut {
+	padding: 7px 2px 6px;
+}
+
+.cozy-controlcenter .shortcut-label {
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size - 3 }}pt;
+}
+
+.cozy-controlcenter .shortcut:hover .shortcut-label {
+	color: {{ colors.fg }};
 }
 
 .cozy-controlcenter .player-name {
@@ -221,7 +236,7 @@
 }
 
 .variant-large .art-placeholder {
-	font-size: 44pt;
+	font-size: 38pt;
 }
 
 .play .icon {
@@ -229,7 +244,7 @@
 }
 
 .clock-time {
-	font-size: {{ (font.size * 2.4) | round | int }}pt;
+	font-size: {{ (font.size * 2) | round | int }}pt;
 	font-weight: bold;
 	font-family: "{{ font.mono }}";
 }
@@ -246,6 +261,20 @@
 .cozy-controlcenter calendar > header {
 	border: none;
 	background: transparent;
+}
+
+.cozy-controlcenter calendar > grid > label {
+	padding: 2px 0;
+	min-width: 26px;
+}
+
+.cozy-controlcenter calendar > header > button {
+	padding: 0 2px;
+	min-width: 0;
+}
+
+.cozy-controlcenter calendar > header > label {
+	font-size: {{ font.size - 2 }}pt;
 }
 
 .cozy-controlcenter calendar > grid > label.day-name {

@@ -60,6 +60,9 @@ class Coalesce:
         return self.value is not None or time.monotonic() - self.last < 0.8
 
 
+AVATAR = 40
+
+
 class Card:
     name = ""
 
@@ -92,9 +95,9 @@ class Header(Card):
 
     def build(self) -> None:
         row = Gtk.Box(spacing=12)
-        self.avatar = Gtk.Stack(css_classes=["avatar"], valign=Gtk.Align.CENTER)
-        self.avatar.set_size_request(44, 44)
-        self.picture = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
+        self.avatar = Gtk.Stack(css_classes=["avatar"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+        # A fixed pixel size: a Picture would ask for the image's own size (256px for SDDM's faces).
+        self.picture = Gtk.Image(pixel_size=AVATAR)
         self.avatar.add_named(icon(self.ctx.i("account"), "avatar-icon"), "icon")
         self.avatar.add_named(self.picture, "picture")
         row.append(self.avatar)
@@ -126,7 +129,7 @@ class Header(Card):
         self.shown_avatar = avatar
         try:
             # A fresh texture each time: AccountsService rewrites the icon in place under the same name.
-            self.picture.set_paintable(Gdk.Texture.new_from_filename(avatar[0]))
+            self.picture.set_from_paintable(Gdk.Texture.new_from_filename(avatar[0]))
             self.avatar.set_visible_child_name("picture")
         except (GLib.Error, TypeError):
             self.avatar.set_visible_child_name("icon")
@@ -319,7 +322,7 @@ class Media(Card):
         align = 0.5 if large else 0.0
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=12,
                             valign=Gtk.Align.CENTER, vexpand=large)
-        size = 180 if large else 64
+        size = 150 if large else 64
         self.art = Gtk.Stack(css_classes=["art"], halign=Gtk.Align.CENTER if large else Gtk.Align.START,
                              valign=Gtk.Align.CENTER)
         self.art.set_size_request(size, size)
@@ -445,6 +448,41 @@ class Media(Card):
         return False
 
 
+SHORTCUTS = (
+    ("screenshot", "screenshot.region", "Capture"), ("color_picker", "colorpicker.pick", "Color"),
+    ("clipboard", "clipboard.pick", "Clipboard"), ("emoji", "emoji.pick", "Emoji"),
+    ("wallpaper", "wallpaper.next", "Wallpaper"), ("palette", "menu.theme", "Theme"),
+    ("note", "notes.edit", "Notes"), ("chart", "sysmonitor.open", "Monitor"),
+)
+
+
+class Shortcuts(Card):
+    name = "shortcuts"
+
+    def build(self) -> None:
+        available = set(self.services.actions.commands()) if self.services else {a for _, a, _ in SHORTCUTS}
+        grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, row_spacing=2, column_spacing=2,
+                           max_children_per_line=4, min_children_per_line=4)
+        for glyph, action, title in SHORTCUTS:
+            if action not in available:
+                continue
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            box.append(icon(self.ctx.i(glyph)))
+            caption = label(title, "shortcut-label", xalign=0.5)
+            caption.set_max_width_chars(8)
+            box.append(caption)
+            button = Gtk.Button(child=box, css_classes=["flat", "shortcut"], tooltip_text=title)
+            button.connect("clicked", lambda *_, a=action: self.run(a))
+            grid.append(button)
+        self.widget.append(grid)
+
+    def run(self, action: str) -> None:
+        self.ctx.close()
+        # Wait for the panel to fade, so a screenshot or color pick never catches it.
+        if self.services:
+            GLib.timeout_add(250, lambda: (self.services.actions.run(action), False)[1])
+
+
 class Resources(Card):
     name = "resources"
 
@@ -482,4 +520,4 @@ class Resources(Card):
             (bar.add_css_class if low else bar.remove_css_class)("high")
 
 
-CARDS = {card.name: card for card in (Header, Clock, Calendar, Toggles, Sliders, Media, Resources)}
+CARDS = {card.name: card for card in (Header, Clock, Calendar, Toggles, Sliders, Media, Shortcuts, Resources)}
