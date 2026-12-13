@@ -38,18 +38,41 @@ class SettingsMenuTest(unittest.TestCase):
         self.assertIn("Modules", [i.label for i in self.item(menu.settings(), "Cozyland").children()])
         self.assertIn("modules", menu.sections())
 
+    def power(self):
+        return self.item(self.menu().settings(), "Power and screen").children()
+
     def test_lock_time_sets_dim_and_screen_off_too(self) -> None:
-        lock = self.item(self.menu().settings(), "Lock screen after")
+        lock = self.item(self.power(), "Lock screen after")
         self.assertIs(self.item(lock.children(), "10 min").run(), UP)
         options = tomllib.loads(self.paths.user_config.read_text())["components"]["idle"]["options"]
         self.assertEqual(options, {"dim": 300, "lock": 600, "screen_off": 630})
         self.assertTrue(self.spawned[-1].endswith("apply"))
-        self.assertIn("10 min", self.item(self.menu().settings(), "Lock screen after").label)
+        self.assertIn("10 min", self.item(self.power(), "Lock screen after").label)
 
     def test_never_turns_the_listeners_off(self) -> None:
-        self.item(self.item(self.menu().settings(), "Lock screen after").children(), "never").run()
+        self.item(self.item(self.power(), "Lock screen after").children(), "never").run()
         options = tomllib.loads(self.paths.user_config.read_text())["components"]["idle"]["options"]
         self.assertEqual(options, {"dim": 0, "lock": 0, "screen_off": 0})
+
+    def test_update_entry_shows_the_cached_count(self) -> None:
+        from cozy import updates
+
+        if not updates.available():
+            self.skipTest("checkupdates not installed")
+        self.paths.cache.mkdir(parents=True)
+        (self.paths.cache / "updates").write_text("12\n")
+        self.assertEqual(self.item(self.menu().settings(), "Update system packages").label, "Update system packages (12)")
+        self.assertEqual(self.spawned, [])
+        (self.paths.cache / "updates").write_text("0\n")
+        self.assertIn("(up to date)", self.item(self.menu().settings(), "Update system packages").label)
+
+    def test_a_stale_count_is_refreshed_in_the_background(self) -> None:
+        from cozy import updates
+
+        if not updates.available():
+            self.skipTest("checkupdates not installed")
+        self.item(self.menu().settings(), "Update system packages")
+        self.assertTrue(any("updates" in s and "--refresh" in s for s in self.spawned))
 
 
 if __name__ == "__main__":

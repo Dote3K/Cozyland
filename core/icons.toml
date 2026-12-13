@@ -88,7 +88,6 @@ music = "\U000f075a"  # nf-md-music
 play = "\U000f040a"  # nf-md-play
 pause = "\U000f03e4"  # nf-md-pause
 disk = "\U000f02ca"  # nf-md-harddisk
-printer = "\U000f042a"  # nf-md-printer
 speedometer = "\U000f04c5"  # nf-md-speedometer
 timer = "\U000f051b"  # nf-md-timer_outline
 sleep = "\U000f04b2"  # nf-md-sleep

@@ -291,14 +291,11 @@ class Menu:
             Item("Sound", self.i("volume_high"), self.action("audio.settings")),
             Item("Network", self.i("wifi_4"), self.action("network.settings")),
             Item("Bluetooth", self.i("bluetooth"), self.action("bluetooth.settings")),
-            self.power_mode(),
-            *self.idle_items(),
             Item("Keyboard and mouse", self.i("mouse"), self.edit(self.paths.hypr_config / "input.lua")),
-            self.app("Printers", "printer", "system-config-printer", "system-config-printer"),
-            self.app("Disks", "disk", "gnome-disks", "gnome-disk-utility"),
+            Item("Power and screen", self.i("speedometer"), children=self.power),
+            self.system_update(),
             Item("Kernels", self.i("linux"), (lambda: self.spawn("uwsm app -- cachyos-kernel-manager"))
                  if shutil.which("cachyos-kernel-manager") else None),
-            Item("Update system packages", self.i("package"), self.in_terminal("sudo pacman -Syu", hold=True)),
             Item("Cozyland", self.i("distro"), children=self.cozyland),
         ]
         return [item for item in items if item and (item.run or item.children)]
@@ -313,6 +310,22 @@ class Menu:
             Item("Check installation", self.i("stethoscope"), self.in_terminal(f"{self.cozy} doctor", hold=True)),
         ]
         return [item for item in items if item.run or item.children]
+
+    def power(self) -> list[Item]:
+        return [item for item in (self.power_mode(), *self.idle_items()) if item]
+
+    def system_update(self) -> Item:
+        from . import updates
+
+        label = "Update system packages"
+        if updates.available():
+            if updates.stale(self.paths):
+                self.cozy_cmd("updates", "--refresh")()
+            count = updates.cached(self.paths)
+            if count is not None:
+                label += " (up to date)" if count == 0 else f" ({count})"
+        command = f"sudo pacman -Syu; {self.cozy} updates --refresh >/dev/null"
+        return Item(label, self.i("package"), self.in_terminal(command, hold=True))
 
     def power_mode(self) -> Item | None:
         if not shutil.which("powerprofilesctl"):
