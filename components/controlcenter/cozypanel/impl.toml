@@ -1,0 +1,11 @@
+packages = ["python-gobject", "gtk4", "gtk4-layer-shell", "brightnessctl"]
+default_style = "minimal"
+
+# gtk4-layer-shell must be loaded before libwayland-client, which Python cannot arrange on its own.
+[[services]]
+command = "env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so PYTHONDONTWRITEBYTECODE=1 python3 {{ paths.unit_src }}/app/main.py {{ paths.unit }}"
+
+[actions]
+toggle = "{{ paths.unit_src }}/ctl toggle"
+show = "{{ paths.unit_src }}/ctl show"
+hide = "{{ paths.unit_src }}/ctl hide"

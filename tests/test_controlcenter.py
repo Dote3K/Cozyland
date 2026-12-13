@@ -1,0 +1,79 @@
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from cozy.apply import plan, render
+from cozy.paths import Paths
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "components" / "controlcenter" / "cozypanel" / "app"
+spec = importlib.util.spec_from_file_location("cc_system", APP / "system.py")
+system = importlib.util.module_from_spec(spec)
+# A __pycache__ beside the app would land in the dots and trip the no-hex-literal scan.
+sys.dont_write_bytecode, saved = True, sys.dont_write_bytecode
+spec.loader.exec_module(system)
+sys.dont_write_bytecode = saved
+
+
+class SystemParsingTest(unittest.TestCase):
+    def test_wpctl(self) -> None:
+        self.assertEqual(system.parse_wpctl("Volume: 0.62\n"), (62, False))
+        self.assertEqual(system.parse_wpctl("Volume: 0.35 [MUTED]\n"), (35, True))
+        self.assertIsNone(system.parse_wpctl(""))
+
+    def test_brightnessctl(self) -> None:
+        self.assertEqual(system.parse_brightnessctl("amdgpu_bl1,backlight,180,71%,255\n"), 71)
+        self.assertIsNone(system.parse_brightnessctl(""))
+
+    def test_cpu_and_memory(self) -> None:
+        before = system.cpu_times("cpu  100 0 100 800 0 0 0 0 0 0\n")
+        after = system.cpu_times("cpu  150 0 150 900 0 0 0 0 0 0\n")
+        self.assertEqual(system.cpu_percent(before, after), 50)
+        self.assertEqual(system.cpu_percent(after, after), 0)
+        self.assertEqual(system.memory_percent("MemTotal: 1000 kB\nMemFree: 100 kB\nMemAvailable: 250 kB\n"), 75)
+
+    def test_uptime(self) -> None:
+        self.assertEqual(system.uptime("59.0 1.0"), "up 0m")
+        self.assertEqual(system.uptime("3700.5 1.0"), "up 1h 1m")
+        self.assertEqual(system.uptime("90000 1.0"), "up 1d 1h")
+
+    def test_battery_absent_on_desktops(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(system.battery(Path(tmp)))
+            bat = Path(tmp) / "BAT0"
+            bat.mkdir()
+            (bat / "capacity").write_text("86\n")
+            (bat / "status").write_text("Charging\n")
+            self.assertEqual(system.battery(Path(tmp)), (86, "Charging"))
+
+    def test_profiles_cycle(self) -> None:
+        names = ["power-saver", "balanced", "performance"]
+        self.assertEqual(system.next_profile("performance", names), "power-saver")
+        self.assertEqual(system.next_profile("unknown", names), "power-saver")
+
+
+class PopupPlacementTest(unittest.TestCase):
+    def popup(self, bar: str, position: str = "top") -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = Paths(dots=ROOT, config=root / "config", state=root / "state", cache=root / "cache",
+                          hypr_config=root / "hypr")
+            paths.config.mkdir()
+            paths.user_config.write_text(f'[components.bar]\nstyle = "{bar}"\noptions = {{ position = "{position}" }}\n')
+            with mock.patch.dict(os.environ, {"HYPRLAND_INSTANCE_SIGNATURE": ""}):
+                render(paths, plan(paths, check_packages=lambda names: set()))
+            [unit] = paths.state.glob("build.*/cozypanel")
+            return json.loads((unit / "config.json").read_text())["popup"]
+
+    def test_panel_follows_the_bar(self) -> None:
+        self.assertEqual(self.popup("minimal"), "top")
+        self.assertEqual(self.popup("minimal", "bottom"), "bottom")
+        self.assertEqual(self.popup("taskbar"), "bottom")
+        self.assertEqual(self.popup("vertical"), "left")
+        self.assertEqual(self.popup("islands"), "center")
+        self.assertEqual(self.popup("capsule"), "center")

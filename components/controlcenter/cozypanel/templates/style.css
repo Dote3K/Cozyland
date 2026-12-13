@@ -1,0 +1,17 @@
+@import url("base.css");
+
+/* minimal: one compact column, cards as quiet bands. */
+.style-minimal .card {
+	background: transparent;
+	padding: 4px 2px;
+}
+
+.style-minimal .card-header {
+	padding-bottom: 8px;
+	border-bottom: 1px solid {{ colors.surface }};
+}
+
+.style-minimal .card-media {
+	background-color: {{ colors.surface | rgba(0.55) }};
+	padding: 10px;
+}

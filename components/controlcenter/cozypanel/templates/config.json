@@ -1,0 +1,8 @@
+{
+	"cozy": "{{ cozy }}",
+	"style": "{{ style }}",
+	"popup": "{{ popup }}",
+	"gap": {{ deco.gaps_out }},
+	"actions": "{{ paths.build }}/actions.json",
+	"icons": {{ icons | tojson }}
+}

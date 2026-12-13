@@ -1,0 +1,12 @@
+{
+	"width": 420,
+	"spacing": 8,
+	"cards": [
+		{ "card": "header", "row": 0, "w": 2 },
+		{ "card": "toggles", "row": 1, "w": 2, "variant": "tiles" },
+		{ "card": "sliders", "row": 2, "w": 2, "variant": "labelled" },
+		{ "card": "media", "row": 3, "w": 2, "variant": "row" },
+		{ "card": "clock", "row": 4, "col": 0 },
+		{ "card": "resources", "row": 4, "col": 1 }
+	]
+}

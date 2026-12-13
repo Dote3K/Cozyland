@@ -1,0 +1,214 @@
+/* Shared by every control center style; styles import it and change only what makes them different. */
+.cozy-controlcenter,
+.cozy-controlcenter-backdrop {
+	background: transparent;
+}
+
+.cozy-controlcenter * {
+	border-radius: 0;
+	box-shadow: none;
+	font-family: "{{ font.ui }}", "{{ font.mono }}";
+	font-size: {{ font.size }}pt;
+	color: {{ colors.fg }};
+	-gtk-icon-shadow: none;
+}
+
+.panel {
+	background-color: {{ colors.bg | rgba(0.97) }};
+	border: {{ deco.border_size }}px solid {{ ui.border_active }};
+	padding: 14px;
+}
+
+.card {
+	background-color: {{ colors.surface | rgba(0.55) }};
+	padding: 12px;
+}
+
+.cozy-controlcenter .icon {
+	font-family: "{{ font.mono }}";
+	font-size: {{ font.size + 4 }}pt;
+	min-width: 24px;
+}
+
+.cozy-controlcenter .title {
+	font-weight: bold;
+}
+
+.cozy-controlcenter .dim,
+.cozy-controlcenter .dim * {
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size - 1 }}pt;
+}
+
+.cozy-controlcenter button {
+	background: transparent;
+	border: none;
+	padding: 6px 8px;
+	min-height: 0;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cozy-controlcenter button:hover {
+	background-color: {{ colors.overlay | rgba(0.6) }};
+}
+
+.cozy-controlcenter button:hover .icon {
+	color: {{ colors.primary }};
+}
+
+.avatar picture,
+.avatar-icon {
+	min-width: 44px;
+	min-height: 44px;
+	font-size: 30pt;
+	color: {{ colors.primary }};
+}
+
+/* Toggles: off is a quiet surface, on is filled with the accent. */
+.cozy-controlcenter .toggle {
+	background-color: {{ colors.overlay | rgba(0.45) }};
+	padding: 12px 0;
+}
+
+.cozy-controlcenter .variant-tiles .toggle {
+	padding: 10px 12px;
+}
+
+.cozy-controlcenter .toggle:checked {
+	background-color: {{ colors.primary }};
+}
+
+.toggle:checked *,
+.toggle:checked:hover .icon {
+	color: {{ ui.on_mode_normal }};
+}
+
+.cozy-controlcenter .toggle:checked:hover {
+	background-color: {{ colors.primary | rgba(0.85) }};
+}
+
+.tile-title {
+	font-weight: bold;
+}
+
+.tile-detail {
+	font-size: {{ font.size - 1 }}pt;
+	opacity: 0.8;
+}
+
+/* Sliders and progress share one flat bar look. */
+.cozy-controlcenter scale trough,
+.cozy-controlcenter progressbar trough,
+.cozy-controlcenter levelbar trough {
+	background-color: {{ colors.overlay | rgba(0.6) }};
+	border: none;
+	min-height: 6px;
+}
+
+.cozy-controlcenter scale highlight,
+.cozy-controlcenter progressbar progress,
+.cozy-controlcenter levelbar block.filled {
+	background-color: {{ colors.primary }};
+	border: none;
+	min-height: 6px;
+}
+
+.cozy-controlcenter scale.muted highlight {
+	background-color: {{ colors.fg_subtle }};
+}
+
+.cozy-controlcenter scale slider {
+	background-color: {{ colors.fg }};
+	border: none;
+	min-width: 14px;
+	min-height: 14px;
+	margin: -5px 0;
+}
+
+.cozy-controlcenter levelbar trough {
+	padding: 0;
+}
+
+.cozy-controlcenter levelbar block {
+	border: none;
+	min-height: 6px;
+}
+
+.cozy-controlcenter levelbar block.empty {
+	background-color: transparent;
+}
+
+.cozy-controlcenter levelbar.high block.filled {
+	background-color: {{ colors.error }};
+}
+
+.slider-row + .slider-row,
+.resource-row + .resource-row {
+	margin-top: 8px;
+}
+
+.slider-glyph {
+	padding: 0 8px;
+}
+
+.slider-value,
+.resource-value {
+	color: {{ colors.fg_muted }};
+	font-family: "{{ font.mono }}";
+}
+
+.art {
+	background-color: {{ colors.overlay | rgba(0.5) }};
+}
+
+.art-placeholder {
+	font-size: 26pt;
+	color: {{ colors.fg_subtle }};
+}
+
+.variant-large .art-placeholder {
+	font-size: 56pt;
+}
+
+.play .icon {
+	color: {{ colors.primary }};
+}
+
+.clock-time {
+	font-size: {{ font.size * 3 }}pt;
+	font-weight: bold;
+	font-family: "{{ font.mono }}";
+}
+
+.clock-date {
+	color: {{ colors.fg_muted }};
+}
+
+.cozy-controlcenter calendar {
+	background: transparent;
+	border: none;
+}
+
+.cozy-controlcenter calendar > header {
+	border: none;
+	background: transparent;
+}
+
+.cozy-controlcenter calendar > grid > label.day-name {
+	color: {{ colors.fg_subtle }};
+}
+
+.cozy-controlcenter calendar > grid > label.other-month {
+	color: {{ colors.fg_subtle | rgba(0.5) }};
+}
+
+.cozy-controlcenter calendar > grid > label.today {
+	color: {{ colors.primary }};
+	font-weight: bold;
+	box-shadow: none;
+}
+
+.cozy-controlcenter calendar > grid > label:selected {
+	background-color: {{ colors.primary }};
+	color: {{ ui.on_mode_normal }};
+}

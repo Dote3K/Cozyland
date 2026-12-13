@@ -53,6 +53,7 @@ hyprsunset
 rofi-emoji
 python-gobject
 gtk4
+gtk4-layer-shell
 qt6ct
 ffmpeg
 # Settings menu: displays, power modes and the pending update count.

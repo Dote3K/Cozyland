@@ -1,0 +1,20 @@
+@import url("base.css");
+
+/* dashboard: a wide three-column board; time on the left, music in the middle, controls on the right. */
+.style-dashboard {
+	padding: 16px;
+}
+
+.style-dashboard .card-header {
+	background: transparent;
+	padding: 0 2px 6px;
+	border-bottom: 1px solid {{ colors.surface }};
+}
+
+.style-dashboard .card-media .title {
+	font-size: {{ font.size + 3 }}pt;
+}
+
+.style-dashboard .card-media {
+	padding: 18px;
+}
