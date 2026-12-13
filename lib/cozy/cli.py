@@ -175,6 +175,26 @@ def cmd_updates(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_avatar(paths: Paths, args: argparse.Namespace) -> int:
+    from . import avatar
+    from .hypr import notify
+
+    try:
+        if args.reset:
+            avatar.reset()
+            notify("Avatar reset to the default")
+            return 0
+        image = Path(args.image).expanduser() if args.image else avatar.pick()
+        if image is None:
+            return 1
+        avatar.set_image(paths, image)
+    except avatar.AvatarError as err:
+        notify(f"Avatar not changed: {err}", error=True)
+        raise CozyError(str(err)) from err
+    notify(f"Avatar set from {image.name}")
+    return 0
+
+
 def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
     from . import modes
 
@@ -309,6 +329,10 @@ def parser() -> argparse.ArgumentParser:
     p_color.add_argument("args", nargs="*", help="show: colors | syntax | ui | base16; image: <file>; contrast: <color> <color>")
     p_color.add_argument("--mode", choices=["wallpaper", "hybrid"], default="wallpaper", help="for image: all colors or only accents")
     p_color.set_defaults(func=cmd_color)
+    p_av = sub.add_parser("avatar", help="set the login avatar shown by SDDM and the control center")
+    p_av.add_argument("image", nargs="?", help="image file; without one a file dialog opens")
+    p_av.add_argument("--reset", action="store_true", help="go back to the default avatar")
+    p_av.set_defaults(func=cmd_avatar)
     p_upd = sub.add_parser("updates", help="print how many system packages can be updated (cached for 30 minutes)")
     p_upd.add_argument("--refresh", action="store_true", help="check now instead of using the cached count")
     p_upd.set_defaults(func=cmd_updates)

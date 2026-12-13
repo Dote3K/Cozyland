@@ -301,6 +301,7 @@ class Menu:
             Item("Bluetooth", self.i("bluetooth"), self.action("bluetooth.settings")),
             Item("Keyboard and mouse", self.i("mouse"), self.edit(self.paths.hypr_config / "input.lua")),
             Item("Power and screen", self.i("speedometer"), children=self.power),
+            Item("Avatar", self.i("account"), children=self.avatar),
             self.system_update(),
             Item("Kernels", self.i("linux"), (lambda: self.spawn("uwsm app -- cachyos-kernel-manager"))
                  if shutil.which("cachyos-kernel-manager") else None),
@@ -318,6 +319,13 @@ class Menu:
             Item("Check installation", self.i("stethoscope"), self.in_terminal(f"{self.cozy} doctor", hold=True)),
         ]
         return [item for item in items if item.run or item.children]
+
+    def avatar(self) -> list[Item]:
+        # Shown by SDDM and the control center; stored in AccountsService, never in the dots.
+        return [
+            Item("Choose an image", self.i("wallpaper"), self.cozy_cmd("avatar")),
+            Item("Use the default avatar", self.i("account"), self.cozy_cmd("avatar", "--reset")),
+        ]
 
     def power(self) -> list[Item]:
         return [item for item in (self.power_mode(), *self.idle_items()) if item]
