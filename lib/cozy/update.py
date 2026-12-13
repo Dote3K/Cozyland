@@ -50,5 +50,7 @@ def update(paths: Paths, resumed: bool = False) -> int:
     if not resumed and pull(paths) is not None:
         # This process still runs the old code; migrations and apply must come from the new checkout.
         cozy = str(paths.dots / "bin" / "cozy")
+        # execv drops anything still buffered, such as the list of new commits when output is piped.
+        sys.stdout.flush()
         os.execv(sys.executable, [sys.executable, cozy, "update", "--resume"])
     return finish(paths)
