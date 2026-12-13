@@ -7,6 +7,8 @@ from collections.abc import Callable
 
 from gi.repository import Gdk, Gio, GLib
 
+import system
+
 PREFIX = "org.mpris.MediaPlayer2."
 PATH = "/org/mpris/MediaPlayer2"
 PLAYER = "org.mpris.MediaPlayer2.Player"
@@ -92,15 +94,33 @@ class Player:
 class Players:
     def __init__(self, changed: Callable[[], None]) -> None:
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
-        self.changed = changed
+        self.notify = changed
         self.players: dict[str, Player] = {}
         self.chosen: str | None = None
+        self.chosen_played = False
+        self.recent: list[str] = []
+        self.was_playing: set[str] = set()
         self.bus.signal_subscribe("org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
                                   "/org/freedesktop/DBus", None, Gio.DBusSignalFlags.NONE, self._owner_changed)
         reply = self.bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ListNames",
                                    None, GLib.VariantType("(as)"), Gio.DBusCallFlags.NONE, -1, None)
         for name in reply.unpack()[0]:
             self._add(name)
+        self._track()
+
+    def changed(self) -> None:
+        self._track()
+        self.notify()
+
+    def _track(self) -> None:
+        # Remember who started playing last, so control falls back to the most recent one.
+        playing = {p.name for p in self.players.values() if p.playing}
+        for name in playing - self.was_playing:
+            if name in self.recent:
+                self.recent.remove(name)
+            self.recent.insert(0, name)
+        self.was_playing = playing
+        self.recent = [name for name in self.recent if name in self.players]
 
     def _add(self, name: str) -> None:
         if not name.startswith(PREFIX) or name in PROXIES:
@@ -124,19 +144,16 @@ class Players:
         return [p for p in self.players.values() if p.has_media]
 
     def active(self) -> Player | None:
-        # Follow whatever is playing, unless the user picked a player that still has a track.
         candidates = self.candidates()
-        chosen = next((p for p in candidates if p.name == self.chosen), None)
-        if chosen and (chosen.playing or not any(p.playing for p in candidates)):
-            return chosen
-        return next((p for p in candidates if p.playing), candidates[0] if candidates else None)
+        name, self.chosen, self.chosen_played = system.choose_player(
+            [(p.name, p.playing) for p in candidates], self.chosen, self.chosen_played, self.recent)
+        return self.players.get(name) if name else None
 
-    def cycle(self, step: int) -> None:
-        candidates = self.candidates()
-        current = self.active()
-        if len(candidates) > 1 and current:
-            self.chosen = candidates[(candidates.index(current) + step) % len(candidates)].name
-            self.changed()
+    def choose(self, name: str) -> None:
+        player = self.players.get(name)
+        if player:
+            self.chosen, self.chosen_played = name, player.playing
+            self.notify()
 
 
 # Covers live in memory only, so playing music never writes to disk; a few recent ones are kept for skipping back.

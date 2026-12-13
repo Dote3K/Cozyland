@@ -104,6 +104,22 @@ class SystemParsingTest(unittest.TestCase):
         self.assertEqual(found, [{"name": "Hanoi", "label": "Hanoi, Vietnam", "latitude": 21.02, "longitude": 105.84}])
         self.assertEqual(system.places({}), [])
 
+    def test_player_choice(self) -> None:
+        choose = system.choose_player
+        # Following whoever started playing last when nothing is picked.
+        self.assertEqual(choose([("a", True), ("b", True)], None, False, ["b", "a"]), ("b", None, False))
+        self.assertEqual(choose([("a", False), ("b", False)], None, False, ["b"]), ("b", None, False))
+        # A picked paused player stays, so it can be resumed while another plays.
+        self.assertEqual(choose([("a", False), ("b", True)], "a", False, ["b"]), ("a", "a", False))
+        self.assertEqual(choose([("a", True), ("b", True)], "a", False, ["b", "a"]), ("a", "a", True))
+        # Once it stops after playing, control falls back to the one still playing.
+        self.assertEqual(choose([("a", False), ("b", True)], "a", True, ["a", "b"]), ("b", None, False))
+        # With nothing else playing it keeps control.
+        self.assertEqual(choose([("a", False), ("b", False)], "a", True, ["a"]), ("a", "a", True))
+        # A picked player that went away gives control back too.
+        self.assertEqual(choose([("b", False)], "a", True, ["b"]), ("b", None, False))
+        self.assertEqual(choose([], "a", True, []), (None, None, False))
+
     def test_profiles_cycle(self) -> None:
         names = ["power-saver", "balanced", "performance"]
         self.assertEqual(system.next_profile("performance", names), "power-saver")

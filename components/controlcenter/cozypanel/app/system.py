@@ -165,3 +165,19 @@ def places(data: dict) -> list[dict]:
         except (KeyError, TypeError, ValueError):
             continue
     return found
+
+
+def choose_player(players: list[tuple[str, bool]], chosen: str | None, chosen_played: bool,
+                  recent: list[str]) -> tuple[str | None, str | None, bool]:
+    # A picked player stays in control until it stops after having played while another one plays,
+    # or goes away; then control follows whichever started playing last. Returns (active, chosen, played).
+    playing = {name: on for name, on in players}
+    if chosen in playing:
+        if playing[chosen]:
+            return chosen, chosen, True
+        if not (chosen_played and any(on for name, on in players if name != chosen)):
+            return chosen, chosen, chosen_played
+    order = {name: i for i, name in enumerate(recent)}
+    pool = [name for name, on in players if on] or [name for name, _ in players]
+    active = min(pool, key=lambda name: order.get(name, len(order))) if pool else None
+    return active, None, False

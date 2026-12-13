@@ -192,6 +192,28 @@
 	font-size: {{ font.size + 1 }}pt;
 }
 
+.cozy-controlcenter .player-source {
+	padding: 0;
+	min-height: 0;
+}
+
+.cozy-controlcenter .player-picker {
+	background: transparent;
+}
+
+.cozy-controlcenter .player-picker row {
+	padding: 0.45em;
+}
+
+.cozy-controlcenter .player-picker row:hover,
+.cozy-controlcenter .player-picker row:focus {
+	background-color: {{ colors.overlay | rgba(0.45) }};
+}
+
+.cozy-controlcenter .player-current {
+	color: {{ colors.primary }};
+}
+
 .timeline {
 	margin-top: 0.3em;
 }

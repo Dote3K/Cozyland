@@ -457,10 +457,18 @@ class Media(Card):
         self.art.add_named(self.picture, "image")
         self.body.append(self.art)
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-        self.source = label("", "player-name", xalign=align)
+        source = Gtk.Box(spacing=self.ctx.px(0.3))
+        self.source = label("", "player-name", ellipsize=False)
+        self.source_more = icon(i("chevron_down"), "player-name")
+        source.append(self.source)
+        source.append(self.source_more)
+        self.source_button = Gtk.Button(child=source, css_classes=["flat", "player-source"],
+                                        halign=Gtk.Align.CENTER if large else Gtk.Align.START,
+                                        tooltip_text="Choose a player")
+        self.source_button.connect("clicked", lambda *_: self.open_picker())
         self.title = label("", "title", "track-title", xalign=align)
         self.artist = label("", "dim", xalign=align)
-        info.append(self.source)
+        info.append(self.source_button)
         info.append(self.title)
         info.append(self.artist)
         self.progress = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 1)
@@ -479,20 +487,28 @@ class Media(Card):
         self.timeline.append(times)
         info.append(self.timeline)
         controls = Gtk.Box(spacing=2, halign=Gtk.Align.CENTER if large else Gtk.Align.START)
-        self.prev_player = self.button(i("chevron_left"), lambda: self.cycle(-1), "player-switch", tooltip="Previous player")
         self.prev = self.button(i("media_prev"), lambda: self.call("Previous"))
         self.play = self.button(i("play"), lambda: self.call("PlayPause"), "play")
         self.next = self.button(i("media_next"), lambda: self.call("Next"))
-        self.next_player = self.button(i("chevron_right"), lambda: self.cycle(1), "player-switch", tooltip="Next player")
-        for widget in (self.prev_player, self.prev, self.play, self.next, self.next_player):
+        for widget in (self.prev, self.play, self.next):
             controls.append(widget)
         info.append(controls)
         self.body.append(info)
+        # The picker takes the player's place inside the card, so it never reaches past the panel
+        # (a popover would, and a click on it would count as a click outside).
+        self.pages = Gtk.Stack()
+        self.pages.add_named(self.body, "player")
+        self.picker = Gtk.ListBox(css_classes=["player-picker"], selection_mode=Gtk.SelectionMode.NONE)
+        self.picker.connect("row-activated", lambda _list, row: self.pick(row))
+        scroller = Gtk.ScrolledWindow(child=self.picker, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=large)
+        self.pages.add_named(scroller, "picker")
+        self.picking = False
+        self.listed: list[str] = []
         self.empty = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, vexpand=large,
                              css_classes=["media-empty"])
         self.empty.append(icon(i("music_off"), "dim"))
         self.empty.append(label("Nothing playing", "dim", ellipsize=False))
-        self.box.append(self.body)
+        self.box.append(self.pages)
         self.box.append(self.empty)
         self.art_url = None
         self.length = 0
@@ -500,9 +516,44 @@ class Media(Card):
     def player(self):
         return self.ctx.players.active() if self.ctx.players else None
 
-    def cycle(self, step: int) -> None:
-        if self.ctx.players:
-            self.ctx.players.cycle(step)
+    def open_picker(self) -> None:
+        if not self.ctx.players or len(self.ctx.players.candidates()) < 2:
+            return
+        self.picking = True
+        self.pages.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.fill_picker()
+        self.pages.set_visible_child_name("picker")
+
+    def escape(self) -> bool:
+        if not self.picking:
+            return False
+        self.picking = False
+        self.pages.set_visible_child_name("player")
+        return True
+
+    def fill_picker(self) -> None:
+        players = self.ctx.players
+        active = players.active()
+        while row := self.picker.get_row_at_index(0):
+            self.picker.remove(row)
+        self.listed = []
+        for player in players.candidates():
+            row = Gtk.Box(spacing=self.ctx.px(0.75), css_classes=["player-option"])
+            row.append(icon(self.ctx.i("pause" if player.playing else "play"), "dim"))
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            text.append(label(player.identity, "player-name"))
+            text.append(label(player.title or player.artist, "dim"))
+            row.append(text)
+            mark = icon(self.ctx.i("check"), "player-current")
+            mark.set_opacity(1 if active is player else 0)
+            row.append(mark)
+            self.picker.append(row)
+            self.listed.append(player.name)
+
+    def pick(self, row: Gtk.ListBoxRow) -> None:
+        if self.ctx.players and row.get_index() < len(self.listed):
+            self.ctx.players.choose(self.listed[row.get_index()])
+        self.escape()
 
     def call(self, method: str) -> None:
         player = self.player()
@@ -523,11 +574,12 @@ class Media(Card):
         demo = state.get("media_demo")
         player = None if demo else self.player()
         if not player and not demo:
-            self.body.set_visible(False)
+            self.pages.set_visible(False)
+            self.escape()
             self.empty.set_visible(True)
             self.art_url = None
             return
-        self.body.set_visible(True)
+        self.pages.set_visible(True)
         self.empty.set_visible(False)
         if demo:
             title, artist, playing, length, position, source, url, count = demo
@@ -538,14 +590,19 @@ class Media(Card):
             can_seek, can_prev, can_next = player.can_seek, player.can("CanGoPrevious"), player.can("CanGoNext")
             position = None
         self.source.set_label(source)
+        self.source_more.set_visible(count > 1)
+        self.source_button.set_can_target(count > 1)
+        if self.picking:
+            if count > 1 and not demo:
+                self.fill_picker()
+            else:
+                self.escape()
         self.title.set_label(title or artist)
         self.artist.set_label(artist if title else "")
         self.artist.set_visible(bool(artist and title))
         self.play.get_child().set_label(self.ctx.i("pause") if playing else self.ctx.i("play"))
         self.prev.set_sensitive(can_prev)
         self.next.set_sensitive(can_next)
-        self.prev_player.set_visible(count > 1)
-        self.next_player.set_visible(count > 1)
         self.length = length
         self.timeline.set_visible(length > 0)
         self.progress.set_sensitive(can_seek)

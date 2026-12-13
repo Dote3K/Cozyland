@@ -44,6 +44,7 @@ ws_default = "\U000f09df"  # nf-md-circle_small
 ws_empty = "\U000f09df"  # nf-md-circle_small
 chevron_left = "\U000f0141"  # nf-md-chevron_left
 chevron_right = "\U000f0142"  # nf-md-chevron_right
+chevron_down = "\U000f0140"  # nf-md-chevron_down
 calendar = "\U000f0e18"  # nf-md-calendar_month_outline
 clock = "\U000f0150"  # nf-md-clock_outline
 clipboard = "\U000f0a38"  # nf-md-clipboard_text_outline

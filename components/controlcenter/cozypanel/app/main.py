@@ -48,7 +48,7 @@ DEMO = {
     "mic": (35, False), "volume": (62, False), "brightness": 70, "nightlight": False, "caffeine": True,
     "gaming": False, "profile": ("balanced", ["power-saver", "balanced", "performance"]), "cpu": 12, "memory": 38,
     "disk": 41, "battery": (86, ""), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
-    "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 1),
+    "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 2),
     "weather": {"kind": "partly_night", "temp": "18°", "feels": "17°", "high": "23°", "low": "15°", "humidity": "72%",
                 "summary": "Partly cloudy", "place": "Cozytown"}, "weather_place": "Cozytown",
 }
@@ -240,7 +240,12 @@ def snapshot(panel: Panel) -> bool:
     width, height = widget.get_width(), widget.get_height()
     shot = Gtk.Snapshot()
     Gtk.WidgetPaintable.new(widget).snapshot(shot, width, height)
-    texture = panel.window.get_renderer().render_texture(shot.to_node(), Graphene.Rect().init(0, 0, width, height))
+    node = shot.to_node()
+    # Nothing is drawn until the first frame lands, which a busy preview server can delay.
+    if node is None:
+        panel.tries = getattr(panel, "tries", 0) + 1
+        return panel.tries < 10
+    texture = panel.window.get_renderer().render_texture(node, Graphene.Rect().init(0, 0, width, height))
     texture.save_to_png(preview)
     panel.app.quit()
     return False
