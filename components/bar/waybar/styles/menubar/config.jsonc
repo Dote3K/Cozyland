@@ -1,0 +1,33 @@
+{% set right = ["hyprland/workspaces", "group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
+{% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
+{% set right = right + ["clock#long"] %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "top",
+	"height": 28,
+	"spacing": 0,
+	"reload_style_on_change": false,
+	{# A menu bar: the focused app's name leads, status icons and the full date sit at the right. #}
+	"modules-left": ["custom/distro", "hyprland/window#app"],
+	"modules-right": {{ right | tojson }},
+	"custom/distro": {
+		"format": "{{ icons.distro }}",
+		"tooltip-format": "Cozyland menu",
+		"on-click": "{{ cozy }} action menu.open",
+		"on-click-right": "{{ cozy }} action powermenu.open"
+	},
+	"battery": {
+		"format": "{icon}",
+		"format-charging": "{{ icons.battery_charging }}",
+		"format-plugged": "{{ icons.plugged }}",
+		"format-full": "{{ icons.battery_full }}",
+		"tooltip-format": "{capacity}%  {timeTo}",
+		"format-icons": [
+			"{{ icons.battery_10 }}", "{{ icons.battery_20 }}", "{{ icons.battery_30 }}",
+			"{{ icons.battery_40 }}", "{{ icons.battery_50 }}", "{{ icons.battery_60 }}",
+			"{{ icons.battery_70 }}", "{{ icons.battery_80 }}", "{{ icons.battery_90 }}"
+		],
+		"states": { "warning": 25, "critical": 10 }
+	}
+}

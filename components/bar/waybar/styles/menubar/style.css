@@ -1,0 +1,50 @@
+@import url("file://{{ paths.unit }}/base.css");
+
+/* A flat menu bar: the app name in bold, quiet icons, the date spelled out. */
+window#waybar {
+	background-color: {{ colors.bg | rgba(0.88) }};
+	color: {{ colors.fg }};
+	border-bottom: 1px solid {{ colors.surface }};
+}
+
+* {
+	font-family: "{{ font.ui }}", "{{ font.mono }}";
+}
+
+#custom-distro {
+	padding: 0 14px 0 16px;
+	color: {{ colors.fg }};
+	font-size: {{ font.size + 1 }}pt;
+}
+
+#custom-distro:hover {
+	color: {{ colors.primary }};
+}
+
+#window {
+	padding: 0 8px;
+	color: {{ colors.fg_muted }};
+}
+
+#workspaces {
+	margin-right: 8px;
+}
+
+#workspaces button {
+	padding: 0 3px;
+}
+
+#pulseaudio,
+#battery,
+#tray.network,
+#custom-notifications,
+#custom-tray-handle {
+	padding: 0 8px;
+	color: {{ colors.fg }};
+}
+
+#clock {
+	padding: 0 16px 0 10px;
+	color: {{ colors.fg }};
+	font-weight: 500;
+}
