@@ -105,7 +105,7 @@ class PopupPlacementTest(unittest.TestCase):
     def test_every_popup_registers_a_close_command(self) -> None:
         resolved = (self.build("minimal") / "resolved.lua").read_text()
         for namespace, close in (("rofi", "pkill -x rofi"), ("swaync-control-center", "swaync-client -cp"),
-                                 ("logout_dialog", "pkill -x wlogout"), ("cozy-controlcenter", "kill -s USR2")):
+                                 ("logout_dialog", "pkill -x wlogout"), ("cozy-controlcenter", "kill-whom=main -s USR2")):
             self.assertIn(f'"{namespace}"', resolved)
             self.assertIn(close, resolved)
 

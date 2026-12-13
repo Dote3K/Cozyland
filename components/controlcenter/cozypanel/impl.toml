@@ -7,8 +7,8 @@ command = "env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so PYTHONDONTWRITEBYTECOD
 
 # Signals instead of a client program: systemctl reaches the panel without starting an interpreter.
 [actions]
-toggle = "systemctl --user kill -s USR1 cozy-cozypanel.service"
-hide = "systemctl --user kill -s USR2 cozy-cozypanel.service"
+toggle = "systemctl --user kill --kill-whom=main -s USR1 cozy-cozypanel.service"
+hide = "systemctl --user kill --kill-whom=main -s USR2 cozy-cozypanel.service"
 
 # A new window (an app opened from the bar, say) closes the panel too, so it never covers what was asked for.
 [popup]

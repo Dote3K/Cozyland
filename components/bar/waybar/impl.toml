@@ -8,7 +8,7 @@ position = { default = "top", choices = ["top", "bottom"] }
 command = "waybar -c {{ paths.unit }}/config.jsonc -s {{ paths.unit }}/style.css"
 
 [actions]
-toggle = "systemctl --user kill -s SIGUSR1 cozy-waybar.service"
+toggle = "systemctl --user kill --kill-whom=main -s SIGUSR1 cozy-waybar.service"
 
 # Where panels opened from the bar (the control center) appear: the edge the bar sits on, or the screen
 # center for floating bars with no edge to attach to. {position} is the position option.
