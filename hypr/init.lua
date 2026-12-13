@@ -83,6 +83,32 @@ hl.on("window.open", function()
 	close_popups(nil, true)
 end)
 
+-- A click outside every open popup closes them; the click still reaches whatever was under the cursor.
+local function inside_popup(x, y)
+	for i in pairs(open_popups) do
+		for _, name in ipairs(Cozy.popups[i].namespaces) do
+			for _, layer in ipairs(hl.get_layers()) do
+				if layer.namespace == name and x >= layer.x and x < layer.x + layer.w and y >= layer.y and y < layer.y + layer.h then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+local function click_outside()
+	if next(open_popups) == nil then
+		return
+	end
+	local cursor = hl.get_cursor_pos()
+	if cursor and not inside_popup(cursor.x, cursor.y) then
+		close_popups(nil, false)
+	end
+end
+for _, button in ipairs({ "mouse:272", "mouse:273" }) do
+	Cozy.bind(button, click_outside, "[Menu] click outside a popup to close it", { non_consuming = true })
+end
+
 hl.on("hyprland.start", function()
 	for _, service in ipairs(Cozy.services or {}) do
 		Cozy.start_service(service.name, service.command)
