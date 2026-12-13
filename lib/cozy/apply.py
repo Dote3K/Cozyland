@@ -81,6 +81,8 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
         **p.tokens,
         # base16 slots of the same colors, so templates written for tinted-theming work unchanged.
         "base16": roles.base16(p.tokens["colors"]),
+        "syntax": roles.syntax(p.tokens["colors"]),
+        "ui": roles.ui(p.tokens["colors"]),
         "theme": p.theme,
         "palette": p.palette,
         "icons": p.icons,
