@@ -8,5 +8,5 @@ run = "pkill -x rofi || rofi -show run -run-command 'uwsm app -- {cmd}' -config 
 window = "pkill -x rofi || rofi -show window -config {{ paths.unit }}/config.rasi"
 close = "pkill -x rofi"
 dmenu = "rofi -dmenu -i -config {{ paths.unit }}/config.rasi -theme {{ paths.unit }}/menu.rasi"
-emoji = "rofi -dmenu -i -config {{ paths.unit }}/config.rasi -theme {{ paths.unit }}/emoji.rasi"
+emoji = "rofi -dmenu -i -no-show-icons -config {{ paths.unit }}/config.rasi -theme {{ paths.unit }}/emoji.rasi"
 grid = "rofi -dmenu -i -show-icons -config {{ paths.unit }}/config.rasi -theme {{ paths.unit }}/grid.rasi"

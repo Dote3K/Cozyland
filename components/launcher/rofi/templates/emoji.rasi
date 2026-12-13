@@ -15,7 +15,10 @@ listview {
 	fixed-columns: true;
 }
 
+/* show-icons is on for every menu; an empty icon slot plus spacing would squeeze each glyph into "…". */
 element {
+	children: [ element-text ];
+	spacing: 0;
 	padding: 8px 0;
 	border: 2px;
 	border-color: transparent;
