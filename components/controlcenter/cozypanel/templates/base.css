@@ -56,12 +56,32 @@
 	color: {{ colors.primary }};
 }
 
-.avatar picture,
+.avatar {
+	background-color: {{ colors.overlay | rgba(0.5) }};
+	border: 2px solid {{ colors.primary }};
+}
+
 .avatar-icon {
-	min-width: 44px;
-	min-height: 44px;
-	font-size: 30pt;
+	font-size: 34pt;
 	color: {{ colors.primary }};
+}
+
+.cozy-controlcenter .user-name {
+	font-size: {{ font.size + 5 }}pt;
+	font-weight: bold;
+}
+
+.cozy-controlcenter .user-detail {
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size + 1 }}pt;
+}
+
+.cozy-controlcenter .header-button {
+	padding: 8px 10px;
+}
+
+.cozy-controlcenter .header-button .icon {
+	font-size: {{ font.size + 6 }}pt;
 }
 
 /* Toggles: off is a quiet surface, on is filled with the accent. */
@@ -155,6 +175,44 @@
 .resource-value {
 	color: {{ colors.fg_muted }};
 	font-family: "{{ font.mono }}";
+}
+
+.cozy-controlcenter .player-name {
+	color: {{ colors.primary }};
+	font-size: {{ font.size - 1 }}pt;
+	font-weight: bold;
+}
+
+.cozy-controlcenter .track-title {
+	font-size: {{ font.size + 2 }}pt;
+}
+
+.timeline {
+	margin-top: 4px;
+}
+
+.cozy-controlcenter scale.progress {
+	padding: 4px 0;
+}
+
+.cozy-controlcenter scale.progress slider {
+	min-width: 10px;
+	min-height: 10px;
+	margin: -3px 0;
+}
+
+.cozy-controlcenter scale.progress:disabled slider {
+	opacity: 0;
+}
+
+.cozy-controlcenter .time {
+	color: {{ colors.fg_muted }};
+	font-family: "{{ font.mono }}";
+	font-size: {{ font.size - 2 }}pt;
+}
+
+.media-empty {
+	padding: 10px 0;
 }
 
 .art {
