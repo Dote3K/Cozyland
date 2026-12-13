@@ -1,0 +1,8 @@
+default = true
+packages = ["neovim"]
+# Editors already open take the new colors without a restart.
+on_apply = ["{{ paths.unit_src }}/reload"]
+
+[env]
+EDITOR = "nvim"
+VISUAL = "nvim"

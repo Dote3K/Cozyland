@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Every nvim listens on a socket under the runtime dir unless started with --listen elsewhere.
+for sock in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*.0; do
+	[[ -S $sock ]] || continue
+	timeout 2 nvim --server "$sock" --remote-expr 'luaeval("_G.cozyland_reload and _G.cozyland_reload() or 0")' >/dev/null 2>&1
+done
+exit 0
