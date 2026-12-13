@@ -57,8 +57,10 @@ class Menu:
 
     def choose(self, items: list[Item], prompt: str, grid: bool = False, custom: Callable[[str], object] | None = None,
                placeholder: str | None = None, lines: int = 1, delete: Callable[[Item], object] | None = None,
-               matching: str | None = None) -> object:
+               matching: str | None = None, launcher: str | None = None) -> object:
         key = "launcher.grid" if grid and "launcher.grid" in self.actions else "launcher.dmenu"
+        if launcher in self.actions:
+            key = launcher
         rows = []
         for item in items:
             text = f"{item.icon}  {item.label}" if item.icon and not item.image else item.label
@@ -211,7 +213,8 @@ class Menu:
             Item("Screenshot all monitors", self.i("screenshot"), self.action("screenshot.all")),
             Item("Color picker", self.i("color_picker"), self.action("colorpicker.pick")),
             Item("Clipboard history", self.i("clipboard"), children=self.clipboard if "clipboard.pick" in self.actions else None),
-            Item("Emoji", self.i("emoji"), children=self.emoji if "emoji.pick" in self.actions and EMOJI.exists() else None),
+            Item("Emoji", self.i("emoji"), children=self.emoji if "emoji.pick" in self.actions and EMOJI.exists() else None,
+                 extra={"grid": True, "options": {"launcher": "launcher.emoji", "matching": "prefix"}}),
             Item("System monitor", self.i("chart"), self.action("sysmonitor.open")),
         ]
         return [item for item in items if item.run or item.children]
@@ -251,12 +254,17 @@ class Menu:
         return [Item(e.split("\t", 1)[-1][:120], run=lambda e=e: self.copy(e)) for e in entries]
 
     def emoji(self) -> list[Item]:
-        items = []
+        items, seen = [], set()
         for line in EMOJI.read_text().splitlines():
             parts = line.split("\t")
-            if len(parts) >= 4:
-                items.append(Item(f"{parts[0]}  {parts[3]}", meta=" ".join(parts[1:]),
-                                  run=lambda e=parts[0]: subprocess.run(["wl-copy"], input=e.encode())))
+            # Skin tone variants would fill the grid with near copies of every hand and person, and some
+            # emoji are listed twice (with and without the presentation selector).
+            if len(parts) < 5 or "skin tone" in parts[3] or parts[3] in seen:
+                continue
+            seen.add(parts[3])
+            glyph, name, keywords = parts[0], parts[3], parts[4].replace(" | ", " ")
+            items.append(Item(glyph, meta=f"{name} {keywords}",
+                              run=lambda e=glyph: subprocess.run(["wl-copy"], input=e.encode())))
         return items
 
     def copy(self, entry: str) -> None:
@@ -383,9 +391,9 @@ class Menu:
         for item in self.root():
             if item.children:
                 found.setdefault(item.label.lower(), item)
-        for item in self.cozyland():
+        for item in self.cozyland() + self.utilities():
             if item.children:
-                found.setdefault(item.label.lower(), item)
+                found.setdefault(item.label.lower().split(" ")[0], item)
         return found
 
 

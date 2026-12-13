@@ -3,4 +3,5 @@ packages = ["rofi-emoji", "wl-clipboard"]
 requires = ["launcher"]
 
 [actions]
-pick = "pkill -x rofi || rofi -modi emoji -show emoji -emoji-mode copy -config {{ paths.build }}/rofi/config.rasi"
+# The same picker as the menu's, searched by name and keywords; rofi-emoji only supplies the data file.
+pick = "pkill -x rofi || {{ cozy }} menu emoji"

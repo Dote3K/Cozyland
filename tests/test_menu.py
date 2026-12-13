@@ -71,8 +71,47 @@ class SettingsMenuTest(unittest.TestCase):
 
         if not updates.available():
             self.skipTest("checkupdates not installed")
-        self.item(self.menu().settings(), "Update system packages")
+        label = self.item(self.menu().settings(), "Update system packages").label
         self.assertTrue(any("updates" in s and "--refresh" in s for s in self.spawned))
+        self.assertEqual(label, "Update system packages", "no count before a check has succeeded")
+
+    def test_a_day_old_count_is_not_shown(self) -> None:
+        import os
+        import time
+
+        from cozy import updates
+
+        if not updates.available():
+            self.skipTest("checkupdates not installed")
+        self.paths.cache.mkdir(parents=True)
+        cache = self.paths.cache / "updates"
+        cache.write_text("0\n")
+        old = time.time() - updates.SHOW_AGE - 60
+        os.utime(cache, (old, old))
+        self.assertEqual(self.item(self.menu().settings(), "Update system packages").label, "Update system packages")
+
+    def test_a_failed_check_writes_nothing(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        from cozy import updates
+
+        failed = subprocess.CompletedProcess(["checkupdates"], 1, "", "==> ERROR: Cannot fetch updates")
+        with mock.patch("cozy.updates.subprocess.run", return_value=failed):
+            self.assertIsNone(updates.refresh(self.paths))
+        self.assertFalse((self.paths.cache / "updates").exists())
+
+    def test_emoji_show_only_the_glyph_and_search_by_name(self) -> None:
+        from cozy.menu import EMOJI
+
+        if not EMOJI.exists():
+            self.skipTest("rofi-emoji not installed")
+        items = self.menu().emoji()
+        grin = next(i for i in items if i.meta.startswith("grinning face "))
+        self.assertEqual(grin.label, "\U0001f600")
+        self.assertNotIn("Smileys", grin.meta)
+        self.assertFalse(any("skin tone" in i.meta for i in items))
+        self.assertEqual(len({i.meta for i in items}), len(items))
 
 
 if __name__ == "__main__":

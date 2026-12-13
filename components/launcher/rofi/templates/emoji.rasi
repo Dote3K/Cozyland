@@ -1,0 +1,31 @@
+/* The emoji picker: only the glyphs, names and keywords stay searchable as hidden text. */
+@import "{{ paths.unit }}/list.rasi"
+
+window {
+	location: center;
+	anchor: center;
+	width: 760px;
+}
+
+listview {
+	columns: 10;
+	lines: 6;
+	spacing: 4px;
+	flow: horizontal;
+	fixed-columns: true;
+}
+
+element {
+	padding: 8px 0;
+	border: 2px;
+	border-color: transparent;
+}
+
+element selected.normal {
+	border-color: @primary;
+}
+
+element-text {
+	font: "{{ font.ui }} 22";
+	horizontal-align: 0.5;
+}
