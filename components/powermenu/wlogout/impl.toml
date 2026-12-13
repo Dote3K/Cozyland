@@ -3,6 +3,11 @@ default_style = "minimal"
 
 [actions]
 open = "{{ paths.unit_src }}/open {{ paths.unit }}"
+close = "pkill -x wlogout"
+
+[popup]
+namespaces = ["logout_dialog"]
+close = "close"
 
 # 0 lets the style pick its own button size and gap.
 [options]

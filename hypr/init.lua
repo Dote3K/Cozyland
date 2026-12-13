@@ -39,6 +39,50 @@ for _, path in ipairs(Cozy.load or {}) do
 	Cozy.load_file(path)
 end
 
+-- One popup at a time: a menu, panel or power menu opening closes whichever other one is open.
+local open_popups = {}
+local function popup_index(layer)
+	-- Hyprland passes an HL.LayerSurface userdata.
+	local ok, namespace = pcall(function()
+		return layer.namespace
+	end)
+	if not ok then
+		return nil
+	end
+	for i, popup in ipairs(Cozy.popups or {}) do
+		for _, name in ipairs(popup.namespaces) do
+			if name == namespace then
+				return i
+			end
+		end
+	end
+end
+local function close_popups(keep, only_window_sensitive)
+	for i in pairs(open_popups) do
+		local popup = Cozy.popups[i]
+		if i ~= keep and (not only_window_sensitive or popup.close_on_window) then
+			open_popups[i] = nil
+			hl.exec_cmd(popup.close)
+		end
+	end
+end
+hl.on("layer.opened", function(layer)
+	local index = popup_index(layer)
+	if index then
+		close_popups(index, false)
+		open_popups[index] = true
+	end
+end)
+hl.on("layer.closed", function(layer)
+	local index = popup_index(layer)
+	if index then
+		open_popups[index] = nil
+	end
+end)
+hl.on("window.open", function()
+	close_popups(nil, true)
+end)
+
 hl.on("hyprland.start", function()
 	for _, service in ipairs(Cozy.services or {}) do
 		Cozy.start_service(service.name, service.command)

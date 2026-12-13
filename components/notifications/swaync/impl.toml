@@ -9,3 +9,8 @@ reload = "command:swaync-client --reload-config && swaync-client --reload-css"
 toggle = "swaync-client -t -sw"
 dnd = "swaync-client -d -sw"
 clear = "swaync-client -C"
+close = "swaync-client -cp -sw"
+
+[popup]
+namespaces = ["swaync-control-center"]
+close = "close"

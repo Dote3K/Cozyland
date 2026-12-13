@@ -153,6 +153,7 @@ def render(paths: Paths, p: Plan) -> Path:
     session_env: dict[str, str] = {}
     modes: dict[str, dict[str, str]] = {}
     hidden: list[str] = []
+    popups: list[dict[str, Any]] = []
     try:
         for unit in p.units:
             context = _context(paths, p, unit)
@@ -162,6 +163,12 @@ def render(paths: Paths, p: Plan) -> Path:
                 for key, command in unit.manifest.get("actions", {}).items():
                     name = key if "." in key else f"{unit.action_prefix}.{key}"
                     actions[name] = render_string(env, command, context, f"{unit.label} action {key}")
+                if "popup" in unit.manifest:
+                    spec = unit.manifest["popup"]
+                    close = actions.get(f"{unit.action_prefix}.{spec['close']}")
+                    if close:
+                        popups.append({"namespaces": list(spec["namespaces"]), "close": close,
+                                       "close_on_window": bool(spec.get("close_on_window", False))})
                 for spec in unit.manifest.get("services", []):
                     name = spec.get("name", unit.name)
                     command = render_string(env, spec["command"], context, f"{unit.label} service {name}")
@@ -202,6 +209,7 @@ def render(paths: Paths, p: Plan) -> Path:
             "actions": actions,
             "services": [{"name": n, "command": s["command"]} for n, s in service_specs.items()],
             "load": load,
+            "popups": popups,
             "options": {u.name: u.options for u in p.units if u.options},
         }
         (target / "resolved.lua").write_text(to_lua_module(resolved))
