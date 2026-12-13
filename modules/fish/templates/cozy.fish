@@ -38,5 +38,6 @@ complete -c cozy -n '__cozy_at color 0' -a 'show image contrast'
 complete -c cozy -n '__cozy_at color 1; and __fish_seen_subcommand_from show' -a 'colors syntax ui base16'
 complete -c cozy -n '__cozy_at color 1; and __fish_seen_subcommand_from image' -F
 complete -c cozy -n '__fish_seen_subcommand_from color' -l mode -r -a 'wallpaper hybrid' -d 'for image: all colors or only accents'
+complete -c cozy -n '__fish_seen_subcommand_from updates' -l refresh -d 'check now instead of using the cached count'
 complete -c cozy -n '__cozy_at wallpaper 0' -F -a '(__cozy_complete wallpapers)'
 complete -c cozy -n '__cozy_at migrations 0' -a 'list mark-done'

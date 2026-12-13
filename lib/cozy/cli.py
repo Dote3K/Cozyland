@@ -163,6 +163,18 @@ def cmd_color(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_updates(paths: Paths, args: argparse.Namespace) -> int:
+    from . import updates
+
+    if not updates.available():
+        raise CozyError("checkupdates not found; install pacman-contrib")
+    count = updates.refresh(paths) if args.refresh or updates.stale(paths) else updates.cached(paths)
+    if count is None:
+        raise CozyError("could not check for updates (offline?)")
+    print(count)
+    return 0
+
+
 def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
     from . import modes
 
@@ -297,6 +309,9 @@ def parser() -> argparse.ArgumentParser:
     p_color.add_argument("args", nargs="*", help="show: colors | syntax | ui | base16; image: <file>; contrast: <color> <color>")
     p_color.add_argument("--mode", choices=["wallpaper", "hybrid"], default="wallpaper", help="for image: all colors or only accents")
     p_color.set_defaults(func=cmd_color)
+    p_upd = sub.add_parser("updates", help="print how many system packages can be updated (cached for 30 minutes)")
+    p_upd.add_argument("--refresh", action="store_true", help="check now instead of using the cached count")
+    p_upd.set_defaults(func=cmd_updates)
     p_wall = sub.add_parser("wallpaper", help="fetch, restore, cycle or set the wallpaper")
     p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
     p_wall.set_defaults(func=cmd_wallpaper)

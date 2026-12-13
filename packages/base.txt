@@ -55,7 +55,8 @@ python-gobject
 gtk4
 qt6ct
 ffmpeg
-# Settings menu: displays and power modes.
+# Settings menu: displays, power modes and the pending update count.
+pacman-contrib
 nwg-displays
 power-profiles-daemon
 # Neovim with LazyVim: the picker, git UI and treesitter parsers need these.
