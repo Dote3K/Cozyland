@@ -168,7 +168,7 @@ def cmd_updates(paths: Paths, args: argparse.Namespace) -> int:
 
     if not updates.available():
         raise CozyError("checkupdates not found; install pacman-contrib")
-    count = updates.refresh(paths) if args.refresh or updates.stale(paths) else updates.cached(paths)
+    count = updates.refresh(paths) if args.refresh or updates.stale(paths) else updates.cached(paths, updates.MAX_AGE)
     if count is None:
         raise CozyError("could not check for updates (offline?)")
     print(count)
