@@ -82,6 +82,9 @@ class Card:
     def build(self) -> None:
         pass
 
+    def escape(self) -> bool:
+        return False
+
     def update(self, state: dict) -> None:
         pass
 
@@ -174,36 +177,114 @@ class Weather(Card):
     name = "weather"
 
     def build(self) -> None:
+        self.widget.set_overflow(Gtk.Overflow.HIDDEN)
+        overlay = Gtk.Overlay(vexpand=True)
+        self.widget.remove(self.box)
+        overlay.set_child(self.box)
+        self.edit = self.button(self.ctx.i("pencil"), self.open_search, "weather-edit", tooltip="Change location")
+        self.edit.set_halign(Gtk.Align.END)
+        self.edit.set_valign(Gtk.Align.START)
+        overlay.add_overlay(self.edit)
+        self.widget.append(overlay)
+
+        self.stack = Gtk.Stack(vhomogeneous=False)
+        self.box.append(self.stack)
+
+        now = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         top = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER)
         self.glyph = icon("", "weather-icon")
         top.append(self.glyph)
-        now = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.temp = label("", "weather-temp", ellipsize=False)
         self.summary = label("", "dim")
-        now.append(self.temp)
-        now.append(self.summary)
-        top.append(now)
-        self.box.append(top)
+        text.append(self.temp)
+        text.append(self.summary)
+        top.append(text)
+        now.append(top)
         self.details = label("", "dim", "weather-details", xalign=0.5)
-        self.box.append(self.details)
-        self.empty = label("Weather unavailable", "dim", xalign=0.5)
-        self.box.append(self.empty)
+        now.append(self.details)
+        self.stack.add_named(now, "now")
+
+        self.message = label("", "dim", xalign=0.5)
+        self.message.set_wrap(True)
+        self.stack.add_named(self.message, "message")
+
+        search = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.3))
+        self.entry = Gtk.SearchEntry(placeholder_text="Search a city", search_delay=400)
+        self.entry.connect("search-changed", self.search)
+        self.entry.connect("activate", lambda *_: self.pick_row(self.results.get_row_at_index(0)))
+        self.entry.connect("stop-search", lambda *_: self.escape())
+        search.append(self.entry)
+        self.results = Gtk.ListBox(css_classes=["weather-results"], selection_mode=Gtk.SelectionMode.NONE)
+        self.results.connect("row-activated", lambda _list, row: self.pick_row(row))
+        search.append(self.results)
+        self.hint = label("", "dim", xalign=0.5)
+        search.append(self.hint)
+        self.stack.add_named(search, "search")
+        self.found: list[dict] = []
+        self.searching = False
+        self.last: dict = {}
+
+    def open_search(self) -> None:
+        self.searching = True
+        # Fading only from the first edit on keeps the panel's opening frame still.
+        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.entry.set_text("")
+        self.fill([], "Type a city name")
+        self.stack.set_visible_child_name("search")
+        self.edit.set_visible(False)
+        self.entry.grab_focus()
+
+    def escape(self) -> bool:
+        if not self.searching:
+            return False
+        self.searching = False
+        self.edit.set_visible(True)
+        self.update(self.last)
+        return True
+
+    def search(self, entry: Gtk.SearchEntry) -> None:
+        text = entry.get_text().strip()
+        if len(text) < 2 or not self.services:
+            self.fill([], "Type a city name")
+            return
+        self.hint.set_label("Searching…")
+        self.services.weather.search(text, lambda found, t=text: t == entry.get_text().strip() and self.fill(found))
+
+    def fill(self, found: list[dict], hint: str = "") -> None:
+        self.found = found
+        while row := self.results.get_row_at_index(0):
+            self.results.remove(row)
+        for place in found:
+            self.results.append(label(place["label"], "weather-result"))
+        self.results.set_visible(bool(found))
+        self.hint.set_label(hint or ("" if found else "No places found"))
+        self.hint.set_visible(bool(self.hint.get_label()))
+
+    def pick_row(self, row: Gtk.ListBoxRow | None) -> None:
+        if row is None or not self.services:
+            return
+        self.services.weather.set_location(self.found[row.get_index()])
+        self.escape()
 
     def update(self, state: dict) -> None:
-        data = state.get("weather")
-        self.widget.set_visible(data is not None or not self.services or self.services.weather.settings.get("enabled", True))
-        for widget in (self.glyph.get_parent(), self.details):
-            widget.set_visible(data is not None)
-        self.empty.set_visible(data is None)
-        if not data:
+        self.last = state
+        if self.searching:
             return
-        self.glyph.set_label(self.ctx.i(f"weather_{data['kind']}"))
-        self.temp.set_label(data["temp"])
-        self.summary.set_label(data["summary"])
-        parts = [f"{data['high']} / {data['low']}", f"{self.ctx.i('humidity')} {data['humidity']}"]
-        if data["place"]:
-            parts.append(f"{self.ctx.i('location')} {data['place']}")
-        self.details.set_label("   ".join(parts))
+        data = state.get("weather")
+        if data:
+            self.glyph.set_label(self.ctx.i(f"weather_{data['kind']}"))
+            self.temp.set_label(data["temp"])
+            self.summary.set_label(data["summary"])
+            self.details.set_label(f"{data['high']} / {data['low']}   {self.ctx.i('humidity')} {data['humidity']}"
+                                   f"   {self.ctx.i('location')} {data['place']}")
+            self.stack.set_visible_child_name("now")
+        elif state.get("weather_place"):
+            self.message.set_label(f"Loading weather for {state['weather_place']}…")
+            self.stack.set_visible_child_name("message")
+        else:
+            self.message.set_label("Set a location to see the weather")
+            self.stack.set_visible_child_name("message")
 
 
 @dataclass

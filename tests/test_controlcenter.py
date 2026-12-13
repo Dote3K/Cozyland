@@ -80,19 +80,29 @@ class SystemParsingTest(unittest.TestCase):
             (bat / "status").write_text("Charging\n")
             self.assertEqual(system.battery(Path(tmp)), (86, "Charging"))
 
-    def test_weather_from_wttr(self) -> None:
+    def test_weather_from_open_meteo(self) -> None:
         data = {
-            "current_condition": [{"weatherCode": "116", "temp_C": "18", "temp_F": "64", "FeelsLikeC": "17",
-                                   "FeelsLikeF": "63", "humidity": "72", "weatherDesc": [{"value": "Partly cloudy "}]}],
-            "weather": [{"maxtempC": "23", "mintempC": "15", "maxtempF": "73", "mintempF": "59"}],
-            "nearest_area": [{"areaName": [{"value": "Hanoi"}]}],
+            "current": {"temperature_2m": 18.4, "apparent_temperature": 16.6, "relative_humidity_2m": 72,
+                        "weather_code": 2, "is_day": 1},
+            "daily": {"temperature_2m_max": [23.2], "temperature_2m_min": [14.8]},
         }
-        day = system.weather(data, "metric", 12)
-        self.assertEqual((day["kind"], day["temp"], day["high"], day["summary"], day["place"]),
-                         ("partly", "18°", "23°", "Partly cloudy", "Hanoi"))
-        self.assertEqual(system.weather(data, "imperial", 22)["kind"], "partly_night")
-        self.assertEqual(system.weather(data, "imperial", 22)["temp"], "64°")
-        self.assertIsNone(system.weather({}, "metric", 12))
+        day = system.weather(data, "Hanoi")
+        self.assertEqual((day["kind"], day["temp"], day["feels"], day["high"], day["low"], day["summary"]),
+                         ("partly", "18°", "17°", "23°", "15°", "Partly cloudy"))
+        data["current"]["is_day"] = 0
+        self.assertEqual(system.weather(data, "Hanoi")["kind"], "partly_night")
+        data["current"]["weather_code"] = 65
+        self.assertEqual(system.weather(data, "Hanoi")["kind"], "pouring")
+        self.assertIsNone(system.weather({}, "Hanoi"))
+
+    def test_place_labels(self) -> None:
+        found = system.places({"results": [
+            {"name": "Hanoi", "admin1": "Hanoi", "country": "Vietnam", "latitude": 21.02, "longitude": 105.84},
+            {"name": "Hanoi", "admin1": "Hanoi", "country": "Vietnam", "latitude": 21.0, "longitude": 105.8},
+            {"name": "Broken"},
+        ]})
+        self.assertEqual(found, [{"name": "Hanoi", "label": "Hanoi, Vietnam", "latitude": 21.02, "longitude": 105.84}])
+        self.assertEqual(system.places({}), [])
 
     def test_profiles_cycle(self) -> None:
         names = ["power-saver", "balanced", "performance"]

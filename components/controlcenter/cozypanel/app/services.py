@@ -398,58 +398,95 @@ class Caffeine:
 
 
 class Weather:
+    # Open-Meteo: free, keyless, and searched by name, so nothing is guessed from the network address.
     EVERY = 30 * 60
+    FORECAST = "https://api.open-meteo.com/v1/forecast"
+    SEARCH = "https://geocoding-api.open-meteo.com/v1/search"
 
-    def __init__(self, hub: Hub, settings: dict, cache: Path) -> None:
+    def __init__(self, hub: Hub, units: str, state_dir: Path, cache: Path) -> None:
         self.hub = hub
-        self.settings = settings
+        self.units = units
+        self.location_file = state_dir / "weather.json"
         self.cache = cache / "weather.json"
-        self.key = f"{settings.get('location', '')}|{settings.get('units', 'metric')}"
-        hub.set(weather=None)
-        if not settings.get("enabled", True):
-            return
-        cached = self.load()
-        if cached:
-            self.show(cached)
-        # Startup is busy enough; the first fetch waits a moment unless nothing is cached.
-        GLib.timeout_add_seconds(2 if not cached else 5, lambda: (self.refresh(), False)[1])
+        self.location = self.load(self.location_file)
+        hub.set(weather=None, weather_place=self.location["name"] if self.location else None)
+        cached = self.load(self.cache)
+        if self.location and cached and cached.get("key") == self.key() and time.time() - cached.get("fetched", 0) < self.EVERY:
+            self.show(cached["data"])
+        else:
+            GLib.timeout_add_seconds(2, lambda: (self.refresh(), False)[1])
         GLib.timeout_add_seconds(self.EVERY, lambda: (self.refresh(), True)[1])
 
-    def load(self) -> dict | None:
+    @staticmethod
+    def load(path: Path) -> dict | None:
         try:
-            saved = json.loads(self.cache.read_text())
+            return json.loads(path.read_text())
         except (OSError, ValueError):
             return None
-        if saved.get("key") == self.key and time.time() - saved.get("fetched", 0) < self.EVERY:
-            return saved.get("data")
-        return None
+
+    def key(self) -> str:
+        return f"{self.location['latitude']},{self.location['longitude']}|{self.units}" if self.location else ""
 
     def show(self, data: dict) -> bool:
-        self.hub.set(weather=system.weather(data, self.settings.get("units", "metric"), time.localtime().tm_hour))
+        if self.location:
+            self.hub.set(weather=system.weather(data, self.location["name"]))
         return False
 
-    def refresh(self) -> None:
-        url = f"https://wttr.in/{urllib.parse.quote(self.settings.get('location', ''))}?format=j1"
+    def set_location(self, place: dict | None) -> None:
+        self.location = {k: place[k] for k in ("name", "label", "latitude", "longitude")} if place else None
+        try:
+            if place:
+                self.location_file.write_text(json.dumps(self.location) + "\n")
+            else:
+                self.location_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+        self.hub.set(weather=None, weather_place=self.location["name"] if self.location else None)
+        self.refresh()
 
-        def fetch() -> None:
-            try:
-                request = urllib.request.Request(url, headers={"User-Agent": "curl/8"})
-                with urllib.request.urlopen(request, timeout=10) as response:
-                    data = json.loads(response.read(1024 * 1024))
-            except (OSError, ValueError):
+    def refresh(self) -> None:
+        if not self.location:
+            return
+        query = {
+            "latitude": self.location["latitude"], "longitude": self.location["longitude"], "timezone": "auto",
+            "forecast_days": 1, "daily": "temperature_2m_max,temperature_2m_min",
+            "current": "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day",
+        }
+        if self.units == "imperial":
+            query["temperature_unit"] = "fahrenheit"
+        key = self.key()
+
+        def done(data: dict | None) -> None:
+            if data is None or key != self.key():
                 return
             try:
                 self.cache.parent.mkdir(parents=True, exist_ok=True)
-                self.cache.write_text(json.dumps({"key": self.key, "fetched": time.time(), "data": data}))
+                self.cache.write_text(json.dumps({"key": key, "fetched": time.time(), "data": data}))
             except OSError:
                 pass
-            GLib.idle_add(self.show, data)
+            self.show(data)
 
-        threading.Thread(target=fetch, daemon=True).start()
+        fetch_json(f"{self.FORECAST}?{urllib.parse.urlencode(query)}", done)
+
+    def search(self, text: str, done: Callable[[list[dict]], None]) -> None:
+        query = urllib.parse.urlencode({"name": text, "count": 4, "format": "json"})
+        fetch_json(f"{self.SEARCH}?{query}", lambda data: done(system.places(data or {})))
+
+
+def fetch_json(url: str, done: Callable[[dict | None], None]) -> None:
+    def work() -> None:
+        try:
+            with urllib.request.urlopen(url, timeout=10) as response:
+                data = json.loads(response.read(1024 * 1024))
+        except (OSError, ValueError):
+            data = None
+        GLib.idle_add(lambda: (done(data), False)[1])
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 class Services:
-    def __init__(self, cozy: str, actions_file: Path, state_dir: Path, weather: dict, cache: Path) -> None:
+    def __init__(self, cozy: str, actions_file: Path, state_dir: Path, units: str, cache: Path) -> None:
         self.hub = Hub()
         self.actions = Actions(cozy, actions_file)
         self.network = Network(self.hub)
@@ -460,6 +497,6 @@ class Services:
         self.backlight = Backlight(self.hub)
         self.account = Account(self.hub)
         self.caffeine = Caffeine(self.hub)
-        self.weather = Weather(self.hub, weather, cache)
+        self.weather = Weather(self.hub, units, state_dir, cache)
         self.local = Local(self.hub, state_dir / "state.toml", actions_file.parent / "modes.json", self.backlight)
         self.local.tick()

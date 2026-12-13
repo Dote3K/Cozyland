@@ -257,6 +257,43 @@
 	margin-top: 0.4em;
 }
 
+.cozy-controlcenter .weather-edit {
+	font-size: {{ font.size - 2 }}pt;
+	opacity: 0.6;
+	margin: -0.45em -0.45em 0 0;
+}
+
+.cozy-controlcenter .weather-edit:hover {
+	opacity: 1;
+}
+
+.cozy-controlcenter entry {
+	border-radius: 0;
+	border: 1px solid {{ colors.border_inactive }};
+	background-color: {{ colors.overlay | rgba(0.45) }};
+	color: {{ colors.fg }};
+	padding: 0.3em 0.45em;
+	min-height: 0;
+	box-shadow: none;
+}
+
+.cozy-controlcenter entry:focus-within {
+	border-color: {{ colors.primary }};
+}
+
+.cozy-controlcenter .weather-results {
+	background: transparent;
+}
+
+.cozy-controlcenter .weather-results row {
+	padding: 0.3em 0.45em;
+}
+
+.cozy-controlcenter .weather-results row:hover,
+.cozy-controlcenter .weather-results row:focus {
+	background-color: {{ colors.overlay | rgba(0.45) }};
+}
+
 .clock-date {
 	color: {{ colors.fg_muted }};
 }

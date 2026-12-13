@@ -116,35 +116,52 @@ def clock(microseconds: int) -> str:
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
 
 
-# wttr.in's WorldWeatherOnline condition codes, grouped by the icon that shows them.
-WEATHER_CODES = {
-    "clear": {113}, "partly": {116}, "cloudy": {119, 122}, "fog": {143, 248, 260},
-    "rain": {176, 263, 266, 293, 296, 353}, "pouring": {299, 302, 305, 308, 311, 314, 356, 359},
-    "snow": {179, 182, 185, 227, 230, 281, 284, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368,
-             371, 374, 377},
-    "storm": {200, 386, 389, 392, 395},
+# WMO weather codes as Open-Meteo reports them: the icon group and a short description.
+WEATHER_KINDS = {
+    "clear": {0}, "partly": {1, 2}, "cloudy": {3}, "fog": {45, 48},
+    "rain": {51, 53, 55, 56, 57, 61, 63, 80, 81}, "pouring": {65, 66, 67, 82},
+    "snow": {71, 73, 75, 77, 85, 86}, "storm": {95, 96, 99},
+}
+WEATHER_TEXT = {
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Rime fog",
+    51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle",
+    61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain",
+    71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Rain showers", 81: "Rain showers",
+    82: "Violent showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunderstorm", 96: "Thunderstorm, hail",
+    99: "Thunderstorm, hail",
 }
 
 
-def weather(data: dict, units: str = "metric", hour: int = 12) -> dict | None:
+def weather(data: dict, place: str) -> dict | None:
     try:
-        now = data["current_condition"][0]
-        today = data["weather"][0]
-        area = data.get("nearest_area", [{}])[0]
-    except (KeyError, IndexError, TypeError):
+        now = data["current"]
+        daily = data["daily"]
+        code = int(now["weather_code"])
+        values = {
+            "temp": round(now["temperature_2m"]), "feels": round(now["apparent_temperature"]),
+            "high": round(daily["temperature_2m_max"][0]), "low": round(daily["temperature_2m_min"][0]),
+        }
+        humidity = round(now["relative_humidity_2m"])
+    except (KeyError, IndexError, TypeError, ValueError):
         return None
-    unit = "F" if units == "imperial" else "C"
-    code = int(now.get("weatherCode", 0))
-    kind = next((name for name, codes in WEATHER_CODES.items() if code in codes), "cloudy")
-    if kind in ("clear", "partly") and not 6 <= hour < 18:
+    kind = next((name for name, codes in WEATHER_KINDS.items() if code in codes), "cloudy")
+    if kind in ("clear", "partly") and not now.get("is_day", 1):
         kind += "_night"
-    return {
-        "kind": kind,
-        "temp": f"{now[f'temp_{unit}']}°",
-        "feels": f"{now[f'FeelsLike{unit}']}°",
-        "high": f"{today[f'maxtemp{unit}']}°",
-        "low": f"{today[f'mintemp{unit}']}°",
-        "humidity": f"{now.get('humidity', '')}%",
-        "summary": (now.get("weatherDesc") or [{}])[0].get("value", "").strip(),
-        "place": (area.get("areaName") or [{}])[0].get("value", ""),
-    }
+    return {"kind": kind, **{k: f"{v}°" for k, v in values.items()}, "humidity": f"{humidity}%",
+            "summary": WEATHER_TEXT.get(code, ""), "place": place}
+
+
+def places(data: dict) -> list[dict]:
+    found = []
+    for item in data.get("results", []) or []:
+        try:
+            parts = [item["name"], item.get("admin1", ""), item.get("country", "")]
+            label = ", ".join(dict.fromkeys(p for p in parts if p))
+            # A city and its province often share a name; the first (most populous) one is kept.
+            if any(place["label"] == label for place in found):
+                continue
+            found.append({"name": item["name"], "label": label, "latitude": float(item["latitude"]),
+                          "longitude": float(item["longitude"])})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return found

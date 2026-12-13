@@ -1,11 +1,8 @@
 packages = ["python-gobject", "gtk4", "gtk4-layer-shell"]
 default_style = "minimal"
 
-# Weather comes from wttr.in. An empty location lets it guess from the network address; a city name is
-# more precise and the only thing sent besides that address.
+# The weather location is picked inside the panel and kept in the state dir; only the units are an option.
 [options]
-weather = { default = true, choices = [true, false] }
-weather_location = { default = "" }
 weather_units = { default = "metric", choices = ["metric", "imperial"] }
 
 # gtk4-layer-shell must be loaded before libwayland-client, which Python cannot arrange on its own.

@@ -50,7 +50,7 @@ DEMO = {
     "disk": 41, "battery": (86, ""), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
     "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 1),
     "weather": {"kind": "partly_night", "temp": "18°", "feels": "17°", "high": "23°", "low": "15°", "humidity": "72%",
-                "summary": "Partly cloudy", "place": "Cozytown"},
+                "summary": "Partly cloudy", "place": "Cozytown"}, "weather_place": "Cozytown",
 }
 # SDDM's generic face (256px) when present, so previews show how a real avatar sizes.
 FACE = Path("/usr/share/sddm/faces/.face.icon")
@@ -91,8 +91,8 @@ class Panel:
             from media import Players
             from services import Services
 
-            self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]), config["weather"],
-                                     cache)
+            self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]),
+                                     config["weather_units"], cache)
             self.services.hub.listeners.append(lambda _changed: self.redraw())
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players, cache=cache,
@@ -168,7 +168,7 @@ class Panel:
                             css_classes=["cozy-controlcenter"])
         window.set_child(self.build())
         keys = Gtk.EventControllerKey()
-        keys.connect("key-pressed", lambda _c, key, *_: key == Gdk.KEY_Escape and (self.hide() or True))
+        keys.connect("key-pressed", self.key_pressed)
         window.add_controller(keys)
         if not preview and LayerShell and LayerShell.is_supported():
             LayerShell.init_for_window(window)
@@ -180,6 +180,14 @@ class Panel:
                 LayerShell.set_anchor(window, getattr(LayerShell.Edge, edge), True)
                 LayerShell.set_margin(window, getattr(LayerShell.Edge, edge), config["gap"])
         return window
+
+    def key_pressed(self, _controller, key: int, *_args) -> bool:
+        if key != Gdk.KEY_Escape:
+            return False
+        # Esc steps back one level: out of a card's own mode first, then the panel closes.
+        if not any(card.escape() for card in self.cards):
+            self.hide()
+        return True
 
     def toggle(self) -> bool:
         self.hide() if self.window.get_visible() else self.show()
@@ -201,6 +209,8 @@ class Panel:
             self.timer = GLib.timeout_add(1000, self.tick)
 
     def hide(self) -> None:
+        for card in self.cards:
+            card.escape()
         if self.timer:
             GLib.source_remove(self.timer)
             self.timer = 0
