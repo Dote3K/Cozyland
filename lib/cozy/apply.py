@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, autostart, build, hypr, inject, palette, services, units
+from . import CozyError, autostart, build, hypr, inject, services, units
+from .color import roles, scheme
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
@@ -47,9 +48,9 @@ def _recolor(paths: Paths, theme: dict[str, Any], config, warnings: list[str]) -
     if not saved or not Path(saved).is_file():
         warnings.append(f"palette = \"{config.palette}\" needs a wallpaper; using the theme's colors until one is set")
         return theme
-    scheme = theme.get("gtk", {}).get("scheme", "dark")
+    shade = theme.get("gtk", {}).get("scheme", "dark")
     try:
-        colors = palette.wallpaper_colors(Path(saved), config.palette, theme["colors"], scheme, paths.cache / "palette")
+        colors = scheme.wallpaper_colors(Path(saved), config.palette, theme["colors"], shade, paths.cache / "palette")
     except CozyError as err:
         warnings.append(f"{err}; using the theme's colors")
         return theme
@@ -79,7 +80,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
     return {
         **p.tokens,
         # base16 slots of the same colors, so templates written for tinted-theming work unchanged.
-        "base16": palette.base16_view(p.tokens["colors"]),
+        "base16": roles.base16(p.tokens["colors"]),
         "theme": p.theme,
         "palette": p.palette,
         "icons": p.icons,

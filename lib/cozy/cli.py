@@ -95,8 +95,9 @@ def _import_theme(paths: Paths, args: argparse.Namespace) -> int:
 
     import tomlkit
 
-    from . import palette
     from .apply import load_theme
+    from .color.scheme import parse_base16
+    from .tokens import theme_from_base16
     from .config import UserConfig
 
     if not args.name:
@@ -104,8 +105,7 @@ def _import_theme(paths: Paths, args: argparse.Namespace) -> int:
     source = Path(args.name).expanduser()
     if not source.is_file():
         raise CozyError(f"{source} is not a file")
-    scheme = palette.parse_base16(source.read_text())
-    theme, fixes = palette.base16_theme(scheme, load_theme(paths, UserConfig.theme))
+    theme, fixes = theme_from_base16(parse_base16(source.read_text()), load_theme(paths, UserConfig.theme))
     slug = args.as_name or re.sub(r"[^a-z0-9]+", "-", theme["meta"]["name"].lower()).strip("-")
     target = paths.config / "themes" / slug / "theme.toml"
     if target.exists() and not args.force:

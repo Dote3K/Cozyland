@@ -41,22 +41,3 @@ def luminance(hex_color: str) -> float:
 def contrast(a: str, b: str) -> float:
     la, lb = sorted((luminance(a), luminance(b)), reverse=True)
     return (la + 0.05) / (lb + 0.05)
-
-
-# GNOME's named accents (the only values org.gnome.desktop.interface accent-color accepts).
-ACCENTS = {
-    "blue": "#3584e4", "teal": "#2190a4", "green": "#3a944a", "yellow": "#c88800", "orange": "#ed5b00",
-    "red": "#e62d42", "pink": "#d56199", "purple": "#9141ac", "slate": "#6f8396",
-}
-
-
-def nearest_accent(color: str) -> str:
-    h, _, s = hls(color)
-    if s < 0.2:
-        return "slate"
-
-    def distance(name: str) -> float:
-        ah = hls(ACCENTS[name])[0]
-        return min(abs(h - ah), 1 - abs(h - ah))
-
-    return min((n for n in ACCENTS if n != "slate"), key=distance)

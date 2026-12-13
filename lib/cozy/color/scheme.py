@@ -1,12 +1,24 @@
 import hashlib
 import json
 import re
-import subprocess
 from pathlib import Path
 from typing import Any
 
-from . import CozyError
-from .colors import contrast, from_hls, hls, luminance, mix, shift
+from .. import CozyError
+from . import extract
+from .model import contrast, from_hls, luminance, mix, shift
+
+# (foreground, background, minimum ratio): WCAG 2.2 AAA for body text, AA for secondary
+# text, 3:1 for accents and state colors used as UI components.
+CONTRAST = [
+    ("fg", "bg", 7.0), ("fg", "bg_alt", 7.0), ("fg", "surface", 4.5), ("fg", "selection", 4.5),
+    ("fg_muted", "bg", 4.5), ("fg_subtle", "bg", 2.0),
+    ("primary", "bg", 3.0), ("secondary", "bg", 3.0), ("accent", "bg", 3.0),
+    ("error", "bg", 3.0), ("warning", "bg", 3.0), ("success", "bg", 3.0),
+    ("on_primary", "primary", 4.5), ("on_error", "error", 4.5),
+    ("surface", "bg", 1.1), ("overlay", "bg", 1.5),
+]
+
 
 # Colors a fix may move; backgrounds stay put so the theme keeps its character.
 ADJUSTABLE = {"fg", "fg_muted", "fg_subtle", "primary", "secondary", "accent", "error", "warning", "success",
@@ -18,8 +30,6 @@ def _away(color: str, background: str, step: float) -> str:
 
 
 def enforce(colors: dict[str, Any]) -> list[str]:
-    from .themecheck import CONTRAST
-
     fixed = []
     for fg, bg, minimum in CONTRAST:
         if fg.startswith("on_"):
@@ -62,6 +72,16 @@ def complete(colors: dict[str, str]) -> dict[str, Any]:
     colors.setdefault("info", colors["accent"])
     colors.setdefault("ansi", _ansi(colors, colors["bg_alt"]))
     return colors
+
+
+def derive(colors: dict[str, Any]) -> None:
+    c = colors
+    c.setdefault("info", c["accent"])
+    c.setdefault("selection", mix(c["bg"], c["primary"], 0.3))
+    for name in ("primary", "secondary", "accent", "error"):
+        c.setdefault(f"on_{name}", max((c["bg"], c["fg"]), key=lambda fg: contrast(fg, c[name])))
+    border = c["border_active"]
+    c["border_active_first"] = border[0] if isinstance(border, list) else border
 
 
 BASE16_KEY = re.compile(r'^\s*(base[0-9A-Fa-f]{2}|name|scheme|author|variant|system)\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s#]+))')
@@ -114,80 +134,8 @@ def from_base16(scheme: dict[str, str]) -> tuple[dict[str, Any], list[str]]:
     return complete(colors), fixes
 
 
-def base16_theme(scheme: dict[str, str], template: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    colors, fixes = from_base16(scheme)
-    dark = luminance(colors["bg"]) < 0.5
-    gtk = dict(template.get("gtk", {}))
-    gtk.update(scheme="dark" if dark else "light", theme="adw-gtk3-dark" if dark else "adw-gtk3",
-               icons="Papirus-Dark" if dark else "Papirus-Light")
-    meta = {"name": scheme.get("name") or scheme.get("scheme") or "Imported", "source": "base16"}
-    if scheme.get("author"):
-        meta["author"] = scheme["author"]
-    theme = {"meta": meta, "colors": colors, "deco": dict(template.get("deco", {})),
-             "font": dict(template.get("font", {})), "gtk": gtk}
-    return theme, fixes
-
-
-def base16_view(colors: dict[str, Any]) -> dict[str, str]:
-    c = colors
-    ansi = c["ansi"]
-    return {
-        "base00": c["bg"], "base01": c["surface"], "base02": c["selection"], "base03": c["fg_subtle"],
-        "base04": c["fg_muted"], "base05": c["fg"], "base06": mix(c["fg"], ansi[15], 0.5), "base07": ansi[15],
-        "base08": c["error"], "base09": mix(c["error"], c["warning"], 0.5), "base0A": c["warning"],
-        "base0B": c["success"], "base0C": c["accent"], "base0D": c["primary"], "base0E": c["secondary"],
-        "base0F": shift(c["error"], -15),
-    }
-
-
-SAMPLE = 64
-
-
-def _pixels(image: Path) -> list[tuple[int, int, int]]:
-    try:
-        raw = subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-i", str(image), "-frames:v", "1",
-             "-vf", f"scale={SAMPLE}:{SAMPLE}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-            capture_output=True, check=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError) as err:
-        raise CozyError(f"cannot read colors from {image}: {err}") from err
-    return [tuple(raw[i:i + 3]) for i in range(0, len(raw) - 2, 3)]
-
-
-def _pick(bins: list[float], count: int, fallback: int) -> list[int]:
-    picked = []
-    for i in sorted(range(len(bins)), key=lambda i: bins[i], reverse=True):
-        if bins[i] <= 0 or len(picked) == count:
-            break
-        if all(min(abs(i - j), 36 - abs(i - j)) >= 4 for j in picked):
-            picked.append(i)
-    while len(picked) < count:
-        picked.append(((picked[-1] if picked else fallback) + 6) % 36)
-    return picked
-
-
-def _hues(pixels: list[tuple[int, int, int]]) -> tuple[float, list[float], float, float]:
-    # Two histograms: the overall cast tints the backgrounds, while accents come from the vivid pixels
-    # only, so a few neon signs win over a large dark-blue sky.
-    tint, vivid = [0.0] * 36, [0.0] * 36
-    total_l = 0.0
-    for r, g, b in pixels:
-        h, l, s = hls(f"#{r:02x}{g:02x}{b:02x}")
-        total_l += l
-        chroma = s * (1 - abs(2 * l - 1))
-        index = int(h * 36) % 36
-        tint[index] += chroma
-        if 0.3 <= l <= 0.85 and s >= 0.35:
-            vivid[index] += chroma * chroma
-    base = _pick(tint, 1, 22)[0]
-    accents = _pick(vivid, 3, base) if any(vivid) else _pick(tint, 3, base)
-    strength = min(1.0, sum(vivid) / max(1, len(pixels)) * 8)
-    return (base + 0.5) / 36, [(i + 0.5) / 36 for i in accents], strength, total_l / max(1, len(pixels))
-
-
 def from_image(image: Path, scheme: str = "dark") -> dict[str, Any]:
-    h0, (h1, h2, h3), vivid, lightness = _hues(_pixels(image))
+    h0, (h1, h2, h3), vivid, lightness = extract.hues(extract.pixels(image))
     dark = scheme == "dark" or (scheme == "auto" and lightness < 0.5)
     tint = 0.18
     accent_s = max(0.6, min(0.85, 0.55 + vivid * 0.3))

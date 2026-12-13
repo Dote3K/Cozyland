@@ -2,7 +2,8 @@ import re
 from typing import Any
 
 from . import CozyError
-from .colors import contrast, mix
+from .color import scheme
+from .color.model import luminance
 
 NAMESPACES = ("colors", "deco", "font", "gtk", "nvim")
 
@@ -57,14 +58,6 @@ def validate(tokens: dict[str, Any]) -> None:
         raise CozyError("invalid theme tokens:\n" + "\n".join(f"  {p}" for p in problems))
 
 
-def derive(tokens: dict[str, Any]) -> None:
-    c = tokens["colors"]
-    c.setdefault("info", c["accent"])
-    c.setdefault("selection", mix(c["bg"], c["primary"], 0.3))
-    for name in ("primary", "secondary", "accent", "error"):
-        c.setdefault(f"on_{name}", max((c["bg"], c["fg"]), key=lambda fg: contrast(fg, c[name])))
-    border = c["border_active"]
-    c["border_active_first"] = border[0] if isinstance(border, list) else border
 
 
 def resolve_tokens(theme: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
@@ -74,5 +67,19 @@ def resolve_tokens(theme: dict[str, Any], overrides: dict[str, Any]) -> dict[str
     tokens = {ns: dict(theme.get(ns, {})) for ns in NAMESPACES}
     tokens = deep_merge(tokens, overrides)
     validate(tokens)
-    derive(tokens)
+    scheme.derive(tokens["colors"])
     return tokens
+
+
+def theme_from_base16(source: dict[str, str], template: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    colors, fixes = scheme.from_base16(source)
+    dark = luminance(colors["bg"]) < 0.5
+    gtk = dict(template.get("gtk", {}))
+    gtk.update(scheme="dark" if dark else "light", theme="adw-gtk3-dark" if dark else "adw-gtk3",
+               icons="Papirus-Dark" if dark else "Papirus-Light")
+    meta = {"name": source.get("name") or source.get("scheme") or "Imported", "source": "base16"}
+    if source.get("author"):
+        meta["author"] = source["author"]
+    theme = {"meta": meta, "colors": colors, "deco": dict(template.get("deco", {})),
+             "font": dict(template.get("font", {})), "gtk": gtk}
+    return theme, fixes

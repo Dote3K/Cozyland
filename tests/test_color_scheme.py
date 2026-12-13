@@ -4,8 +4,10 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from cozy import CozyError, palette
-from cozy.colors import contrast, hls
+from cozy import CozyError
+from cozy.color import roles, scheme
+from cozy.color.model import contrast, hls
+from cozy.tokens import theme_from_base16
 from cozy.config import load_user_config
 from cozy.themecheck import check
 
@@ -41,24 +43,24 @@ LEGACY = "\n".join(['scheme: "Legacy"', 'author: "tests"'] + [f'base{i:02X}: "{i
 
 class Base16Test(unittest.TestCase):
     def test_parses_current_and_legacy_formats(self) -> None:
-        self.assertEqual(palette.parse_base16(SCHEME)["base0D"], "#4060a0")
-        legacy = palette.parse_base16(LEGACY)
+        self.assertEqual(scheme.parse_base16(SCHEME)["base0D"], "#4060a0")
+        legacy = scheme.parse_base16(LEGACY)
         self.assertEqual(legacy["scheme"], "Legacy")
         self.assertEqual(legacy["base0F"], "#0f0f0f")
 
     def test_rejects_incomplete_schemes(self) -> None:
         with self.assertRaises(CozyError):
-            palette.parse_base16('name: "half"\nbase00: "#000000"\n')
+            scheme.parse_base16('name: "half"\nbase00: "#000000"\n')
 
     def test_imported_theme_meets_the_standard(self) -> None:
-        theme, fixes = palette.base16_theme(palette.parse_base16(SCHEME), TEMPLATE)
+        theme, fixes = theme_from_base16(scheme.parse_base16(SCHEME), TEMPLATE)
         self.assertTrue(fixes)
         self.assertEqual(check(theme, shipped=False), [])
         self.assertEqual(theme["colors"]["bg"], "#1e1e2e")
 
     def test_base16_view_has_every_slot(self) -> None:
-        theme, _ = palette.base16_theme(palette.parse_base16(SCHEME), TEMPLATE)
-        view = palette.base16_view(theme["colors"])
+        theme, _ = theme_from_base16(scheme.parse_base16(SCHEME), TEMPLATE)
+        view = roles.base16(theme["colors"])
         self.assertEqual(sorted(view), [f"base{i:02X}" for i in range(16)])
 
 
@@ -80,19 +82,19 @@ class WallpaperTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_accent_comes_from_vivid_pixels(self) -> None:
-        colors = palette.from_image(self.image)
+        colors = scheme.from_image(self.image)
         hue = hls(colors["primary"])[0] * 360
         self.assertTrue(300 <= hue <= 350, f"primary hue {hue:.0f} is not pink")
         self.assertEqual(check({**TEMPLATE, "colors": colors}), [])
 
     def test_light_scheme_meets_the_standard(self) -> None:
-        colors = palette.from_image(self.image, "light")
+        colors = scheme.from_image(self.image, "light")
         self.assertGreater(hls(colors["bg"])[1], 0.8)
         self.assertEqual(check({**TEMPLATE, "colors": colors}), [])
 
     def test_hybrid_keeps_the_theme_backgrounds_and_caches(self) -> None:
         cache = self.root / "cache"
-        merged = palette.wallpaper_colors(self.image, "hybrid", TEMPLATE["colors"], "dark", cache)
+        merged = scheme.wallpaper_colors(self.image, "hybrid", TEMPLATE["colors"], "dark", cache)
         self.assertEqual(merged["bg"], TEMPLATE["colors"]["bg"])
         self.assertNotEqual(merged["primary"], TEMPLATE["colors"]["primary"])
         self.assertEqual(len(list(cache.glob("*.json"))), 1)

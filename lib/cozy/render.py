@@ -3,7 +3,8 @@ from typing import Any
 
 import jinja2
 
-from .colors import mix, nearest_accent, shift, to_rgb
+from .color.model import mix, shift, to_rgb
+from .color.roles import gnome_accent
 
 
 def _rgba(color: str, alpha: float = 1.0) -> str:
@@ -32,7 +33,7 @@ def environment() -> jinja2.Environment:
         lighten=lambda c, p: shift(c, p),
         darken=lambda c, p: shift(c, -p),
         mix=lambda c, other, ratio: mix(c, other, ratio),
-        accent_name=nearest_accent,
+        accent_name=gnome_accent,
     )
     return env
 
