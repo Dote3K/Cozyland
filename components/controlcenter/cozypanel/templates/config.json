@@ -3,6 +3,7 @@
 	"style": "{{ style }}",
 	"popup": "{{ popup }}",
 	"bar_side": "{{ bar_side }}",
+	"font_size": {{ font.size }},
 	"gap": {{ deco.gaps_out }},
 	"actions": "{{ paths.build }}/actions.json",
 	"state": "{{ paths.state }}",

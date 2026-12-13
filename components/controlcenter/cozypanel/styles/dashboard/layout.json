@@ -1,15 +1,20 @@
 {
-	"width": 820,
-	"spacing": 10,
+	"width": 56,
 	"placement": "edge",
-	"cards": [
-		{ "card": "header", "row": 0, "col": 0, "w": 3 },
-		{ "card": "clock", "row": 1, "col": 0 },
-		{ "card": "calendar", "row": 2, "col": 0, "h": 2, "expand": true },
-		{ "card": "media", "row": 1, "col": 1, "h": 2, "variant": "large", "expand": true },
-		{ "card": "shortcuts", "row": 3, "col": 1 },
-		{ "card": "toggles", "row": 1, "col": 2 },
-		{ "card": "sliders", "row": 2, "col": 2 },
-		{ "card": "resources", "row": 3, "col": 2 }
+	"top": [{ "card": "header" }],
+	"columns": [
+		[
+			{ "card": "clock", "expand": true },
+			{ "card": "calendar" }
+		],
+		[
+			{ "card": "media", "variant": "large", "expand": true },
+			{ "card": "shortcuts" }
+		],
+		[
+			{ "card": "toggles" },
+			{ "card": "sliders" },
+			{ "card": "resources", "expand": true }
+		]
 	]
 }

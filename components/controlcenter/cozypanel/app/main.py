@@ -4,6 +4,7 @@
 import json
 import os
 import signal
+import socket
 import sys
 import time
 from pathlib import Path
@@ -38,6 +39,8 @@ unit = Path(sys.argv[1])
 preview = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "--preview" else None
 config = json.loads((unit / "config.json").read_text())
 layout = json.loads((unit / "layout.json").read_text())
+# Sizes follow the font: 1em is the theme's UI font size, so the panel scales with text, not with pixels.
+EM = config["font_size"] * 96 / 72
 EDGES = {"top": ("TOP", "RIGHT"), "bottom": ("BOTTOM", "RIGHT"), "left": ("LEFT", "TOP"), "right": ("RIGHT", "TOP")}
 # Fixed made-up values, so previews shipped in the repo never show the machine they were taken on.
 DEMO = {
@@ -51,6 +54,29 @@ DEMO = {
 FACE = Path("/usr/share/sddm/faces/.face.icon")
 if FACE.is_file():
     DEMO["avatar"] = (str(FACE), 0)
+
+
+def px(em: float) -> int:
+    return round(em * EM)
+
+
+def focused_output() -> str | None:
+    # The panel opens on the monitor in use; Hyprland's socket answers in about a millisecond.
+    signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    if not signature:
+        return None
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            conn.settimeout(0.3)
+            conn.connect(f"{runtime}/hypr/{signature}/.socket.sock")
+            conn.sendall(b"j/monitors")
+            data = b""
+            while chunk := conn.recv(65536):
+                data += chunk
+        return next((m["name"] for m in json.loads(data) if m.get("focused")), None)
+    except (OSError, ValueError):
+        return None
 
 
 class Panel:
@@ -67,12 +93,11 @@ class Panel:
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
         cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "cozyland"
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players, cache=cache,
-                           close=self.hide)
+                           close=self.hide, em=EM)
         self.timer = 0
         self.ticks = 0
         self.load_css()
         self.window = self.make_window()
-        self.backdrop = None if preview else self.make_backdrop()
         self.redraw()
 
     @staticmethod
@@ -93,25 +118,47 @@ class Panel:
         provider.load_from_path(str(unit / "style.css"))
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
+    def card(self, spec: dict) -> Gtk.Widget:
+        card = CARDS[spec["card"]](self.ctx, spec.get("variant", ""))
+        # Cards keep their natural height and center their content; "expand" ones take what a column has left.
+        card.widget.set_vexpand(spec.get("expand", False))
+        self.cards.append(card)
+        return card.widget
+
     def build(self) -> Gtk.Widget:
-        grid = Gtk.Grid(css_classes=["panel-grid"], column_homogeneous=layout.get("homogeneous", True),
-                        row_spacing=layout.get("spacing", 10), column_spacing=layout.get("spacing", 10))
+        spacing = px(layout.get("spacing", 0.7))
         self.cards = []
-        for spec in layout["cards"]:
-            card = CARDS[spec["card"]](self.ctx, spec.get("variant", ""))
-            card.widget.set_vexpand(spec.get("expand", False))
-            grid.attach(card.widget, spec.get("col", 0), spec.get("row", 0), spec.get("w", 1), spec.get("h", 1))
-            self.cards.append(card)
-        grid.set_size_request(layout.get("width", 400), -1)
+        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+        for spec in layout.get("top", []):
+            self.content.append(self.card(spec))
+        row = Gtk.Box(spacing=spacing, homogeneous=True, vexpand=True)
+        for column in layout["columns"]:
+            stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+            for spec in column:
+                stack.append(self.card(spec))
+            row.append(stack)
+        self.content.append(row)
         # Short screens scroll instead of pushing the panel past the edge.
-        scroller = Gtk.ScrolledWindow(child=grid, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True, propagate_natural_width=True)
-        monitor = next(iter(Gdk.Display.get_default().get_monitors()), None)
-        if monitor and not preview:
-            scroller.set_max_content_height(int(monitor.get_geometry().height * 0.86))
+        self.scroller = Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                           propagate_natural_height=True, propagate_natural_width=True)
+        self.fit(None)
         panel = Gtk.Box(css_classes=["panel", f"style-{config['style']}"], orientation=Gtk.Orientation.VERTICAL)
-        panel.append(scroller)
+        panel.append(self.scroller)
         return panel
+
+    def fit(self, monitor: Gdk.Monitor | None) -> None:
+        # The layout asks for a width in em; a small screen gets at most most of its width and height.
+        width = px(layout.get("width", 26))
+        if monitor:
+            area = monitor.get_geometry()
+            width = min(width, int(area.width * 0.92))
+            self.scroller.set_max_content_height(int(area.height * 0.86))
+        self.content.set_size_request(width, -1)
+
+    def monitor(self) -> Gdk.Monitor | None:
+        name = focused_output()
+        monitors = list(Gdk.Display.get_default().get_monitors())
+        return next((m for m in monitors if m.get_connector() == name), monitors[0] if monitors else None)
 
     def make_window(self) -> Gtk.Window:
         window = Gtk.Window(application=self.app, title="Control center", decorated=False, resizable=False,
@@ -131,23 +178,6 @@ class Panel:
                 LayerShell.set_margin(window, getattr(LayerShell.Edge, edge), config["gap"])
         return window
 
-    def make_backdrop(self) -> Gtk.Window | None:
-        # A clear layer under the panel: a click anywhere outside it closes the panel.
-        if not (LayerShell and LayerShell.is_supported()):
-            return None
-        backdrop = Gtk.Window(application=self.app, decorated=False, css_classes=["cozy-controlcenter-backdrop"])
-        LayerShell.init_for_window(backdrop)
-        LayerShell.set_namespace(backdrop, "cozy-controlcenter-backdrop")
-        LayerShell.set_layer(backdrop, LayerShell.Layer.TOP)
-        LayerShell.set_keyboard_mode(backdrop, LayerShell.KeyboardMode.NONE)
-        for edge in ("TOP", "BOTTOM", "LEFT", "RIGHT"):
-            LayerShell.set_anchor(backdrop, getattr(LayerShell.Edge, edge), True)
-        click = Gtk.GestureClick()
-        click.connect("released", lambda *_: self.hide())
-        backdrop.set_child(Gtk.Box(hexpand=True, vexpand=True))
-        backdrop.add_controller(click)
-        return backdrop
-
     def toggle(self) -> bool:
         self.hide() if self.window.get_visible() else self.show()
         return True
@@ -158,9 +188,11 @@ class Panel:
         # Everything but the cheap file reads is already current, so the first frame has its final size.
         if self.services:
             self.services.local.tick()
+            monitor = self.monitor()
+            if monitor and LayerShell and LayerShell.is_supported():
+                LayerShell.set_monitor(self.window, monitor)
+            self.fit(monitor)
         self.redraw()
-        if self.backdrop:
-            self.backdrop.present()
         self.window.present()
         if not self.timer and not preview:
             self.timer = GLib.timeout_add(1000, self.tick)
@@ -170,8 +202,6 @@ class Panel:
             GLib.source_remove(self.timer)
             self.timer = 0
         self.window.set_visible(False)
-        if self.backdrop:
-            self.backdrop.set_visible(False)
 
     def tick(self) -> bool:
         self.ticks += 1

@@ -18,9 +18,13 @@ class Context:
     players: object | None
     cache: Path
     close: Callable[[], None]
+    em: float = 13.0
 
     def i(self, name: str) -> str:
         return self.icons.get(name, "")
+
+    def px(self, em: float) -> int:
+        return round(em * self.em)
 
 
 def icon(text: str, *classes: str) -> Gtk.Label:
@@ -60,9 +64,6 @@ class Coalesce:
         return self.value is not None or time.monotonic() - self.last < 0.8
 
 
-AVATAR = 40
-
-
 class Card:
     name = ""
 
@@ -73,6 +74,9 @@ class Card:
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["card", f"card-{self.name}"])
         if variant:
             self.widget.add_css_class(f"variant-{variant}")
+        # When a column stretches a card, its content stays centered instead of hugging the top.
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, vexpand=True)
+        self.widget.append(self.box)
         self.build()
 
     def build(self) -> None:
@@ -94,10 +98,11 @@ class Header(Card):
     name = "header"
 
     def build(self) -> None:
-        row = Gtk.Box(spacing=12)
+        row = Gtk.Box(spacing=self.ctx.px(0.9))
         self.avatar = Gtk.Stack(css_classes=["avatar"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
         # A fixed pixel size: a Picture would ask for the image's own size (256px for SDDM's faces).
-        self.picture = Gtk.Image(pixel_size=AVATAR)
+        self.picture = Gtk.Image(pixel_size=self.ctx.px(3))
+        self.avatar.set_size_request(self.ctx.px(3), self.ctx.px(3))
         self.avatar.add_named(icon(self.ctx.i("account"), "avatar-icon"), "icon")
         self.avatar.add_named(self.picture, "picture")
         row.append(self.avatar)
@@ -112,7 +117,7 @@ class Header(Card):
                                    ("shutdown", "powermenu.open", "Power")):
             buttons.append(self.button(self.ctx.i(glyph), lambda a=action: self.open(a), "header-button", tooltip=tip))
         row.append(buttons)
-        self.widget.append(row)
+        self.box.append(row)
         self.shown_avatar = None
 
     def open(self, action: str) -> None:
@@ -144,7 +149,7 @@ class Clock(Card):
         self.date = label("", "clock-date", xalign=0.5)
         box.append(self.time)
         box.append(self.date)
-        self.widget.append(box)
+        self.box.append(box)
 
     def update(self, state: dict) -> None:
         now = state.get("now") or time.localtime()
@@ -157,7 +162,7 @@ class Calendar(Card):
 
     def build(self) -> None:
         self.calendar = Gtk.Calendar(show_heading=True, show_day_names=True)
-        self.widget.append(self.calendar)
+        self.box.append(self.calendar)
 
     def update(self, state: dict) -> None:
         # Opening the panel on another day should land on today, not on the last month browsed.
@@ -200,9 +205,9 @@ class Toggles(Card):
     def build(self) -> None:
         tiles = self.variant == "tiles"
         per_line = 2 if tiles else 4
-        self.grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, row_spacing=6,
-                                column_spacing=6, max_children_per_line=per_line, min_children_per_line=per_line)
-        self.widget.append(self.grid)
+        self.grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, row_spacing=self.ctx.px(0.45),
+                                column_spacing=self.ctx.px(0.45), max_children_per_line=per_line, min_children_per_line=per_line)
+        self.box.append(self.grid)
         self.rows = {}
         self.updating = False
         for toggle in TOGGLES:
@@ -210,7 +215,7 @@ class Toggles(Card):
             glyph = icon(self.ctx.i(toggle.off_icon))
             detail = None
             if tiles:
-                box = Gtk.Box(spacing=10)
+                box = Gtk.Box(spacing=self.ctx.px(0.75))
                 box.append(glyph)
                 text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
                 text.append(label(toggle.title, "tile-title"))
@@ -251,15 +256,14 @@ class Sliders(Card):
         self.rows = {}
         for key, title, mutable in (("volume", "Volume", True), ("mic", "Microphone", True),
                                     ("brightness", "Brightness", False)):
-            row = Gtk.Box(spacing=10, css_classes=["slider-row"])
+            row = Gtk.Box(spacing=self.ctx.px(0.75), css_classes=["slider-row"])
             glyph = icon("")
+            # Always a button, so every slider starts at the same x; brightness has nothing to toggle.
+            knob = Gtk.Button(child=glyph, css_classes=["flat", "slider-icon"], can_target=mutable,
+                              tooltip_text=f"Mute {title.lower()}" if mutable else None)
             if mutable:
-                knob = Gtk.Button(child=glyph, css_classes=["flat", "slider-icon"], tooltip_text=f"Mute {title.lower()}")
                 knob.connect("clicked", lambda *_, k=key: self.services and self.services.audio.toggle_mute(k))
-                row.append(knob)
-            else:
-                glyph.add_css_class("slider-glyph")
-                row.append(glyph)
+            row.append(knob)
             scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
             scale.set_hexpand(True)
             scale.set_draw_value(False)
@@ -273,7 +277,7 @@ class Sliders(Card):
                 outer.append(label(title, "dim"))
                 row.remove_css_class("slider-row")
                 outer.append(row)
-            self.widget.append(outer)
+            self.box.append(outer)
             send = Coalesce(50, lambda v, k=key: self.send(k, v))
             scale.connect("change-value", self.changed, value, send)
             self.rows[key] = (scale, value, glyph, outer, send)
@@ -320,9 +324,9 @@ class Media(Card):
         i = self.ctx.i
         large = self.variant == "large"
         align = 0.5 if large else 0.0
-        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=12,
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=self.ctx.px(0.9),
                             valign=Gtk.Align.CENTER, vexpand=large)
-        size = 150 if large else 64
+        size = self.ctx.px(11 if large else 4.8)
         self.art = Gtk.Stack(css_classes=["art"], halign=Gtk.Align.CENTER if large else Gtk.Align.START,
                              valign=Gtk.Align.CENTER)
         self.art.set_size_request(size, size)
@@ -362,12 +366,12 @@ class Media(Card):
             controls.append(widget)
         info.append(controls)
         self.body.append(info)
-        self.empty = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, vexpand=large,
+        self.empty = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, vexpand=large,
                              css_classes=["media-empty"])
         self.empty.append(icon(i("music_off"), "dim"))
         self.empty.append(label("Nothing playing", "dim", ellipsize=False))
-        self.widget.append(self.body)
-        self.widget.append(self.empty)
+        self.box.append(self.body)
+        self.box.append(self.empty)
         self.art_url = None
         self.length = 0
 
@@ -466,7 +470,7 @@ class Shortcuts(Card):
         for glyph, action, title in SHORTCUTS:
             if action not in available:
                 continue
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.3))
             box.append(icon(self.ctx.i(glyph)))
             caption = label(title, "shortcut-label", xalign=0.5)
             caption.set_max_width_chars(8)
@@ -474,7 +478,7 @@ class Shortcuts(Card):
             button = Gtk.Button(child=box, css_classes=["flat", "shortcut"], tooltip_text=title)
             button.connect("clicked", lambda *_, a=action: self.run(a))
             grid.append(button)
-        self.widget.append(grid)
+        self.box.append(grid)
 
     def run(self, action: str) -> None:
         self.ctx.close()
@@ -490,9 +494,9 @@ class Resources(Card):
         self.rows = {}
         for key, glyph, title in (("cpu", "cpu", "CPU"), ("memory", "memory", "Memory"), ("disk", "disk", "Disk"),
                                   ("battery", "battery_full", "Battery")):
-            row = Gtk.Box(spacing=10, css_classes=["resource-row"])
+            row = Gtk.Box(spacing=self.ctx.px(0.75), css_classes=["resource-row"])
             row.append(icon(self.ctx.i(glyph)))
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.3), hexpand=True)
             head = Gtk.Box()
             head.append(label(title, "dim"))
             value = label("", "resource-value", xalign=1.0, ellipsize=False)
@@ -504,7 +508,7 @@ class Resources(Card):
                 bar.remove_offset_value(offset)
             box.append(bar)
             row.append(box)
-            self.widget.append(row)
+            self.box.append(row)
             self.rows[key] = (row, value, bar)
 
     def update(self, state: dict) -> None:

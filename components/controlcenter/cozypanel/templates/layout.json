@@ -1,11 +1,12 @@
 {
-	"width": 340,
-	"spacing": 8,
-	"cards": [
-		{ "card": "header", "row": 0 },
-		{ "card": "toggles", "row": 1, "variant": "icons" },
-		{ "card": "sliders", "row": 2 },
-		{ "card": "media", "row": 3, "variant": "row" },
-		{ "card": "resources", "row": 4 }
+	"width": 23,
+	"top": [{ "card": "header" }],
+	"columns": [
+		[
+			{ "card": "toggles" },
+			{ "card": "sliders" },
+			{ "card": "media", "variant": "row", "expand": true },
+			{ "card": "resources" }
+		]
 	]
 }

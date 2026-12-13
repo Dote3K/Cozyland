@@ -2,15 +2,15 @@
 
 /* dashboard: a wide three-column board; time on the left, music in the middle, controls on the right. */
 .style-dashboard {
-	padding: 12px;
+	padding: 0.9em;
 }
 
 .style-dashboard .card-header {
 	background: transparent;
-	padding: 0 2px 6px;
+	padding: 0 0.15em 0.45em;
 	border-bottom: 1px solid {{ colors.surface }};
 }
 
 .style-dashboard .card-media {
-	padding: 12px;
+	padding: 0.9em;
 }

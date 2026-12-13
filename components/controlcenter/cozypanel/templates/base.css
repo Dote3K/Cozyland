@@ -1,6 +1,6 @@
 /* Shared by every control center style; styles import it and change only what makes them different. */
-.cozy-controlcenter,
-.cozy-controlcenter-backdrop {
+/* Lengths are in em, so the panel follows the theme's font size rather than fixed pixels. */
+.cozy-controlcenter {
 	background: transparent;
 }
 
@@ -16,18 +16,18 @@
 .panel {
 	background-color: {{ colors.bg | rgba(0.97) }};
 	border: {{ deco.border_size }}px solid {{ ui.border_active }};
-	padding: 12px;
+	padding: 0.9em;
 }
 
 .card {
 	background-color: {{ colors.surface | rgba(0.55) }};
-	padding: 10px;
+	padding: 0.75em;
 }
 
 .cozy-controlcenter .icon {
 	font-family: "{{ font.mono }}";
 	font-size: {{ font.size + 2 }}pt;
-	min-width: 20px;
+	min-width: 1.3em;
 }
 
 .cozy-controlcenter .title {
@@ -43,7 +43,7 @@
 .cozy-controlcenter button {
 	background: transparent;
 	border: none;
-	padding: 4px 6px;
+	padding: 0.3em 0.45em;
 	min-height: 0;
 	transition: background-color 150ms ease, color 150ms ease;
 }
@@ -62,8 +62,6 @@
 }
 
 .avatar-icon {
-	min-width: 40px;
-	min-height: 40px;
 	font-size: 20pt;
 	color: {{ colors.primary }};
 }
@@ -85,11 +83,11 @@
 /* Toggles: off is a quiet surface, on is filled with the accent. */
 .cozy-controlcenter .toggle {
 	background-color: {{ colors.overlay | rgba(0.45) }};
-	padding: 8px 0;
+	padding: 0.6em 0;
 }
 
 .cozy-controlcenter .variant-tiles .toggle {
-	padding: 7px 10px;
+	padding: 0.5em 0.75em;
 }
 
 .cozy-controlcenter .toggle:checked {
@@ -120,7 +118,7 @@
 .cozy-controlcenter levelbar trough {
 	background-color: {{ colors.overlay | rgba(0.6) }};
 	border: none;
-	min-height: 6px;
+	min-height: 0.4em;
 }
 
 .cozy-controlcenter scale highlight,
@@ -128,7 +126,7 @@
 .cozy-controlcenter levelbar block.filled {
 	background-color: {{ colors.primary }};
 	border: none;
-	min-height: 6px;
+	min-height: 0.4em;
 }
 
 .cozy-controlcenter scale.muted highlight {
@@ -138,9 +136,9 @@
 .cozy-controlcenter scale slider {
 	background-color: {{ colors.fg }};
 	border: none;
-	min-width: 14px;
-	min-height: 14px;
-	margin: -5px 0;
+	min-width: 1em;
+	min-height: 1em;
+	margin: -0.3em 0;
 }
 
 .cozy-controlcenter levelbar trough {
@@ -149,7 +147,7 @@
 
 .cozy-controlcenter levelbar block {
 	border: none;
-	min-height: 6px;
+	min-height: 0.4em;
 }
 
 .cozy-controlcenter levelbar block.empty {
@@ -162,11 +160,7 @@
 
 .slider-row + .slider-row,
 .resource-row + .resource-row {
-	margin-top: 8px;
-}
-
-.slider-glyph {
-	padding: 0 6px;
+	margin-top: 0.6em;
 }
 
 .slider-value,
@@ -176,7 +170,7 @@
 }
 
 .cozy-controlcenter .shortcut {
-	padding: 7px 2px 6px;
+	padding: 0.5em 0.15em 0.45em;
 }
 
 .cozy-controlcenter .shortcut-label {
@@ -199,17 +193,17 @@
 }
 
 .timeline {
-	margin-top: 4px;
+	margin-top: 0.3em;
 }
 
 .cozy-controlcenter scale.progress {
-	padding: 4px 0;
+	padding: 0.3em 0;
 }
 
 .cozy-controlcenter scale.progress slider {
-	min-width: 10px;
-	min-height: 10px;
-	margin: -3px 0;
+	min-width: 0.7em;
+	min-height: 0.7em;
+	margin: -0.15em 0;
 }
 
 .cozy-controlcenter scale.progress:disabled slider {
@@ -223,7 +217,7 @@
 }
 
 .media-empty {
-	padding: 10px 0;
+	padding: 0.75em 0;
 }
 
 .art {
@@ -264,12 +258,12 @@
 }
 
 .cozy-controlcenter calendar > grid > label {
-	padding: 2px 0;
-	min-width: 26px;
+	padding: 0.15em 0;
+	min-width: 2em;
 }
 
 .cozy-controlcenter calendar > header > button {
-	padding: 0 2px;
+	padding: 0 0.15em;
 	min-width: 0;
 }
 
