@@ -186,6 +186,24 @@ def cmd_doctor(paths: Paths, args: argparse.Namespace) -> int:
     return run(paths)
 
 
+def cmd_update(paths: Paths, args: argparse.Namespace) -> int:
+    from .update import update
+
+    return update(paths, resumed=args.resume)
+
+
+def cmd_migrations(paths: Paths, args: argparse.Namespace) -> int:
+    from . import migrate
+
+    if args.what == "mark-done":
+        print(f"cozy: marked {migrate.mark_all(paths)} migration(s) as done")
+        return 0
+    todo = set(migrate.pending(paths))
+    for migration in migrate.available(paths):
+        print(f"{'pending' if migration in todo else 'done':<8} {migration.stem}")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="cozy", description="Manage the cozyland Hyprland desktop.")
     sub = root.add_subparsers(dest="command", required=True, metavar="<command>")
@@ -229,6 +247,12 @@ def parser() -> argparse.ArgumentParser:
     p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
     p_wall.set_defaults(func=cmd_wallpaper)
     sub.add_parser("doctor", help="check that everything cozyland needs is in place").set_defaults(func=cmd_doctor)
+    p_update = sub.add_parser("update", help="pull the latest cozyland, run new migrations, check and apply")
+    p_update.add_argument("--resume", action="store_true", help=argparse.SUPPRESS)
+    p_update.set_defaults(func=cmd_update)
+    p_migr = sub.add_parser("migrations", help="list migrations and whether they ran (mark-done: for fresh installs)")
+    p_migr.add_argument("what", nargs="?", default="list", choices=["list", "mark-done"])
+    p_migr.set_defaults(func=cmd_migrations)
     return root
 
 
