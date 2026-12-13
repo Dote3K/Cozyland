@@ -3,7 +3,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from cozy.color import roles
+from cozy.color import report, roles
 from cozy.color.model import contrast
 from cozy.color.roles import gnome_accent
 from cozy.themecheck import shipped
@@ -49,6 +49,19 @@ class RolesTest(unittest.TestCase):
             for mode in ("normal", "insert", "visual", "replace", "command", "terminal"):
                 with self.subTest(theme=name, mode=mode):
                     self.assertGreaterEqual(contrast(ui[f"on_mode_{mode}"], ui[f"mode_{mode}"]), 4.5)
+
+
+class ReportTest(unittest.TestCase):
+    def test_grades_follow_wcag(self) -> None:
+        self.assertEqual(report.grade(contrast("#ffffff", "#000000")), "AAA")
+        self.assertEqual(report.grade(4.6), "AA")
+        self.assertEqual(report.grade(2.0), "fails")
+
+    def test_table_without_a_terminal_has_no_escape_codes(self) -> None:
+        text = report.table("t", {"fg": "#ffffff", "border": ["#ff0000", "#00ff00"]}, "#000000", ansi=False)
+        self.assertNotIn("\033", text)
+        self.assertIn("21.00", text)
+        self.assertIn("#00ff00", text)
 
 
 if __name__ == "__main__":

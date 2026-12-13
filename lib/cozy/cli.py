@@ -122,6 +122,47 @@ def _import_theme(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_color(paths: Paths, args: argparse.Namespace) -> int:
+    from .apply import current_tokens, load_theme
+    from .color import report, roles, scheme
+    from .color.model import contrast
+    from .config import load_user_config
+    from .tokens import resolve_tokens
+
+    ansi = sys.stdout.isatty()
+    if args.what == "contrast":
+        if len(args.args) != 2:
+            raise CozyError("usage: cozy color contrast <color> <color>")
+        a, b = ("#" + v.lstrip("#").lower() for v in args.args)
+        ratio = contrast(a, b)
+        print(f"{report.swatch(a, ansi)}{report.swatch(b, ansi)}{a} on {b}: {ratio:.2f} ({report.grade(ratio)})")
+        return 0
+    config = load_user_config(paths.user_config)
+    warnings: list[str] = []
+    if args.what == "image":
+        if len(args.args) != 1 or not Path(args.args[0]).expanduser().is_file():
+            raise CozyError("usage: cozy color image <image file> [--mode wallpaper|hybrid]")
+        theme = load_theme(paths, config.theme)
+        shade = theme.get("gtk", {}).get("scheme", "dark")
+        colors = scheme.wallpaper_colors(Path(args.args[0]).expanduser(), args.mode, theme["colors"], shade, paths.cache / "palette")
+        tokens = resolve_tokens({**theme, "colors": colors}, config.vars)
+        print(f"colors from {args.args[0]} ({args.mode}); nothing was applied\n")
+        sections = ["colors", "syntax"]
+    else:
+        tokens = current_tokens(paths, config, warnings)
+        print(f"theme {config.theme}, palette {config.palette}; last column is contrast against bg\n")
+        sections = args.args or ["colors", "syntax", "ui"]
+    c = tokens["colors"]
+    views = {"colors": c, "syntax": roles.syntax(c), "ui": roles.ui(c), "base16": roles.base16(c)}
+    unknown = [s for s in sections if s not in views]
+    if unknown:
+        raise CozyError(f"unknown section {unknown[0]!r}; choose from: {', '.join(views)}")
+    print("\n\n".join(report.table(name, views[name], c["bg"], ansi) for name in sections))
+    for warning in warnings:
+        print(f"cozy: warning: {warning}", file=sys.stderr)
+    return 0
+
+
 def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
     from . import modes
 
@@ -251,6 +292,11 @@ def parser() -> argparse.ArgumentParser:
     p_theme.add_argument("--as", dest="as_name", help="name for the imported theme")
     p_theme.add_argument("--force", action="store_true", help="replace an imported theme of the same name")
     p_theme.set_defaults(func=cmd_theme)
+    p_color = sub.add_parser("color", help="show the current colors and roles, colors from an image, or a contrast ratio")
+    p_color.add_argument("what", nargs="?", default="show", choices=["show", "image", "contrast"])
+    p_color.add_argument("args", nargs="*", help="show: colors | syntax | ui | base16; image: <file>; contrast: <color> <color>")
+    p_color.add_argument("--mode", choices=["wallpaper", "hybrid"], default="wallpaper", help="for image: all colors or only accents")
+    p_color.set_defaults(func=cmd_color)
     p_wall = sub.add_parser("wallpaper", help="fetch, restore, cycle or set the wallpaper")
     p_wall.add_argument("what", help="fetch | restore | next | prev | <image path>")
     p_wall.set_defaults(func=cmd_wallpaper)

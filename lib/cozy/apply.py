@@ -57,10 +57,15 @@ def _recolor(paths: Paths, theme: dict[str, Any], config, warnings: list[str]) -
     return {**theme, "colors": colors}
 
 
+def current_tokens(paths: Paths, config=None, warnings: list[str] | None = None) -> dict[str, Any]:
+    config = config or load_user_config(paths.user_config)
+    return resolve_tokens(_recolor(paths, load_theme(paths, config.theme), config, warnings if warnings is not None else []), config.vars)
+
+
 def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     config = load_user_config(paths.user_config)
     warnings: list[str] = []
-    tokens = resolve_tokens(_recolor(paths, load_theme(paths, config.theme), config, warnings), config.vars)
+    tokens = current_tokens(paths, config, warnings)
     selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
     selected = units.drop_conflicts(selected, warnings)
     selected = units.drop_uninstalled(selected, warnings, check_packages)
