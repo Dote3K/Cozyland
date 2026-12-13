@@ -21,3 +21,4 @@
 "menu.open" = "{{ cozy }} action launcher.close || {{ cozy }} menu"
 "menu.wallpaper" = "{{ cozy }} action launcher.close || {{ cozy }} menu wallpaper"
 "menu.theme" = "{{ cozy }} action launcher.close || {{ cozy }} menu theme"
+"menu.settings" = "{{ cozy }} action launcher.close || {{ cozy }} menu settings"

@@ -4,5 +4,6 @@
 	"popup": "{{ popup }}",
 	"gap": {{ deco.gaps_out }},
 	"actions": "{{ paths.build }}/actions.json",
+	"state": "{{ paths.state }}",
 	"icons": {{ icons | tojson }}
 }

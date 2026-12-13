@@ -1,42 +1,15 @@
-# Reads and changes system state. Plain functions over files and small commands, so they run off the
-# GTK thread and can be tested without a display.
-import json
+# Cheap reads from /proc, /sys and small files. Nothing here spawns a process, so the panel can call these
+# right before it shows without a visible delay.
 import os
 import pwd
 import re
 import shutil
-import subprocess
+import tomllib
 from pathlib import Path
 
 BACKLIGHT = Path("/sys/class/backlight")
-BLUETOOTH = Path("/sys/class/bluetooth")
 POWER_SUPPLY = Path("/sys/class/power_supply")
-
-
-def run(*args: str, timeout: float = 2.0) -> str:
-    try:
-        return subprocess.run(args, capture_output=True, text=True, timeout=timeout).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-
-
-def spawn(command: str) -> None:
-    subprocess.Popen(command, shell=True, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
-class Actions:
-    def __init__(self, cozy: str, actions_file: Path) -> None:
-        self.cozy = cozy
-        self.file = actions_file
-
-    def available(self) -> set[str]:
-        try:
-            return set(json.loads(self.file.read_text()))
-        except (OSError, ValueError):
-            return set()
-
-    def run(self, name: str) -> None:
-        spawn(f"{self.cozy} action {name}")
+SDDM_FACES = Path("/usr/share/sddm/faces")
 
 
 def user() -> tuple[str, str]:
@@ -48,9 +21,13 @@ def user() -> tuple[str, str]:
     return name, full or name
 
 
-def avatar() -> str | None:
-    for path in (Path.home() / ".face", Path.home() / ".face.icon", Path(f"/var/lib/AccountsService/icons/{user()[0]}")):
-        if path.is_file():
+def avatar(icon_file: str = "", name: str = "", faces: Path = SDDM_FACES, home: Path | None = None) -> str | None:
+    # The order SDDM itself uses: the AccountsService icon, ~/.face.icon, then the theme's faces.
+    name = name or user()[0]
+    home = home or Path.home()
+    for path in (Path(icon_file) if icon_file else None, home / ".face.icon", faces / f"{name}.face.icon",
+                 faces / ".face.icon"):
+        if path and path.is_file() and os.access(path, os.R_OK):
             return str(path)
     return None
 
@@ -97,6 +74,31 @@ def battery(root: Path = POWER_SUPPLY) -> tuple[int, str] | None:
     return None
 
 
+def backlight(root: Path = BACKLIGHT) -> Path | None:
+    devices = sorted(root.iterdir()) if root.is_dir() else []
+    return devices[0] if devices else None
+
+
+def brightness(device: Path) -> int | None:
+    try:
+        return round(100 * int((device / "brightness").read_text()) / int((device / "max_brightness").read_text()))
+    except (OSError, ValueError, ZeroDivisionError):
+        return None
+
+
+def brightness_raw(device: Path, percent: int) -> int:
+    # Never fully black: a screen at 0% looks broken and cannot show the slider to undo it.
+    top = int((device / "max_brightness").read_text())
+    return max(1, round(top * max(1, min(100, percent)) / 100))
+
+
+def modes(state_file: Path) -> dict[str, bool]:
+    try:
+        return {k: bool(v) for k, v in tomllib.loads(state_file.read_text()).get("modes", {}).items()}
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+
+
 def parse_wpctl(text: str) -> tuple[int, bool] | None:
     match = re.search(r"Volume:\s*([\d.]+)", text)
     if not match:
@@ -104,107 +106,11 @@ def parse_wpctl(text: str) -> tuple[int, bool] | None:
     return round(float(match.group(1)) * 100), "[MUTED]" in text
 
 
-def volume(target: str) -> tuple[int, bool] | None:
-    return parse_wpctl(run("wpctl", "get-volume", target))
-
-
-def set_volume(target: str, percent: int) -> None:
-    run("wpctl", "set-volume", "-l", "1.0", target, f"{max(0, min(100, percent)) / 100:.2f}")
-
-
-def has_backlight() -> bool:
-    return BACKLIGHT.is_dir() and any(BACKLIGHT.iterdir())
-
-
-def parse_brightnessctl(text: str) -> int | None:
-    # device,class,current,percent,max
-    parts = text.strip().split(",")
-    if len(parts) < 4 or not parts[3].endswith("%"):
-        return None
-    return int(parts[3].rstrip("%"))
-
-
-def brightness() -> int | None:
-    return parse_brightnessctl(run("brightnessctl", "-m", "-c", "backlight"))
-
-
-def set_brightness(percent: int) -> None:
-    # Never fully black: a screen at 0% looks broken and cannot show the slider to undo it.
-    run("brightnessctl", "-q", "-c", "backlight", "set", f"{max(1, min(100, percent))}%")
-
-
-def wifi() -> tuple[bool, str] | None:
-    radio = run("nmcli", "radio", "wifi").strip()
-    if radio not in ("enabled", "disabled"):
-        return None
-    name = ""
-    for line in run("nmcli", "-t", "-f", "NAME,TYPE", "connection", "show", "--active").splitlines():
-        conn, _, kind = line.rpartition(":")
-        if kind == "802-11-wireless":
-            name = conn.replace("\\:", ":")
-            break
-    return radio == "enabled", name
-
-
-def set_wifi(on: bool) -> None:
-    run("nmcli", "radio", "wifi", "on" if on else "off", timeout=5)
-
-
-def bluetooth() -> bool | None:
-    if not (BLUETOOTH.is_dir() and any(BLUETOOTH.iterdir())) or not shutil.which("bluetoothctl"):
-        return None
-    return "Powered: yes" in run("bluetoothctl", "show")
-
-
-def set_bluetooth(on: bool) -> None:
-    run("bluetoothctl", "power", "on" if on else "off", timeout=5)
-
-
-def dnd() -> bool | None:
-    out = run("swaync-client", "-D").strip()
-    return {"true": True, "false": False}.get(out)
-
-
-def modes(cozy: str) -> dict[str, bool]:
-    states = {}
-    for line in run(cozy, "mode", "list").splitlines():
-        parts = line.split(None, 2)
-        if len(parts) >= 2 and parts[0] in ("on", "off"):
-            states[parts[1]] = parts[0] == "on"
-    return states
-
-
-def power_profiles() -> tuple[str, list[str]] | None:
-    if not shutil.which("powerprofilesctl"):
-        return None
-    listing = run("powerprofilesctl", "list")
-    names = re.findall(r"^\*?\s*([\w-]+):\s*$", listing, re.M)
-    current = next(iter(re.findall(r"^\*\s*([\w-]+):\s*$", listing, re.M)), "")
-    return (current, names) if names else None
-
-
 def next_profile(current: str, names: list[str]) -> str:
     return names[(names.index(current) + 1) % len(names)] if current in names else names[0]
 
 
-def set_profile(name: str) -> None:
-    run("powerprofilesctl", "set", name)
-
-
-class Caffeine:
-    # A logind idle inhibitor: hypridle honours it, and it ends with this process.
-    def __init__(self) -> None:
-        self.process: subprocess.Popen | None = None
-
-    @property
-    def on(self) -> bool:
-        return self.process is not None and self.process.poll() is None
-
-    def toggle(self) -> None:
-        if self.on:
-            self.process.terminate()
-            self.process = None
-        else:
-            self.process = subprocess.Popen(
-                ["systemd-inhibit", "--what=idle", "--who=cozyland", "--why=Keep the screen on", "sleep", "infinity"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def clock(microseconds: int) -> str:
+    seconds = max(0, microseconds // 1_000_000)
+    hours, rest = divmod(seconds, 3600)
+    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"

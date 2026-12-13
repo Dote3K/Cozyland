@@ -26,9 +26,38 @@ class SystemParsingTest(unittest.TestCase):
         self.assertEqual(system.parse_wpctl("Volume: 0.35 [MUTED]\n"), (35, True))
         self.assertIsNone(system.parse_wpctl(""))
 
-    def test_brightnessctl(self) -> None:
-        self.assertEqual(system.parse_brightnessctl("amdgpu_bl1,backlight,180,71%,255\n"), 71)
-        self.assertIsNone(system.parse_brightnessctl(""))
+    def test_brightness_never_goes_black(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            device = Path(tmp)
+            (device / "brightness").write_text("128\n")
+            (device / "max_brightness").write_text("255\n")
+            self.assertEqual(system.brightness(device), 50)
+            self.assertEqual(system.brightness_raw(device, 0), 3)
+            self.assertEqual(system.brightness_raw(device, 100), 255)
+
+    def test_avatar_follows_sddm_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            faces, home = root / "faces", root / "home"
+            faces.mkdir()
+            home.mkdir()
+            self.assertIsNone(system.avatar("", "me", faces, home))
+            (faces / ".face.icon").write_bytes(b"x")
+            self.assertEqual(system.avatar(str(home / ".face"), "me", faces, home), str(faces / ".face.icon"))
+            (home / ".face.icon").write_bytes(b"x")
+            self.assertEqual(system.avatar("", "me", faces, home), str(home / ".face.icon"))
+            icon = root / "accounts-icon"
+            icon.write_bytes(b"x")
+            self.assertEqual(system.avatar(str(icon), "me", faces, home), str(icon))
+
+    def test_modes_and_clock(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "state.toml"
+            self.assertEqual(system.modes(state), {})
+            state.write_text("[modes]\nnightlight = true\n")
+            self.assertEqual(system.modes(state), {"nightlight": True})
+        self.assertEqual(system.clock(92_000_000), "1:32")
+        self.assertEqual(system.clock(3_723_000_000), "1:02:03")
 
     def test_cpu_and_memory(self) -> None:
         before = system.cpu_times("cpu  100 0 100 800 0 0 0 0 0 0\n")
@@ -69,6 +98,10 @@ class PopupPlacementTest(unittest.TestCase):
                 render(paths, plan(paths, check_packages=lambda names: set()))
             [unit] = paths.state.glob("build.*/cozypanel")
             return json.loads((unit / "config.json").read_text())["popup"]
+
+    def test_wide_layouts_may_insist_on_the_center(self) -> None:
+        layout = json.loads((APP.parent / "styles" / "dashboard" / "layout.json").read_text())
+        self.assertEqual(layout["placement"], "center")
 
     def test_panel_follows_the_bar(self) -> None:
         self.assertEqual(self.popup("minimal"), "top")
