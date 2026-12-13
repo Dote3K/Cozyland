@@ -2,6 +2,7 @@
 	"cozy": "{{ cozy }}",
 	"style": "{{ style }}",
 	"popup": "{{ popup }}",
+	"bar_side": "{{ bar_side }}",
 	"gap": {{ deco.gaps_out }},
 	"actions": "{{ paths.build }}/actions.json",
 	"state": "{{ paths.state }}",

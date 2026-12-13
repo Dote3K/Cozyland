@@ -10,12 +10,8 @@ command = "waybar -c {{ paths.unit }}/config.jsonc -s {{ paths.unit }}/style.css
 [actions]
 toggle = "systemctl --user kill -s SIGUSR1 cozy-waybar.service"
 
-# Where panels opened from the bar (the control center) appear: the edge they grow from, beside the bar,
-# or the screen center for floating bars with no edge to attach to. {position} is the position option.
-[popup]
-default = "{position}"
-menubar = "top"
-taskbar = "bottom"
-vertical = "left"
-islands = "center"
-capsule = "center"
+# Where panels opened from the bar (the control center) appear: the edge the bar sits on, or the screen
+# center for floating bars with no edge to attach to. {position} is the position option.
+[panels]
+side = { default = "{position}", menubar = "top", taskbar = "bottom", vertical = "left", capsule = "bottom" }
+floating = ["islands", "capsule"]

@@ -81,12 +81,15 @@ def load_icons(paths: Paths) -> dict[str, str]:
     return icons
 
 
-def popup_edge(p: Plan) -> str:
+def bar_placement(p: Plan) -> tuple[str, str]:
+    # (where corner panels go, which screen edge the bar sits on); floating bars send panels to the center.
     bar = next((u for u in p.units if u.role == "bar"), None)
     if bar is None:
-        return "center"
-    table = bar.manifest.get("popup", {})
-    return str(table.get(bar.style, table.get("default", "center"))).format(**bar.options)
+        return "center", "top"
+    table = bar.manifest.get("panels", {})
+    sides = table.get("side", {})
+    side = str(sides.get(bar.style, sides.get("default", "top"))).format(**bar.options)
+    return ("center" if bar.style in table.get("floating", []) else side), side
 
 
 def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
@@ -102,7 +105,8 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
         "cozy": str(paths.dots / "bin" / "cozy"),
         "style": unit.style,
         "roles": {u.role: u.name for u in p.units if u.role},
-        "popup": popup_edge(p),
+        "popup": bar_placement(p)[0],
+        "bar_side": bar_placement(p)[1],
         "modules": [u.name for u in p.units if u.kind == "module"],
         "options": unit.options,
         "paths": {
