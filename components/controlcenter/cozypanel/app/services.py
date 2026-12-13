@@ -219,7 +219,8 @@ class Audio:
 
     def watch(self) -> None:
         try:
-            process = Gio.Subprocess.new(["pactl", "subscribe"],
+            # pdeathsig: the listener dies with the panel even when the panel is killed outright.
+            process = Gio.Subprocess.new(["setpriv", "--pdeathsig", "TERM", "pactl", "subscribe"],
                                          Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
         except GLib.Error:
             return
