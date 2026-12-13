@@ -3,12 +3,11 @@
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 import system
-from media import art_path
+from media import art
 
 
 @dataclass
@@ -16,7 +15,6 @@ class Context:
     icons: dict[str, str]
     services: object | None
     players: object | None
-    cache: Path
     close: Callable[[], None]
     em: float = 13.0
 
@@ -199,7 +197,7 @@ class Weather(Card):
         top.append(self.glyph)
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.temp = label("", "weather-temp", ellipsize=False)
-        self.summary = label("", "dim")
+        self.summary = label("", "dim", ellipsize=False)
         text.append(self.temp)
         text.append(self.summary)
         top.append(text)
@@ -560,20 +558,16 @@ class Media(Card):
             self.tick()
         if url != self.art_url:
             self.art_url = url
-            art_path(url, self.ctx.cache / "art", self.show_art)
+            art(url, self.show_art)
 
     def tick(self) -> None:
         player = self.player()
         if player and self.length:
             player.position(self.show_position)
 
-    def show_art(self, path: str | None) -> bool:
-        try:
-            self.picture.set_paintable(Gdk.Texture.new_from_filename(path))
-            self.art.set_visible_child_name("image")
-        except (GLib.Error, TypeError):
-            self.art.set_visible_child_name("empty")
-        return False
+    def show_art(self, texture: Gdk.Texture | None) -> None:
+        self.picture.set_paintable(texture)
+        self.art.set_visible_child_name("image" if texture else "empty")
 
 
 SHORTCUTS = (

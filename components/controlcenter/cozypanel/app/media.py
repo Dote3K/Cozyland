@@ -1,12 +1,11 @@
 # MPRIS players over D-Bus. GLib ships the D-Bus client, so no playerctl is needed.
-import hashlib
 import threading
 import urllib.parse
 import urllib.request
+from collections import OrderedDict
 from collections.abc import Callable
-from pathlib import Path
 
-from gi.repository import Gio, GLib
+from gi.repository import Gdk, Gio, GLib
 
 PREFIX = "org.mpris.MediaPlayer2."
 PATH = "/org/mpris/MediaPlayer2"
@@ -140,29 +139,46 @@ class Players:
             self.changed()
 
 
-def art_path(url: str, cache: Path, done: Callable[[str | None], None]) -> None:
-    # Local files come as file:// URLs; remote covers are fetched once in the background and kept.
-    if not url:
-        done(None)
+# Covers live in memory only, so playing music never writes to disk; a few recent ones are kept for skipping back.
+ART: OrderedDict[str, Gdk.Texture] = OrderedDict()
+ART_KEEP = 8
+
+
+def art(url: str, done: Callable[[Gdk.Texture | None], None]) -> None:
+    if url in ART:
+        ART.move_to_end(url)
+        done(ART[url])
         return
     if url.startswith("file://"):
-        done(urllib.parse.unquote(url.removeprefix("file://")))
+        try:
+            done(Gdk.Texture.new_from_filename(urllib.parse.unquote(url.removeprefix("file://"))))
+        except GLib.Error:
+            done(None)
         return
     if not url.startswith(("http://", "https://")):
         done(None)
         return
-    target = cache / hashlib.sha256(url.encode()).hexdigest()[:24]
-    if target.exists():
-        done(str(target))
-        return
+
+    def keep(data: bytes | None) -> bool:
+        texture = None
+        if data:
+            try:
+                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(data))
+            except GLib.Error:
+                pass
+        if texture:
+            ART[url] = texture
+            while len(ART) > ART_KEEP:
+                ART.popitem(last=False)
+        done(texture)
+        return False
 
     def fetch() -> None:
         try:
-            cache.mkdir(parents=True, exist_ok=True)
             with urllib.request.urlopen(url, timeout=5) as response:
-                target.write_bytes(response.read(4 * 1024 * 1024))
-            GLib.idle_add(done, str(target))
+                data = response.read(4 * 1024 * 1024)
         except (OSError, ValueError):
-            GLib.idle_add(done, None)
+            data = None
+        GLib.idle_add(keep, data)
 
     threading.Thread(target=fetch, daemon=True).start()

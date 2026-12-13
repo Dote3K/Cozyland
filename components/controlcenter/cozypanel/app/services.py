@@ -4,7 +4,6 @@ import json
 import os
 import re
 import threading
-import time
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -403,18 +402,14 @@ class Weather:
     FORECAST = "https://api.open-meteo.com/v1/forecast"
     SEARCH = "https://geocoding-api.open-meteo.com/v1/search"
 
-    def __init__(self, hub: Hub, units: str, state_dir: Path, cache: Path) -> None:
+    def __init__(self, hub: Hub, units: str, state_dir: Path) -> None:
         self.hub = hub
         self.units = units
         self.location_file = state_dir / "weather.json"
-        self.cache = cache / "weather.json"
         self.location = self.load(self.location_file)
         hub.set(weather=None, weather_place=self.location["name"] if self.location else None)
-        cached = self.load(self.cache)
-        if self.location and cached and cached.get("key") == self.key() and time.time() - cached.get("fetched", 0) < self.EVERY:
-            self.show(cached["data"])
-        else:
-            GLib.timeout_add_seconds(2, lambda: (self.refresh(), False)[1])
+        # Forecasts stay in memory: the daemon lives for the session, so one fetch at login is all it costs.
+        GLib.timeout_add_seconds(2, lambda: (self.refresh(), False)[1])
         GLib.timeout_add_seconds(self.EVERY, lambda: (self.refresh(), True)[1])
 
     @staticmethod
@@ -457,14 +452,8 @@ class Weather:
         key = self.key()
 
         def done(data: dict | None) -> None:
-            if data is None or key != self.key():
-                return
-            try:
-                self.cache.parent.mkdir(parents=True, exist_ok=True)
-                self.cache.write_text(json.dumps({"key": key, "fetched": time.time(), "data": data}))
-            except OSError:
-                pass
-            self.show(data)
+            if data is not None and key == self.key():
+                self.show(data)
 
         fetch_json(f"{self.FORECAST}?{urllib.parse.urlencode(query)}", done)
 
@@ -486,7 +475,7 @@ def fetch_json(url: str, done: Callable[[dict | None], None]) -> None:
 
 
 class Services:
-    def __init__(self, cozy: str, actions_file: Path, state_dir: Path, units: str, cache: Path) -> None:
+    def __init__(self, cozy: str, actions_file: Path, state_dir: Path, units: str) -> None:
         self.hub = Hub()
         self.actions = Actions(cozy, actions_file)
         self.network = Network(self.hub)
@@ -497,6 +486,6 @@ class Services:
         self.backlight = Backlight(self.hub)
         self.account = Account(self.hub)
         self.caffeine = Caffeine(self.hub)
-        self.weather = Weather(self.hub, units, state_dir, cache)
+        self.weather = Weather(self.hub, units, state_dir)
         self.local = Local(self.hub, state_dir / "state.toml", actions_file.parent / "modes.json", self.backlight)
         self.local.tick()

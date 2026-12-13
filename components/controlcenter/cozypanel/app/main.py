@@ -86,16 +86,15 @@ class Panel:
         self.app = app
         self.anchors = self.placement()
         self.services = self.players = None
-        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "cozyland"
         if not preview:
             from media import Players
             from services import Services
 
             self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]),
-                                     config["weather_units"], cache)
+                                     config["weather_units"])
             self.services.hub.listeners.append(lambda _changed: self.redraw())
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
-        self.ctx = Context(icons=config["icons"], services=self.services, players=self.players, cache=cache,
+        self.ctx = Context(icons=config["icons"], services=self.services, players=self.players,
                            close=self.hide, em=EM)
         self.timer = 0
         self.ticks = 0
