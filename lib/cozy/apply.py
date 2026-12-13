@@ -81,6 +81,14 @@ def load_icons(paths: Paths) -> dict[str, str]:
     return icons
 
 
+def popup_edge(p: Plan) -> str:
+    bar = next((u for u in p.units if u.role == "bar"), None)
+    if bar is None:
+        return "center"
+    table = bar.manifest.get("popup", {})
+    return str(table.get(bar.style, table.get("default", "center"))).format(**bar.options)
+
+
 def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
     return {
         **p.tokens,
@@ -94,6 +102,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
         "cozy": str(paths.dots / "bin" / "cozy"),
         "style": unit.style,
         "roles": {u.role: u.name for u in p.units if u.role},
+        "popup": popup_edge(p),
         "modules": [u.name for u in p.units if u.kind == "module"],
         "options": unit.options,
         "paths": {
