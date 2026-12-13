@@ -1,3 +1,5 @@
+import re
+import shutil
 import subprocess
 import tomllib
 from collections.abc import Callable
@@ -121,7 +123,6 @@ class Menu:
             Item("Theme", self.i("palette"), children=self.themes),
             Item("Style", self.i("brush"), children=self.styles),
             Item("Modes", self.i("tune"), children=self.modes),
-            Item("Modules", self.i("puzzle"), children=self.modules),
             Item("Notes", self.i("note"), children=self.notes if "notes.edit" in self.actions else None, extra={
                 "custom": self.add_note,
                 "placeholder": "Search   Ctrl+Enter: add as note   Shift+Del: delete",
@@ -129,7 +130,6 @@ class Menu:
                 "options": {"lines": notes_preview_lines(), "delete": self.delete_note, "matching": "normal"},
             }),
             Item("Utilities", self.i("toolbox"), children=self.utilities),
-            Item("Keybinds", self.i("keyboard"), children=self.keybinds),
             Item("Settings", self.i("settings"), children=self.settings),
             Item("Power", self.i("shutdown"), self.action("powermenu.open")),
         ]
@@ -212,6 +212,7 @@ class Menu:
             Item("Color picker", self.i("color_picker"), self.action("colorpicker.pick")),
             Item("Clipboard history", self.i("clipboard"), children=self.clipboard if "clipboard.pick" in self.actions else None),
             Item("Emoji", self.i("emoji"), children=self.emoji if "emoji.pick" in self.actions and EMOJI.exists() else None),
+            Item("System monitor", self.i("chart"), self.action("sysmonitor.open")),
         ]
         return [item for item in items if item.run or item.children]
 
@@ -262,34 +263,128 @@ class Menu:
         decoded = subprocess.run(["cliphist", "decode"], input=entry.encode(), capture_output=True).stdout
         subprocess.run(["wl-copy"], input=decoded)
 
-    def settings(self) -> list[Item]:
+    def in_terminal(self, command: str, hold: bool = False) -> Callable[[], None] | None:
         terminal = self.actions.get("terminal.run")
+        if not terminal:
+            return None
+        if hold:
+            command = f"sh -c '{command}; read -r -p \"Press Enter to close\" _'"
+        return lambda: self.spawn(f"{terminal} {command}")
+
+    def edit(self, path: Path) -> Callable[[], None] | None:
+        return self.in_terminal(f"${{EDITOR:-nano}} {path}")
+
+    def app(self, label: str, icon: str, command: str, package: str) -> Item:
+        if shutil.which(command.split()[0]):
+            return Item(label, self.i(icon), lambda: self.spawn(f"uwsm app -- {command}"))
+        return Item(f"{label}  (not installed)", self.i(icon), lambda: self.suggest_install(package))
+
+    def suggest_install(self, package: str) -> None:
+        # cozy never installs packages itself; the command lands in the clipboard instead.
+        command = f"sudo pacman -S --needed {package}"
+        subprocess.run(["wl-copy"], input=command.encode())
+        self.spawn(f"notify-send -a cozyland 'Install {package}' '{command}  (copied to the clipboard)'")
+
+    def settings(self) -> list[Item]:
         items = [
-            Item("Edit cozyland.toml", self.i("pencil"),
-                 (lambda: self.spawn(f"{terminal} ${{EDITOR:-nano}} {self.paths.user_config}")) if terminal else None),
-            Item("Edit keybinds", self.i("keyboard"),
-                 (lambda: self.spawn(f"{terminal} ${{EDITOR:-nano}} {self.paths.hypr_config / 'binds.lua'}")) if terminal else None),
-            Item("Audio", self.i("volume_high"), self.action("audio.settings")),
-            Item("Network connections", self.i("wifi_4"), self.action("network.settings")),
+            self.app("Displays", "monitor", "nwg-displays", "nwg-displays"),
+            Item("Sound", self.i("volume_high"), self.action("audio.settings")),
+            Item("Network", self.i("wifi_4"), self.action("network.settings")),
             Item("Bluetooth", self.i("bluetooth"), self.action("bluetooth.settings")),
-            Item("Update cozyland", self.i("refresh"),
-                 (lambda: self.spawn(f"{terminal} sh -c '{self.cozy} update; read -r -p \"Press Enter to close\" _'")) if terminal else None),
-            Item("Check installation", self.i("stethoscope"),
-                 (lambda: self.spawn(f"{terminal} sh -c '{self.cozy} doctor; read -r -p \"Press Enter to close\" _'")) if terminal else None),
+            self.power_mode(),
+            *self.idle_items(),
+            Item("Keyboard and mouse", self.i("mouse"), self.edit(self.paths.hypr_config / "input.lua")),
+            self.app("Printers", "printer", "system-config-printer", "system-config-printer"),
+            self.app("Disks", "disk", "gnome-disks", "gnome-disk-utility"),
+            Item("Kernels", self.i("linux"), (lambda: self.spawn("uwsm app -- cachyos-kernel-manager"))
+                 if shutil.which("cachyos-kernel-manager") else None),
+            Item("Update system packages", self.i("package"), self.in_terminal("sudo pacman -Syu", hold=True)),
+            Item("Cozyland", self.i("distro"), children=self.cozyland),
         ]
-        return [item for item in items if item.run]
+        return [item for item in items if item and (item.run or item.children)]
+
+    def cozyland(self) -> list[Item]:
+        items = [
+            Item("Modules", self.i("puzzle"), children=self.modules),
+            Item("Keybinds", self.i("keyboard"), children=self.keybinds),
+            Item("Edit cozyland.toml", self.i("pencil"), self.edit(self.paths.user_config)),
+            Item("Edit keybinds", self.i("keyboard"), self.edit(self.paths.hypr_config / "binds.lua")),
+            Item("Update cozyland", self.i("refresh"), self.in_terminal(f"{self.cozy} update", hold=True)),
+            Item("Check installation", self.i("stethoscope"), self.in_terminal(f"{self.cozy} doctor", hold=True)),
+        ]
+        return [item for item in items if item.run or item.children]
+
+    def power_mode(self) -> Item | None:
+        if not shutil.which("powerprofilesctl"):
+            return None
+        listing = subprocess.run(["powerprofilesctl", "list"], capture_output=True, text=True).stdout
+        profiles = re.findall(r"^(\*?)\s*([\w-]+):\s*$", listing, re.M)
+        if not profiles:
+            return None
+        current = next((name for star, name in profiles if star), "")
+
+        def choose(name: str) -> object:
+            subprocess.run(["powerprofilesctl", "set", name])
+            return UP
+
+        return Item(f"Power mode: {current}", self.i("speedometer"), children=lambda: [
+            Item(name, self.i("check") if name == current else self.i("speedometer"), lambda n=name: choose(n))
+            for _, name in profiles
+        ])
+
+    def idle_items(self) -> list[Item]:
+        impl = next(self.paths.dots.glob("components/idle/*/impl.toml"), None)
+        if impl is None:
+            return []
+        defaults = {k: v.get("default") for k, v in tomllib.loads(impl.read_text()).get("options", {}).items()}
+        given = load_user_config(self.paths.user_config).components.get("idle", {}).get("options", {})
+        current = {**defaults, **given}
+
+        def label(seconds: int) -> str:
+            return "never" if not seconds else f"{seconds // 60} min"
+
+        def set_idle(values: dict[str, int]) -> object:
+            from .settings import set_value
+
+            for key, value in values.items():
+                set_value(self.paths, f"components.idle.options.{key}", value)
+            self.cozy_cmd("apply")()
+            return UP
+
+        # Dimming and the screen turning off follow the lock time, so one choice sets all three.
+        lock = Item(f"Lock screen after: {label(current.get('lock') or 0)}", self.i("timer"), children=lambda: [
+            Item(label(m * 60), self.i("check") if (current.get("lock") or 0) == m * 60 else self.i("timer"),
+                 lambda m=m: set_idle({"dim": m * 30, "lock": m * 60, "screen_off": m * 60 + 30 if m else 0}))
+            for m in (2, 5, 10, 15, 30, 0)
+        ])
+        suspend = Item(f"Sleep after: {label(current.get('suspend') or 0)}", self.i("sleep"), children=lambda: [
+            Item(label(m * 60), self.i("check") if (current.get("suspend") or 0) == m * 60 else self.i("sleep"),
+                 lambda m=m: set_idle({"suspend": m * 60}))
+            for m in (15, 30, 60, 120, 0)
+        ])
+        return [lock, suspend]
+
+    def sections(self) -> dict[str, Item]:
+        # Sections nested under Settings stay reachable by name, e.g. `cozy menu modules`.
+        found = {}
+        for item in self.root():
+            if item.children:
+                found.setdefault(item.label.lower(), item)
+        for item in self.cozyland():
+            if item.children:
+                found.setdefault(item.label.lower(), item)
+        return found
 
 
 def run(paths: Paths, section: str | None = None) -> int:
     menu = Menu(paths)
-    items = menu.root()
     if section:
-        match = next((item for item in items if item.label.lower() == section.lower()), None)
-        if match is None or match.children is None:
+        match = menu.sections().get(section.lower())
+        if match is None:
             raise SystemExit(f"cozy: unknown menu section {section!r}")
         menu.show(match.children, match.icon, grid=match.extra.get("grid", False),
                   custom=match.extra.get("custom"), placeholder=match.extra.get("placeholder"),
                   options=match.extra.get("options"))
         return 0
-    menu.show(items, menu.i("menu"))
+    menu.show(menu.root(), menu.i("menu"))
     return 0

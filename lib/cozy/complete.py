@@ -108,7 +108,7 @@ def reset_files(paths: Paths) -> list[str]:
 def menu_sections(paths: Paths) -> list[str]:
     from .menu import Menu
 
-    return [item.label.lower() for item in Menu(paths).root() if item.children]
+    return list(Menu(paths).sections())
 
 
 def candidates(paths: Paths, what: str, words: list[str]) -> list[str]:

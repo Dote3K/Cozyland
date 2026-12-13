@@ -55,6 +55,9 @@ python-gobject
 gtk4
 qt6ct
 ffmpeg
+# Settings menu: displays and power modes.
+nwg-displays
+power-profiles-daemon
 # Neovim with LazyVim: the picker, git UI and treesitter parsers need these.
 neovim
 git
