@@ -91,9 +91,9 @@ class Header(Card):
     name = "header"
 
     def build(self) -> None:
-        row = Gtk.Box(spacing=14)
+        row = Gtk.Box(spacing=12)
         self.avatar = Gtk.Stack(css_classes=["avatar"], valign=Gtk.Align.CENTER)
-        self.avatar.set_size_request(64, 64)
+        self.avatar.set_size_request(44, 44)
         self.picture = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
         self.avatar.add_named(icon(self.ctx.i("account"), "avatar-icon"), "icon")
         self.avatar.add_named(self.picture, "picture")
@@ -317,9 +317,9 @@ class Media(Card):
         i = self.ctx.i
         large = self.variant == "large"
         align = 0.5 if large else 0.0
-        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=14,
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=12,
                             valign=Gtk.Align.CENTER, vexpand=large)
-        size = 220 if large else 84
+        size = 180 if large else 64
         self.art = Gtk.Stack(css_classes=["art"], halign=Gtk.Align.CENTER if large else Gtk.Align.START,
                              valign=Gtk.Align.CENTER)
         self.art.set_size_request(size, size)

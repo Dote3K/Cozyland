@@ -52,8 +52,7 @@ DEMO = {
 class Panel:
     def __init__(self, app: Gtk.Application) -> None:
         self.app = app
-        # A layout may insist on the center (a wide board fits no screen edge); otherwise follow the bar.
-        self.edge = layout.get("placement") or config["popup"]
+        self.anchors = self.placement()
         self.services = self.players = None
         if not preview:
             from media import Players
@@ -71,6 +70,15 @@ class Panel:
         self.window = self.make_window()
         self.backdrop = None if preview else self.make_backdrop()
         self.redraw()
+
+    @staticmethod
+    def placement() -> tuple[str, ...]:
+        # "edge" layouts drop from the middle of the bar's edge like a drawer; a side bar has no room for a
+        # wide board, so those open from the top. Others sit in the corner beside the bar, or the center.
+        if layout.get("placement") == "edge":
+            side = config["bar_side"] if config["bar_side"] in ("top", "bottom") else "top"
+            return (side.upper(),)
+        return EDGES.get(config["popup"], ())
 
     @property
     def state(self) -> dict:
@@ -111,10 +119,10 @@ class Panel:
         if not preview and LayerShell and LayerShell.is_supported():
             LayerShell.init_for_window(window)
             # Hyprland animates by namespace: edge panels slide from their edge, centered ones pop in.
-            LayerShell.set_namespace(window, "cozy-controlcenter" if self.edge in EDGES else "cozy-controlcenter-center")
+            LayerShell.set_namespace(window, "cozy-controlcenter" if self.anchors else "cozy-controlcenter-center")
             LayerShell.set_layer(window, LayerShell.Layer.OVERLAY)
             LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.EXCLUSIVE)
-            for edge in EDGES.get(self.edge, ()):
+            for edge in self.anchors:
                 LayerShell.set_anchor(window, getattr(LayerShell.Edge, edge), True)
                 LayerShell.set_margin(window, getattr(LayerShell.Edge, edge), config["gap"])
         return window

@@ -87,26 +87,36 @@ class SystemParsingTest(unittest.TestCase):
 
 
 class PopupPlacementTest(unittest.TestCase):
-    def popup(self, bar: str, position: str = "top") -> str:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            paths = Paths(dots=ROOT, config=root / "config", state=root / "state", cache=root / "cache",
-                          hypr_config=root / "hypr")
-            paths.config.mkdir()
-            paths.user_config.write_text(f'[components.bar]\nstyle = "{bar}"\noptions = {{ position = "{position}" }}\n')
-            with mock.patch.dict(os.environ, {"HYPRLAND_INSTANCE_SIGNATURE": ""}):
-                render(paths, plan(paths, check_packages=lambda names: set()))
-            [unit] = paths.state.glob("build.*/cozypanel")
-            return json.loads((unit / "config.json").read_text())["popup"]
+    def build(self, bar: str, position: str = "top") -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        paths = Paths(dots=ROOT, config=root / "config", state=root / "state", cache=root / "cache",
+                      hypr_config=root / "hypr")
+        paths.config.mkdir()
+        paths.user_config.write_text(f'[components.bar]\nstyle = "{bar}"\noptions = {{ position = "{position}" }}\n')
+        with mock.patch.dict(os.environ, {"HYPRLAND_INSTANCE_SIGNATURE": ""}):
+            return render(paths, plan(paths, check_packages=lambda names: set()))
+
+    def popup(self, bar: str, position: str = "top") -> tuple[str, str]:
+        config = json.loads((self.build(bar, position) / "cozypanel" / "config.json").read_text())
+        return config["popup"], config["bar_side"]
+
+    def test_every_popup_registers_a_close_command(self) -> None:
+        resolved = (self.build("minimal") / "resolved.lua").read_text()
+        for namespace, close in (("rofi", "pkill -x rofi"), ("swaync-control-center", "swaync-client -cp"),
+                                 ("logout_dialog", "pkill -x wlogout"), ("cozy-controlcenter", "kill -s USR2")):
+            self.assertIn(f'"{namespace}"', resolved)
+            self.assertIn(close, resolved)
 
     def test_wide_layouts_may_insist_on_the_center(self) -> None:
         layout = json.loads((APP.parent / "styles" / "dashboard" / "layout.json").read_text())
-        self.assertEqual(layout["placement"], "center")
+        self.assertEqual(layout["placement"], "edge")
 
     def test_panel_follows_the_bar(self) -> None:
-        self.assertEqual(self.popup("minimal"), "top")
-        self.assertEqual(self.popup("minimal", "bottom"), "bottom")
-        self.assertEqual(self.popup("taskbar"), "bottom")
-        self.assertEqual(self.popup("vertical"), "left")
-        self.assertEqual(self.popup("islands"), "center")
-        self.assertEqual(self.popup("capsule"), "center")
+        self.assertEqual(self.popup("minimal"), ("top", "top"))
+        self.assertEqual(self.popup("minimal", "bottom"), ("bottom", "bottom"))
+        self.assertEqual(self.popup("taskbar"), ("bottom", "bottom"))
+        self.assertEqual(self.popup("vertical"), ("left", "left"))
+        self.assertEqual(self.popup("islands"), ("center", "top"))
+        self.assertEqual(self.popup("capsule"), ("center", "bottom"))

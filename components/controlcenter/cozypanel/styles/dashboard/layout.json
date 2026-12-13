@@ -1,7 +1,7 @@
 {
 	"width": 920,
 	"spacing": 10,
-	"placement": "center",
+	"placement": "edge",
 	"cards": [
 		{ "card": "header", "row": 0, "col": 0, "w": 3 },
 		{ "card": "clock", "row": 1, "col": 0 },

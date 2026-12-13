@@ -58,30 +58,26 @@
 
 .avatar {
 	background-color: {{ colors.overlay | rgba(0.5) }};
-	border: 2px solid {{ colors.primary }};
+	border: 1px solid {{ colors.primary }};
 }
 
 .avatar-icon {
-	font-size: 34pt;
+	font-size: 22pt;
 	color: {{ colors.primary }};
 }
 
 .cozy-controlcenter .user-name {
-	font-size: {{ font.size + 5 }}pt;
+	font-size: {{ font.size + 2 }}pt;
 	font-weight: bold;
 }
 
 .cozy-controlcenter .user-detail {
 	color: {{ colors.fg_muted }};
-	font-size: {{ font.size + 1 }}pt;
-}
-
-.cozy-controlcenter .header-button {
-	padding: 8px 10px;
+	font-size: {{ font.size - 1 }}pt;
 }
 
 .cozy-controlcenter .header-button .icon {
-	font-size: {{ font.size + 6 }}pt;
+	font-size: {{ font.size + 3 }}pt;
 }
 
 /* Toggles: off is a quiet surface, on is filled with the accent. */
@@ -184,7 +180,7 @@
 }
 
 .cozy-controlcenter .track-title {
-	font-size: {{ font.size + 2 }}pt;
+	font-size: {{ font.size + 1 }}pt;
 }
 
 .timeline {
@@ -225,7 +221,7 @@
 }
 
 .variant-large .art-placeholder {
-	font-size: 56pt;
+	font-size: 44pt;
 }
 
 .play .icon {
@@ -233,7 +229,7 @@
 }
 
 .clock-time {
-	font-size: {{ font.size * 3 }}pt;
+	font-size: {{ (font.size * 2.4) | round | int }}pt;
 	font-weight: bold;
 	font-family: "{{ font.mono }}";
 }
