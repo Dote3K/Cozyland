@@ -34,7 +34,10 @@ def icon(text: str, *classes: str) -> Gtk.Label:
 def label(text: str = "", *classes: str, xalign: float = 0.0, ellipsize: bool = True) -> Gtk.Label:
     widget = Gtk.Label(label=text, css_classes=list(classes), xalign=xalign)
     if ellipsize:
+        # A long text is cut rather than asked for room, so only the layout decides the panel's width.
         widget.set_ellipsize(Pango.EllipsizeMode.END)
+        widget.set_max_width_chars(1)
+        widget.set_hexpand(True)
     return widget
 
 
@@ -239,6 +242,8 @@ class Weather(Card):
         if not self.searching:
             return False
         self.searching = False
+        self.fill([])
+        self.entry.set_text("")
         self.edit.set_visible(True)
         self.update(self.last)
         return True
@@ -256,7 +261,9 @@ class Weather(Card):
         while row := self.results.get_row_at_index(0):
             self.results.remove(row)
         for place in found:
-            self.results.append(label(place["label"], "weather-result"))
+            row = label(place["label"], "weather-result")
+            row.set_tooltip_text(place["label"])
+            self.results.append(row)
         self.results.set_visible(bool(found))
         self.hint.set_label(hint or ("" if found else "No places found"))
         self.hint.set_visible(bool(self.hint.get_label()))
