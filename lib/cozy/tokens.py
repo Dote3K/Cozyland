@@ -4,7 +4,7 @@ from typing import Any
 from . import CozyError
 from .colors import contrast, mix
 
-NAMESPACES = ("colors", "deco", "font", "gtk")
+NAMESPACES = ("colors", "deco", "font", "gtk", "nvim")
 
 REQUIRED = {
     "colors": (

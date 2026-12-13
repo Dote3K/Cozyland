@@ -22,6 +22,7 @@ class Plan:
     units: list[units.Unit]
     warnings: list[str] = field(default_factory=list)
     icons: dict[str, str] = field(default_factory=dict)
+    palette: str = "theme"
 
 
 def load_theme(paths: Paths, name: str) -> dict[str, Any]:
@@ -63,7 +64,7 @@ def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     selected = units.drop_conflicts(selected, warnings)
     selected = units.drop_uninstalled(selected, warnings, check_packages)
     selected = units.drop_unmet(selected, warnings)
-    return Plan(config.theme, tokens, selected, warnings, load_icons(paths))
+    return Plan(config.theme, tokens, selected, warnings, load_icons(paths), config.palette)
 
 
 def load_icons(paths: Paths) -> dict[str, str]:
@@ -80,6 +81,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
         # base16 slots of the same colors, so templates written for tinted-theming work unchanged.
         "base16": palette.base16_view(p.tokens["colors"]),
         "theme": p.theme,
+        "palette": p.palette,
         "icons": p.icons,
         "cozy": str(paths.dots / "bin" / "cozy"),
         "style": unit.style,

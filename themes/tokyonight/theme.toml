@@ -47,6 +47,9 @@ icons = "Papirus-Dark"
 cursor = "Bibata-Modern-Classic"
 cursor_size = 24
 
+[nvim]
+colorscheme = "tokyonight-night"
+
 [wallpaper]
 default = "street.png"
 
