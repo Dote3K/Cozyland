@@ -272,6 +272,8 @@ class Menu:
             Item("Audio", self.i("volume_high"), self.action("audio.settings")),
             Item("Network connections", self.i("wifi_4"), self.action("network.settings")),
             Item("Bluetooth", self.i("bluetooth"), self.action("bluetooth.settings")),
+            Item("Update cozyland", self.i("refresh"),
+                 (lambda: self.spawn(f"{terminal} sh -c '{self.cozy} update; read -r -p \"Press Enter to close\" _'")) if terminal else None),
             Item("Check installation", self.i("stethoscope"),
                  (lambda: self.spawn(f"{terminal} sh -c '{self.cozy} doctor; read -r -p \"Press Enter to close\" _'")) if terminal else None),
         ]
