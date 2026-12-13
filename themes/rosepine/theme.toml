@@ -47,8 +47,6 @@ icons = "Papirus-Dark"
 cursor = "Bibata-Modern-Classic"
 cursor_size = 24
 
-[nvim]
-colorscheme = "rose-pine-main"
 
 [wallpaper]
 default = "lakeside.png"

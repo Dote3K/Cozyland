@@ -49,8 +49,6 @@ icons = "Papirus-Dark"
 cursor = "Bibata-Modern-Classic"
 cursor_size = 24
 
-[nvim]
-colorscheme = "gruvbox"
 
 [wallpaper]
 default = "bookshelf.jpg"

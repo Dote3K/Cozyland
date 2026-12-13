@@ -47,8 +47,6 @@ icons = "Papirus-Dark"
 cursor = "Bibata-Modern-Classic"
 cursor_size = 24
 
-[nvim]
-colorscheme = "catppuccin-mocha"
 
 [wallpaper]
 default = "cottages-river.png"
