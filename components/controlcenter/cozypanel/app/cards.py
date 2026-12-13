@@ -170,6 +170,42 @@ class Calendar(Card):
             self.calendar.select_day(GLib.DateTime.new_now_local())
 
 
+class Weather(Card):
+    name = "weather"
+
+    def build(self) -> None:
+        top = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER)
+        self.glyph = icon("", "weather-icon")
+        top.append(self.glyph)
+        now = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.temp = label("", "weather-temp", ellipsize=False)
+        self.summary = label("", "dim")
+        now.append(self.temp)
+        now.append(self.summary)
+        top.append(now)
+        self.box.append(top)
+        self.details = label("", "dim", "weather-details", xalign=0.5)
+        self.box.append(self.details)
+        self.empty = label("Weather unavailable", "dim", xalign=0.5)
+        self.box.append(self.empty)
+
+    def update(self, state: dict) -> None:
+        data = state.get("weather")
+        self.widget.set_visible(data is not None or not self.services or self.services.weather.settings.get("enabled", True))
+        for widget in (self.glyph.get_parent(), self.details):
+            widget.set_visible(data is not None)
+        self.empty.set_visible(data is None)
+        if not data:
+            return
+        self.glyph.set_label(self.ctx.i(f"weather_{data['kind']}"))
+        self.temp.set_label(data["temp"])
+        self.summary.set_label(data["summary"])
+        parts = [f"{data['high']} / {data['low']}", f"{self.ctx.i('humidity')} {data['humidity']}"]
+        if data["place"]:
+            parts.append(f"{self.ctx.i('location')} {data['place']}")
+        self.details.set_label("   ".join(parts))
+
+
 @dataclass
 class Toggle:
     key: str
@@ -524,4 +560,5 @@ class Resources(Card):
             (bar.add_css_class if low else bar.remove_css_class)("high")
 
 
-CARDS = {card.name: card for card in (Header, Clock, Calendar, Toggles, Sliders, Media, Shortcuts, Resources)}
+CARDS = {card.name: card for card in (Header, Clock, Calendar, Weather, Toggles, Sliders, Media, Shortcuts,
+                                               Resources)}

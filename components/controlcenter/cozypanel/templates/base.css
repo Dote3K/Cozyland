@@ -243,6 +243,20 @@
 	font-family: "{{ font.mono }}";
 }
 
+.cozy-controlcenter .weather-icon {
+	font-size: {{ (font.size * 2.6) | round | int }}pt;
+	color: {{ colors.primary }};
+}
+
+.cozy-controlcenter .weather-temp {
+	font-size: {{ (font.size * 1.8) | round | int }}pt;
+	font-weight: bold;
+}
+
+.cozy-controlcenter .weather-details {
+	margin-top: 0.4em;
+}
+
 .clock-date {
 	color: {{ colors.fg_muted }};
 }

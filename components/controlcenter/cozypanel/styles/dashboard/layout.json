@@ -4,7 +4,8 @@
 	"top": [{ "card": "header" }],
 	"columns": [
 		[
-			{ "card": "clock", "expand": true },
+			{ "card": "clock" },
+			{ "card": "weather", "expand": true },
 			{ "card": "calendar" }
 		],
 		[

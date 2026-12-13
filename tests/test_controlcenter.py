@@ -80,6 +80,20 @@ class SystemParsingTest(unittest.TestCase):
             (bat / "status").write_text("Charging\n")
             self.assertEqual(system.battery(Path(tmp)), (86, "Charging"))
 
+    def test_weather_from_wttr(self) -> None:
+        data = {
+            "current_condition": [{"weatherCode": "116", "temp_C": "18", "temp_F": "64", "FeelsLikeC": "17",
+                                   "FeelsLikeF": "63", "humidity": "72", "weatherDesc": [{"value": "Partly cloudy "}]}],
+            "weather": [{"maxtempC": "23", "mintempC": "15", "maxtempF": "73", "mintempF": "59"}],
+            "nearest_area": [{"areaName": [{"value": "Hanoi"}]}],
+        }
+        day = system.weather(data, "metric", 12)
+        self.assertEqual((day["kind"], day["temp"], day["high"], day["summary"], day["place"]),
+                         ("partly", "18°", "23°", "Partly cloudy", "Hanoi"))
+        self.assertEqual(system.weather(data, "imperial", 22)["kind"], "partly_night")
+        self.assertEqual(system.weather(data, "imperial", 22)["temp"], "64°")
+        self.assertIsNone(system.weather({}, "metric", 12))
+
     def test_profiles_cycle(self) -> None:
         names = ["power-saver", "balanced", "performance"]
         self.assertEqual(system.next_profile("performance", names), "power-saver")

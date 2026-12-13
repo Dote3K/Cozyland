@@ -49,6 +49,8 @@ DEMO = {
     "gaming": False, "profile": ("balanced", ["power-saver", "balanced", "performance"]), "cpu": 12, "memory": 38,
     "disk": 41, "battery": (86, ""), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
     "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 1),
+    "weather": {"kind": "partly_night", "temp": "18°", "feels": "17°", "high": "23°", "low": "15°", "humidity": "72%",
+                "summary": "Partly cloudy", "place": "Cozytown"},
 }
 # SDDM's generic face (256px) when present, so previews show how a real avatar sizes.
 FACE = Path("/usr/share/sddm/faces/.face.icon")
@@ -84,14 +86,15 @@ class Panel:
         self.app = app
         self.anchors = self.placement()
         self.services = self.players = None
+        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "cozyland"
         if not preview:
             from media import Players
             from services import Services
 
-            self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]))
+            self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]), config["weather"],
+                                     cache)
             self.services.hub.listeners.append(lambda _changed: self.redraw())
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
-        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "cozyland"
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players, cache=cache,
                            close=self.hide, em=EM)
         self.timer = 0

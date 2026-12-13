@@ -3,6 +3,10 @@
 import json
 import os
 import re
+import threading
+import time
+import urllib.parse
+import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
@@ -393,8 +397,59 @@ class Caffeine:
         self.hub.set(caffeine=on)
 
 
+class Weather:
+    EVERY = 30 * 60
+
+    def __init__(self, hub: Hub, settings: dict, cache: Path) -> None:
+        self.hub = hub
+        self.settings = settings
+        self.cache = cache / "weather.json"
+        self.key = f"{settings.get('location', '')}|{settings.get('units', 'metric')}"
+        hub.set(weather=None)
+        if not settings.get("enabled", True):
+            return
+        cached = self.load()
+        if cached:
+            self.show(cached)
+        # Startup is busy enough; the first fetch waits a moment unless nothing is cached.
+        GLib.timeout_add_seconds(2 if not cached else 5, lambda: (self.refresh(), False)[1])
+        GLib.timeout_add_seconds(self.EVERY, lambda: (self.refresh(), True)[1])
+
+    def load(self) -> dict | None:
+        try:
+            saved = json.loads(self.cache.read_text())
+        except (OSError, ValueError):
+            return None
+        if saved.get("key") == self.key and time.time() - saved.get("fetched", 0) < self.EVERY:
+            return saved.get("data")
+        return None
+
+    def show(self, data: dict) -> bool:
+        self.hub.set(weather=system.weather(data, self.settings.get("units", "metric"), time.localtime().tm_hour))
+        return False
+
+    def refresh(self) -> None:
+        url = f"https://wttr.in/{urllib.parse.quote(self.settings.get('location', ''))}?format=j1"
+
+        def fetch() -> None:
+            try:
+                request = urllib.request.Request(url, headers={"User-Agent": "curl/8"})
+                with urllib.request.urlopen(request, timeout=10) as response:
+                    data = json.loads(response.read(1024 * 1024))
+            except (OSError, ValueError):
+                return
+            try:
+                self.cache.parent.mkdir(parents=True, exist_ok=True)
+                self.cache.write_text(json.dumps({"key": self.key, "fetched": time.time(), "data": data}))
+            except OSError:
+                pass
+            GLib.idle_add(self.show, data)
+
+        threading.Thread(target=fetch, daemon=True).start()
+
+
 class Services:
-    def __init__(self, cozy: str, actions_file: Path, state_dir: Path) -> None:
+    def __init__(self, cozy: str, actions_file: Path, state_dir: Path, weather: dict, cache: Path) -> None:
         self.hub = Hub()
         self.actions = Actions(cozy, actions_file)
         self.network = Network(self.hub)
@@ -405,5 +460,6 @@ class Services:
         self.backlight = Backlight(self.hub)
         self.account = Account(self.hub)
         self.caffeine = Caffeine(self.hub)
+        self.weather = Weather(self.hub, weather, cache)
         self.local = Local(self.hub, state_dir / "state.toml", actions_file.parent / "modes.json", self.backlight)
         self.local.tick()

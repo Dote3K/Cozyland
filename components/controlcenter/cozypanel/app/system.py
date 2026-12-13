@@ -114,3 +114,37 @@ def clock(microseconds: int) -> str:
     seconds = max(0, microseconds // 1_000_000)
     hours, rest = divmod(seconds, 3600)
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
+
+
+# wttr.in's WorldWeatherOnline condition codes, grouped by the icon that shows them.
+WEATHER_CODES = {
+    "clear": {113}, "partly": {116}, "cloudy": {119, 122}, "fog": {143, 248, 260},
+    "rain": {176, 263, 266, 293, 296, 353}, "pouring": {299, 302, 305, 308, 311, 314, 356, 359},
+    "snow": {179, 182, 185, 227, 230, 281, 284, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368,
+             371, 374, 377},
+    "storm": {200, 386, 389, 392, 395},
+}
+
+
+def weather(data: dict, units: str = "metric", hour: int = 12) -> dict | None:
+    try:
+        now = data["current_condition"][0]
+        today = data["weather"][0]
+        area = data.get("nearest_area", [{}])[0]
+    except (KeyError, IndexError, TypeError):
+        return None
+    unit = "F" if units == "imperial" else "C"
+    code = int(now.get("weatherCode", 0))
+    kind = next((name for name, codes in WEATHER_CODES.items() if code in codes), "cloudy")
+    if kind in ("clear", "partly") and not 6 <= hour < 18:
+        kind += "_night"
+    return {
+        "kind": kind,
+        "temp": f"{now[f'temp_{unit}']}°",
+        "feels": f"{now[f'FeelsLike{unit}']}°",
+        "high": f"{today[f'maxtemp{unit}']}°",
+        "low": f"{today[f'mintemp{unit}']}°",
+        "humidity": f"{now.get('humidity', '')}%",
+        "summary": (now.get("weatherDesc") or [{}])[0].get("value", "").strip(),
+        "place": (area.get("areaName") or [{}])[0].get("value", ""),
+    }
