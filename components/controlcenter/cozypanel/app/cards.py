@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from gi.repository import Gdk, GLib, Gtk, Pango
+from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Pango
 
 import system
 from media import art
@@ -439,6 +439,25 @@ class Sliders(Card):
             (scale.add_css_class if muted else scale.remove_css_class)("muted")
 
 
+class Cover(GObject.Object, Gdk.Paintable):
+    # A texture cropped to fill whatever box it gets. Having no size of its own, a wide cover
+    # can never push the panel wider the way a Gtk.Picture of it would.
+    def __init__(self, texture: Gdk.Texture) -> None:
+        super().__init__()
+        self.texture = texture
+
+    def do_snapshot(self, snapshot: Gdk.Snapshot, width: float, height: float) -> None:
+        tw, th = self.texture.get_width(), self.texture.get_height()
+        scale = max(width / tw, height / th)
+        w, h = tw * scale, th * scale
+        snapshot.push_clip(Graphene.Rect().init(0, 0, width, height))
+        snapshot.append_texture(self.texture, Graphene.Rect().init((width - w) / 2, (height - h) / 2, w, h))
+        snapshot.pop()
+
+    def do_get_flags(self) -> Gdk.PaintableFlags:
+        return Gdk.PaintableFlags.CONTENTS | Gdk.PaintableFlags.SIZE
+
+
 class Media(Card):
     name = "media"
 
@@ -452,7 +471,7 @@ class Media(Card):
         self.art = Gtk.Stack(css_classes=["art"], halign=Gtk.Align.CENTER if large else Gtk.Align.START,
                              valign=Gtk.Align.CENTER)
         self.art.set_size_request(size, size)
-        self.picture = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
+        self.picture = Gtk.Picture(can_shrink=True, hexpand=False, vexpand=False)
         self.art.add_named(icon(i("music"), "art-placeholder"), "empty")
         self.art.add_named(self.picture, "image")
         self.body.append(self.art)
@@ -623,7 +642,7 @@ class Media(Card):
             player.position(self.show_position)
 
     def show_art(self, texture: Gdk.Texture | None) -> None:
-        self.picture.set_paintable(texture)
+        self.picture.set_paintable(Cover(texture) if texture else None)
         self.art.set_visible_child_name("image" if texture else "empty")
 
 
