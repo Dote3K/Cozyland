@@ -1,0 +1,7 @@
+default = true
+packages = ["fish"]
+
+# fish reads vendor completions from the user's data dir without touching their own config.
+[[link]]
+file = "{{ paths.data_home }}/fish/vendor_completions.d/cozy.fish"
+source = "{{ paths.unit }}/cozy.fish"

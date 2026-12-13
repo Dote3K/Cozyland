@@ -204,6 +204,14 @@ def cmd_migrations(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_complete(paths: Paths, args: argparse.Namespace) -> int:
+    from .complete import candidates
+
+    for line in candidates(paths, args.what, args.words):
+        print(line)
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="cozy", description="Manage the cozyland Hyprland desktop.")
     sub = root.add_subparsers(dest="command", required=True, metavar="<command>")
@@ -253,6 +261,10 @@ def parser() -> argparse.ArgumentParser:
     p_migr = sub.add_parser("migrations", help="list migrations and whether they ran (mark-done: for fresh installs)")
     p_migr.add_argument("what", nargs="?", default="list", choices=["list", "mark-done"])
     p_migr.set_defaults(func=cmd_migrations)
+    p_complete = sub.add_parser("complete", help=argparse.SUPPRESS)
+    p_complete.add_argument("what")
+    p_complete.add_argument("words", nargs="*")
+    p_complete.set_defaults(func=cmd_complete)
     return root
 
 

@@ -93,6 +93,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
             "unit_src": str(unit.dir),
             "config": str(paths.config),
             "config_home": str(paths.config.parent),
+            "data_home": os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share"),
             "state": str(paths.state),
         },
     }
