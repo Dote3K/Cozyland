@@ -134,5 +134,64 @@
 		"format": "{{ icons.shutdown }}",
 		"tooltip": false,
 		"on-click": "{{ cozy }} action powermenu.open"
-	}
+	},
+	"hyprland/window#app": {
+		"format": "<b>{initialTitle}</b>   {title}",
+		"max-length": 72,
+		"separate-outputs": true
+	},
+	"clock#long": {
+		"format": "{:%a %d %b   %H:%M}",
+		"tooltip-format": "<tt>{calendar}</tt>"
+	},
+	"idle_inhibitor": {
+		"format": "{icon}",
+		"format-icons": { "activated": "{{ icons.coffee }}", "deactivated": "{{ icons.coffee_outline }}" },
+		"tooltip-format-activated": "Screen stays on",
+		"tooltip-format-deactivated": "Screen may turn off when idle"
+	},
+	"mpris": {
+		"format": "{{ icons.play }} {title}",
+		"format-paused": "{{ icons.pause }} {title}",
+		"format-stopped": "",
+		"max-length": 40,
+		"tooltip-format": "{artist}  {title}",
+		"on-scroll-up": "{{ cozy }} action media.next",
+		"on-scroll-down": "{{ cozy }} action media.prev"
+	},
+	"temperature": {
+		"format": "{{ icons.temperature }} {temperatureC}°",
+		"critical-threshold": 85,
+		"interval": 5
+	},
+	"disk": {
+		"format": "{{ icons.disk }} {percentage_used}%",
+		"path": "/",
+		"interval": 60,
+		"tooltip-format": "{used} of {total} used on {path}"
+	},
+	"backlight": {
+		"format": "{{ icons.brightness }} {percent}%",
+		"on-scroll-up": "{{ cozy }} action brightness.up",
+		"on-scroll-down": "{{ cozy }} action brightness.down"
+	},
+	"pulseaudio#mic": {
+		"format": "{format_source}",
+		"format-source": "{{ icons.mic }}",
+		"format-source-muted": "{{ icons.mic_muted }}",
+		"tooltip-format": "{source_desc}  {source_volume}%",
+		"on-click": "{{ cozy }} action audio.mic_mute"
+	},
+	{# Quick actions: one click for things otherwise behind a menu or keybind. #}
+	"custom/menu": { "format": "{{ icons.menu }}", "tooltip-format": "Cozyland menu", "on-click": "{{ cozy }} action menu.open" },
+	"custom/theme": { "format": "{{ icons.palette }}", "tooltip-format": "Theme", "on-click": "{{ cozy }} action menu.theme" },
+	"custom/wallpaper": {
+		"format": "{{ icons.wallpaper }}",
+		"tooltip-format": "Next wallpaper (right click: choose)",
+		"on-click": "{{ cozy }} wallpaper next",
+		"on-click-right": "{{ cozy }} action menu.wallpaper"
+	},
+	"custom/clipboard": { "format": "{{ icons.clipboard }}", "tooltip-format": "Clipboard history", "on-click": "{{ cozy }} action clipboard.pick" },
+	"custom/screenshot": { "format": "{{ icons.screenshot }}", "tooltip-format": "Screenshot a region", "on-click": "{{ cozy }} action screenshot.region" },
+	"custom/colorpicker": { "format": "{{ icons.color_picker }}", "tooltip-format": "Pick a color", "on-click": "{{ cozy }} action colorpicker.pick" }
 }
