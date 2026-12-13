@@ -1,0 +1,28 @@
+{% set quick = ["custom/menu", "custom/theme"] %}
+{% if "wallpaper" in roles %}{% set quick = quick + ["custom/wallpaper"] %}{% endif %}
+{% if "clipboard" in modules %}{% set quick = quick + ["custom/clipboard"] %}{% endif %}
+{% if "screenshot" in modules %}{% set quick = quick + ["custom/screenshot"] %}{% endif %}
+{% if "colorpicker" in modules %}{% set quick = quick + ["custom/colorpicker"] %}{% endif %}
+{% set status = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
+{% set session = [] %}
+{% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "bottom",
+	"height": 40,
+	"margin-bottom": {{ deco.gaps_out }},
+	"spacing": 6,
+	"reload_style_on_change": false,
+	{# One floating cluster in the middle, the screen edges left empty; quick actions sit beside the clock. #}
+	"modules-center": ["group/where", "clock", "group/quick", "group/status"{% if session %}, "group/session"{% endif %}],
+	"group/where": { "orientation": "inherit", "modules": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"] },
+	"group/quick": { "orientation": "inherit", "modules": {{ quick | tojson }} },
+	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
+	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
+	"clock": {
+		"format": "{:%H:%M}",
+		"tooltip-format": "<tt>{calendar}</tt>"
+	}
+}

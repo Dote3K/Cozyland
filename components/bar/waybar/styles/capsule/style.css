@@ -1,0 +1,62 @@
+@import url("file://{{ paths.unit }}/base.css");
+
+/* A dock-like cluster floating above the bottom edge; everything else stays wallpaper. */
+window#waybar {
+	background-color: transparent;
+	color: {{ colors.fg_muted }};
+}
+
+#where,
+#clock,
+#quick,
+#status,
+#session {
+	padding: 0 6px;
+	background-color: {{ colors.bg | rgba(0.94) }};
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	transition: border-color 0.2s ease;
+}
+
+#where:hover,
+#quick:hover,
+#status:hover,
+#session:hover {
+	border-color: {{ colors.overlay }};
+}
+
+#clock {
+	padding: 0 16px;
+	border-color: {{ colors.primary }};
+	color: {{ colors.fg }};
+	font-weight: bold;
+}
+
+#workspaces button {
+	padding: 0 6px;
+}
+
+#custom-menu,
+#custom-theme,
+#custom-wallpaper,
+#custom-clipboard,
+#custom-screenshot,
+#custom-colorpicker {
+	padding: 0 10px;
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size + 2 }}pt;
+	transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+#custom-menu:hover,
+#custom-theme:hover,
+#custom-wallpaper:hover,
+#custom-clipboard:hover,
+#custom-screenshot:hover,
+#custom-colorpicker:hover {
+	background-color: {{ colors.surface }};
+	color: {{ colors.primary }};
+}
+
+#custom-power {
+	color: {{ colors.error }};
+}
