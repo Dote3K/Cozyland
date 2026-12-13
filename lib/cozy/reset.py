@@ -10,6 +10,10 @@ from .paths import Paths
 def targets(paths: Paths) -> dict[str, tuple[Path, Path]]:
     user = paths.dots / "user"
     files = {f"hypr/{p.name}": (p, paths.hypr_config / p.name) for p in sorted((user / "hypr").glob("*.lua"))}
+    nvim = paths.hypr_config.parent / "nvim"
+    for p in sorted((user / "nvim").rglob("*.lua")):
+        rel = p.relative_to(user / "nvim")
+        files[f"nvim/{rel}"] = (p, nvim / rel)
     files["cozyland.toml"] = (user / "cozyland.toml", paths.user_config)
     return files
 

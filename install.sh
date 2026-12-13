@@ -101,6 +101,13 @@ else
 	say "installed Hyprland config templates in $hypr_dir"
 fi
 
+if [[ -e "$config_home/nvim" ]]; then
+	say "$config_home/nvim exists, leaving your Neovim config alone"
+else
+	cp -r "$repo/user/nvim" "$config_home/nvim"
+	say "installed a LazyVim config in $config_home/nvim"
+fi
+
 mkdir -p "$config_home/cozyland"
 if [[ ! -e "$config_home/cozyland/cozyland.toml" ]]; then
 	cp "$repo/user/cozyland.toml" "$config_home/cozyland/cozyland.toml"

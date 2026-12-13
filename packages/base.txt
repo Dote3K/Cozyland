@@ -55,3 +55,12 @@ python-gobject
 gtk4
 qt6ct
 ffmpeg
+# Neovim with LazyVim: the picker, git UI and treesitter parsers need these.
+neovim
+git
+lazygit
+tree-sitter-cli
+gcc
+ripgrep
+fd
+fzf
