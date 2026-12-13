@@ -105,6 +105,8 @@ mkdir -p "$config_home/cozyland"
 if [[ ! -e "$config_home/cozyland/cozyland.toml" ]]; then
 	cp "$repo/user/cozyland.toml" "$config_home/cozyland/cozyland.toml"
 	say "created $config_home/cozyland/cozyland.toml"
+	# A new config already has today's layout; migrations only fix configs written by older versions.
+	"$repo/bin/cozy" migrations mark-done >/dev/null
 fi
 
 "$repo/bin/cozy" apply
@@ -114,4 +116,4 @@ case ":$PATH:" in
 *":$bin_dir:"*) ;;
 *) warn "$bin_dir is not on PATH; add it to use the cozy command" ;;
 esac
-say "done. Run 'cozy doctor' to check the installation."
+say "done. Run 'cozy doctor' to check the installation and 'cozy update' to get new versions."
