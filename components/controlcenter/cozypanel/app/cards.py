@@ -29,6 +29,15 @@ def icon(text: str, *classes: str) -> Gtk.Label:
     return Gtk.Label(label=text, css_classes=["icon", *classes])
 
 
+def reveal(widget: Gtk.Widget, shown: bool) -> None:
+    # Fading keeps the widget's place, so the card and the panel keep their size.
+    widget.set_can_target(shown)
+    if shown:
+        widget.remove_css_class("faded")
+    else:
+        widget.add_css_class("faded")
+
+
 def label(text: str = "", *classes: str, xalign: float = 0.0, ellipsize: bool = True) -> Gtk.Label:
     widget = Gtk.Label(label=text, css_classes=list(classes), xalign=xalign)
     if ellipsize:
@@ -188,7 +197,7 @@ class Weather(Card):
         overlay.add_overlay(self.edit)
         self.widget.append(overlay)
 
-        self.stack = Gtk.Stack(vhomogeneous=False)
+        self.stack = Gtk.Stack(css_classes=["fades"])
         self.box.append(self.stack)
 
         now = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -210,7 +219,7 @@ class Weather(Card):
         self.message.set_wrap(True)
         self.stack.add_named(self.message, "message")
 
-        search = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.3))
+        search = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.3), valign=Gtk.Align.CENTER)
         self.entry = Gtk.SearchEntry(placeholder_text="Search a city", search_delay=400)
         self.entry.connect("search-changed", self.search)
         self.entry.connect("activate", lambda *_: self.pick_row(self.results.get_row_at_index(0)))
@@ -221,18 +230,20 @@ class Weather(Card):
         search.append(self.results)
         self.hint = label("", "dim", xalign=0.5)
         search.append(self.hint)
-        self.stack.add_named(search, "search")
+        # Like the player picker, the search lies over the card unmeasured, so results never make it taller.
+        self.search_view = Gtk.ScrolledWindow(child=search, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                              css_classes=["fades", "faded"], can_target=False)
+        overlay.add_overlay(self.search_view)
+        overlay.set_clip_overlay(self.search_view, True)
         self.found: list[dict] = []
         self.searching = False
         self.last: dict = {}
 
     def open_search(self) -> None:
         self.searching = True
-        # Fading only from the first edit on keeps the panel's opening frame still.
-        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.entry.set_text("")
         self.fill([], "Type a city name")
-        self.stack.set_visible_child_name("search")
+        self.show_search(True)
         self.edit.set_visible(False)
         self.entry.grab_focus()
 
@@ -242,9 +253,14 @@ class Weather(Card):
         self.searching = False
         self.fill([])
         self.entry.set_text("")
+        self.show_search(False)
         self.edit.set_visible(True)
         self.update(self.last)
         return True
+
+    def show_search(self, shown: bool) -> None:
+        reveal(self.search_view, shown)
+        reveal(self.stack, not shown)
 
     def search(self, entry: Gtk.SearchEntry) -> None:
         text = entry.get_text().strip()
@@ -513,14 +529,16 @@ class Media(Card):
             controls.append(widget)
         info.append(controls)
         self.body.append(info)
-        # The picker takes the player's place inside the card, so it never reaches past the panel
-        # (a popover would, and a click on it would count as a click outside).
-        self.pages = Gtk.Stack()
-        self.pages.add_named(self.body, "player")
+        # The picker covers the player inside the card: a popover could reach past the panel, where a click
+        # counts as outside, and as an overlay it is never measured, so the panel cannot grow with it.
+        self.pages = Gtk.Overlay(child=self.body)
+        self.body.add_css_class("fades")
         self.picker = Gtk.ListBox(css_classes=["player-picker"], selection_mode=Gtk.SelectionMode.NONE)
         self.picker.connect("row-activated", lambda _list, row: self.pick(row))
-        scroller = Gtk.ScrolledWindow(child=self.picker, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=large)
-        self.pages.add_named(scroller, "picker")
+        self.picker_view = Gtk.ScrolledWindow(child=self.picker, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                              css_classes=["fades", "faded"], can_target=False)
+        self.pages.add_overlay(self.picker_view)
+        self.pages.set_clip_overlay(self.picker_view, True)
         self.picking = False
         self.listed: list[str] = []
         self.empty = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, vexpand=large,
@@ -539,16 +557,19 @@ class Media(Card):
         if not self.ctx.players or len(self.ctx.players.candidates()) < 2:
             return
         self.picking = True
-        self.pages.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.fill_picker()
-        self.pages.set_visible_child_name("picker")
+        self.show_picker(True)
 
     def escape(self) -> bool:
         if not self.picking:
             return False
         self.picking = False
-        self.pages.set_visible_child_name("player")
+        self.show_picker(False)
         return True
+
+    def show_picker(self, shown: bool) -> None:
+        reveal(self.picker_view, shown)
+        reveal(self.body, not shown)
 
     def fill_picker(self) -> None:
         players = self.ctx.players

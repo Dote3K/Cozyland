@@ -197,6 +197,14 @@
 	min-height: 0;
 }
 
+.cozy-controlcenter .fades {
+	transition: opacity 150ms ease-out;
+}
+
+.cozy-controlcenter .faded {
+	opacity: 0;
+}
+
 .cozy-controlcenter .player-picker {
 	background: transparent;
 }
