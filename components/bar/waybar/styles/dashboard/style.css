@@ -1,0 +1,74 @@
+@import url("file://{{ paths.unit }}/base.css");
+
+/* Dense and labelled: blocks of related readings, each icon tinted by what it measures. */
+window#waybar {
+	background-color: {{ colors.bg_alt | rgba(0.96) }};
+	color: {{ colors.fg_muted }};
+	border-bottom: {{ deco.border_size }}px solid {{ colors.surface }};
+}
+
+#where,
+#load,
+#controls,
+#links,
+#session {
+	margin: 4px 3px;
+	padding: 0 4px;
+	background-color: {{ colors.surface | rgba(0.7) }};
+}
+
+#where {
+	margin-left: 6px;
+}
+
+#session {
+	margin-right: 6px;
+}
+
+#workspaces button {
+	padding: 0 5px;
+}
+
+#workspaces button.active {
+	background-color: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+}
+
+#cpu,
+#memory,
+#temperature,
+#disk,
+#idle_inhibitor,
+#backlight,
+#pulseaudio,
+#pulseaudio.mic,
+#mpris {
+	padding: 0 8px;
+}
+
+#cpu { color: {{ colors.secondary }}; }
+#memory { color: {{ colors.accent }}; }
+#temperature { color: {{ colors.success }}; }
+#temperature.critical { color: {{ colors.error }}; }
+#disk { color: {{ colors.info }}; }
+#backlight { color: {{ colors.warning }}; }
+#idle_inhibitor.activated { color: {{ colors.warning }}; }
+#pulseaudio.mic.source-muted { color: {{ colors.error }}; }
+
+#mpris {
+	margin: 4px 3px;
+	background-color: {{ colors.surface | rgba(0.7) }};
+	color: {{ colors.fg }};
+}
+
+#clock {
+	margin: 4px 3px;
+	padding: 0 14px;
+	background-color: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+	font-weight: bold;
+}
+
+#custom-power {
+	color: {{ colors.error }};
+}

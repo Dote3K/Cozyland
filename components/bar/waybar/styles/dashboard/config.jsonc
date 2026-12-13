@@ -1,0 +1,30 @@
+{% set links = ["group/tray", "tray#network" if "network" in modules else "network", "battery"] %}
+{% set session = [] %}
+{% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "{{ options.position }}",
+	"height": 32,
+	"spacing": 0,
+	"reload_style_on_change": false,
+	{# Everything at a glance: the machine's load, what is playing, and every control one scroll or click away. #}
+	"modules-left": ["group/where", "group/load"],
+	"modules-center": ["mpris", "clock#long"],
+	"modules-right": ["group/controls", "group/links"{% if session %}, "group/session"{% endif %}],
+	"group/where": { "orientation": "inherit", "modules": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"] },
+	"group/load": { "orientation": "inherit", "modules": ["cpu", "memory", "temperature", "disk"] },
+	"group/controls": { "orientation": "inherit", "modules": ["idle_inhibitor", "backlight", "pulseaudio", "pulseaudio#mic"] },
+	"group/links": { "orientation": "inherit", "modules": {{ links | tojson }} },
+	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
+	"pulseaudio": {
+		"format": "{icon} {volume}%",
+		"format-muted": "{{ icons.volume_muted }} mute",
+		"format-icons": { "default": ["{{ icons.volume_low }}", "{{ icons.volume_medium }}", "{{ icons.volume_high }}"] },
+		"tooltip-format": "{desc}",
+		"scroll-step": 5,
+		"on-click": "{{ cozy }} action audio.settings",
+		"on-click-right": "{{ cozy }} action audio.mute"
+	}
+}
