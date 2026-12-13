@@ -1,4 +1,4 @@
-{% set bottom = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] %}
+{% set bottom = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% if "notifications" in roles %}{% set bottom = bottom + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set bottom = bottom + ["custom/power"] %}{% endif %}
 {
@@ -24,6 +24,7 @@
 		"format-plugged": "{{ icons.plugged }}",
 		"format-full": "{{ icons.battery_full }}",
 		"tooltip-format": "{capacity}%  {timeTo}",
+		"on-click": "{{ cozy }} action controlcenter.toggle",
 		"format-icons": [
 			"{{ icons.battery_10 }}", "{{ icons.battery_20 }}", "{{ icons.battery_30 }}",
 			"{{ icons.battery_40 }}", "{{ icons.battery_50 }}", "{{ icons.battery_60 }}",

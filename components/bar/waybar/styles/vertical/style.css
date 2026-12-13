@@ -20,6 +20,7 @@ window#waybar {
 #network,
 #pulseaudio,
 #battery,
+#custom-controlcenter,
 #custom-notifications,
 #custom-power {
 	padding: 7px 0;

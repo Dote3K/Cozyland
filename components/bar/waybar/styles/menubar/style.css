@@ -36,6 +36,7 @@ window#waybar {
 
 #pulseaudio,
 #battery,
+#custom-controlcenter,
 #tray.network,
 #custom-notifications,
 #custom-tray-handle {

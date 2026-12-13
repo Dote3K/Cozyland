@@ -109,7 +109,8 @@
 			"{{ icons.battery_70 }}", "{{ icons.battery_80 }}", "{{ icons.battery_90 }}"
 		],
 		"states": { "warning": 25, "critical": 10 },
-		"tooltip-format": "{timeTo}"
+		"tooltip-format": "{timeTo}",
+		"on-click": "{{ cozy }} action controlcenter.toggle"
 	},
 	"custom/notifications": {
 		"exec": "swaync-client -swb",
@@ -183,6 +184,7 @@
 		"on-click": "{{ cozy }} action audio.mic_mute"
 	},
 	{# Quick actions: one click for things otherwise behind a menu or keybind. #}
+	"custom/controlcenter": { "format": "{{ icons.tune }}", "tooltip-format": "Control center", "on-click": "{{ cozy }} action controlcenter.toggle" },
 	"custom/menu": { "format": "{{ icons.menu }}", "tooltip-format": "Cozyland menu", "on-click": "{{ cozy }} action menu.open" },
 	"custom/theme": { "format": "{{ icons.palette }}", "tooltip-format": "Theme", "on-click": "{{ cozy }} action menu.theme" },
 	"custom/wallpaper": {
