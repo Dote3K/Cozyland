@@ -12,7 +12,8 @@ Item {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: Math.min(width / 2, greeter.rounding * 2)
+        // Always round, like a face on a login screen, whatever the theme's corners.
+        radius: width / 2
         color: "{{ colors.surface | hex }}"
         border.color: "{{ colors.border_inactive | hex }}"
         border.width: greeter.border
