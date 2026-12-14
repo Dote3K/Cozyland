@@ -3,7 +3,7 @@
 	font-family: "{{ font.mono }}";
 	font-size: {{ font.size }}pt;
 	border: none;
-	border-radius: {{ deco.rounding }}px;
+	border-radius: 0;
 	min-height: 0;
 	box-shadow: none;
 	text-shadow: none;

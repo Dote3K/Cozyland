@@ -12,7 +12,7 @@ window#waybar {
 #status,
 #session {
 	padding: 0 6px;
-	background-color: {{ colors.bg | rgba(0.94 * deco.panel_opacity) }};
+	background-color: {{ colors.bg | rgba(0.94) }};
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	transition: border-color 0.2s ease;
 }

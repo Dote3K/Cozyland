@@ -2,7 +2,7 @@
 
 /* Dense and labelled: blocks of related readings, each icon tinted by what it measures. */
 window#waybar {
-	background-color: {{ colors.bg_alt | rgba(0.96 * deco.panel_opacity) }};
+	background-color: {{ colors.bg_alt | rgba(0.96) }};
 	color: {{ colors.fg_muted }};
 	border-bottom: {{ deco.border_size }}px solid {{ colors.surface }};
 }
