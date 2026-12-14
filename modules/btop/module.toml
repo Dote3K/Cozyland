@@ -1,0 +1,12 @@
+default = true
+packages = ["btop"]
+
+[[link]]
+file = "{{ paths.config_home }}/btop/themes/cozy.theme"
+source = "{{ paths.unit }}/cozy.theme"
+
+# btop keeps the last color_theme it reads and rewrites its config itself, so cozy swaps that one line.
+[[inject]]
+file = "{{ paths.config_home }}/btop/btop.conf"
+line = 'color_theme = "{{ paths.config_home }}/btop/themes/cozy.theme"'
+replaces = '^color_theme\s*='
