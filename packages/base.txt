@@ -2,6 +2,9 @@
 hyprland
 uwsm
 sddm
+# Video backgrounds on the login screen.
+qt6-multimedia
+qt6-multimedia-ffmpeg
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 qt6-wayland

@@ -9,7 +9,7 @@ Installs cozyland for the current user:
   - installs missing base packages with pacman (asks first)
   - links ~/.local/share/cozyland to this repo and ~/.local/bin/cozy to the CLI
   - copies the user config templates (existing files are backed up on first install)
-  - runs cozy apply and downloads the theme's wallpapers
+  - runs cozy apply, downloads the theme's wallpapers and sets up the SDDM login screen (sudo once)
 
   --yes          answer yes to every question
   --no-packages  skip package installation
@@ -118,6 +118,9 @@ fi
 
 "$repo/bin/cozy" apply
 "$repo/bin/cozy" wallpaper fetch || warn "could not download wallpapers; run 'cozy wallpaper fetch' later"
+if command -v sddm >/dev/null; then
+	"$repo/bin/cozy" sddm setup $($assume_yes && echo --yes) || warn "the login screen is not set up; run 'cozy sddm setup' later"
+fi
 
 case ":$PATH:" in
 *":$bin_dir:"*) ;;
