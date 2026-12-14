@@ -67,7 +67,9 @@ def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     config = load_user_config(paths.user_config)
     warnings: list[str] = []
     tokens = current_tokens(paths, config, warnings)
-    selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
+    # A theme suggests styles that suit it; a style the user picked always wins.
+    suggested = load_theme(paths, config.theme).get("meta", {}).get("recommended_styles", {})
+    selected = units.components(paths, config.components, warnings, suggested) + units.modules(paths, config.modules, warnings)
     selected = units.drop_conflicts(selected, warnings)
     selected = units.drop_uninstalled(selected, warnings, check_packages)
     selected = units.drop_unmet(selected, warnings)

@@ -42,6 +42,17 @@ class UnitsTest(unittest.TestCase):
         self.assertEqual((bar.style, bar.options["position"]), ("minimal", "top"))
         self.assertEqual(len(warnings), 2)
 
+    def test_a_theme_suggests_a_style_the_user_did_not_pick(self) -> None:
+        self.write("components/bar/waybar/styles/islands/style.css", "")
+        warnings: list[str] = []
+        (bar,) = units.components(self.paths, {}, warnings, {"bar": "islands"})
+        self.assertEqual(bar.style, "islands")
+        (bar,) = units.components(self.paths, {"bar": {"style": "minimal"}}, warnings, {"bar": "islands"})
+        self.assertEqual(bar.style, "minimal")
+        (bar,) = units.components(self.paths, {}, warnings, {"bar": "gone"})
+        self.assertEqual(bar.style, "minimal")
+        self.assertEqual(warnings, [])
+
     def test_disable_component_and_module(self) -> None:
         warnings: list[str] = []
         self.assertEqual(units.components(self.paths, {"bar": {"impl": "none"}}, warnings), [])

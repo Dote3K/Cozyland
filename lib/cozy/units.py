@@ -64,7 +64,8 @@ def _find_dirs(paths: Paths, *parts: str) -> dict[str, Path]:
     return found
 
 
-def components(paths: Paths, config: dict[str, Any], warnings: list[str]) -> list[Unit]:
+def components(paths: Paths, config: dict[str, Any], warnings: list[str],
+               suggested: dict[str, str] | None = None) -> list[Unit]:
     units = []
     for role, role_dir in _find_dirs(paths, "components").items():
         role_meta = read_toml(role_dir / "role.toml") if (role_dir / "role.toml").exists() else {}
@@ -78,8 +79,12 @@ def components(paths: Paths, config: dict[str, Any], warnings: list[str]) -> lis
             continue
         impl_dir = impls[impl]
         manifest = read_toml(impl_dir / "impl.toml")
-        style = choice.get("style", manifest.get("default_style"))
         styles = impl_dir / "styles"
+        hint = (suggested or {}).get(role)
+        if "style" not in choice and hint and (styles / hint).is_dir():
+            style = hint
+        else:
+            style = choice.get("style", manifest.get("default_style"))
         if styles.is_dir() and not (styles / str(style)).is_dir():
             fallback = manifest.get("default_style")
             warnings.append(f"{role}: unknown style {style!r}, using {fallback!r}")
