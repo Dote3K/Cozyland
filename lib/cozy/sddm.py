@@ -63,7 +63,7 @@ def setup(paths: Paths, assume_yes: bool = False) -> list[str]:
     if steps:
         if not sys.stdin.isatty():
             raise CozyError("the login screen needs sudo once; run in a terminal: cozy sddm setup")
-        print("cozy: the login screen needs these root changes once:")
+        print("cozy: setting up the login screen needs root once; cozy runs this with sudo (enter your password):")
         for step in steps:
             print(f"    {step}")
         script = " && ".join(steps)
