@@ -1,6 +1,7 @@
 [meta]
 name = "Rosé Pine"
-recommended_styles = { bar = "minimal", launcher = "minimal" }
+# Dreamy glass: frosted see-through panels, a thin glowing border, slow gentle motion.
+recommended_styles = { bar = "capsule", launcher = "spotlight", controlcenter = "dashboard", lock = "minimal", login = "minimal", powermenu = "fullscreen" }
 
 [colors]
 bg = "#191724"
@@ -26,14 +27,23 @@ ansi = [
 ]
 
 [deco]
-border_size = 2
-rounding = 0
-gaps_in = 5
-gaps_out = 10
-active_opacity = 1.0
-inactive_opacity = 0.95
+border_size = 1
+rounding = 16
+gaps_in = 8
+gaps_out = 18
+active_opacity = 0.92
+inactive_opacity = 0.82
 blur = true
 shadow = true
+border_style = "gradient"
+border_angle = 135
+blur_size = 10
+blur_passes = 4
+shadow_range = 28
+shadow_color = "#c4a7e7"
+shadow_opacity = 0.22
+panel_opacity = 0.72
+animation = "gentle"
 
 [font]
 ui = "Inter"

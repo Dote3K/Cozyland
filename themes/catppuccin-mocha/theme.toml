@@ -1,6 +1,7 @@
 [meta]
 name = "Catppuccin Mocha"
-recommended_styles = { bar = "minimal", launcher = "minimal" }
+# Soft and playful: round pastel islands, a slowly turning border, bouncy motion.
+recommended_styles = { bar = "islands", launcher = "launchpad", controlcenter = "tiles", lock = "stacked", login = "card", osd = "slim" }
 
 [colors]
 bg = "#1e1e2e"
@@ -18,7 +19,7 @@ warning = "#f9e2af"
 success = "#a6e3a1"
 info = "#74c7ec"
 selection = "#45475a"
-border_active = ["#cba6f7", "#89b4fa"]
+border_active = ["#cba6f7", "#f5c2e7", "#89b4fa"]
 border_inactive = "#45475a"
 ansi = [
   "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
@@ -27,13 +28,22 @@ ansi = [
 
 [deco]
 border_size = 2
-rounding = 0
-gaps_in = 5
-gaps_out = 10
-active_opacity = 1.0
-inactive_opacity = 0.95
+rounding = 12
+gaps_in = 6
+gaps_out = 14
+active_opacity = 0.97
+inactive_opacity = 0.9
 blur = true
 shadow = true
+border_style = "animated"
+border_angle = 45
+blur_size = 8
+blur_passes = 3
+shadow_range = 20
+shadow_opacity = 0.5
+panel_opacity = 0.88
+animation = "bouncy"
+shader = "vibrance"
 
 [font]
 ui = "Inter"
