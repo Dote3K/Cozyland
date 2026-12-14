@@ -1,7 +1,6 @@
 [meta]
 name = "Gruvbox Dark"
-# Retro and solid: thick flat borders, hard offset shadows, no glass, quick motion.
-recommended_styles = { bar = "taskbar", launcher = "sidebar", notifications = "panel", lock = "side", login = "side", powermenu = "icons" }
+recommended_styles = { bar = "minimal", launcher = "minimal" }
 
 [colors]
 bg = "#282828"
@@ -29,20 +28,16 @@ ansi = [
 ]
 
 [deco]
-border_size = 3
-rounding = 2
+# Retro and solid: nearly square, flat opaque surfaces, one warm border color, no glass, quick motion.
+border_size = 2
+rounding = 3
 gaps_in = 4
 gaps_out = 8
 active_opacity = 1.0
 inactive_opacity = 1.0
 blur = false
-shadow = true
+shadow = false
 border_style = "solid"
-shadow_range = 1
-shadow_offset = [6, 6]
-shadow_sharp = true
-shadow_opacity = 0.9
-panel_opacity = 1.0
 animation = "snappy"
 
 [font]
