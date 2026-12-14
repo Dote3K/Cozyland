@@ -18,6 +18,10 @@
 	border: {{ deco.border_size }}px solid {{ ui.border_active }};
 	border-radius: {{ deco.rounding }}px;
 	padding: 0.9em;
+{%- if deco.blur and deco.panel_opacity < 1 %}
+	/* GTK4 hands this region to the compositor to frost; Hyprland's layer rules cannot blur a GTK4 surface. */
+	backdrop-filter: blur(20px);
+{% endif %}
 }
 
 .card {

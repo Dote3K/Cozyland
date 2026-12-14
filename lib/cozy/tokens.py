@@ -27,9 +27,8 @@ DECO_DEFAULTS: dict[str, Any] = {
     "border_angle": 45,
     "blur_size": 6,
     "blur_passes": 3,
+    "blur_style": "kawase",
     "shadow_range": 12,
-    "shadow_offset": [0, 0],
-    "shadow_sharp": False,
     "shadow_opacity": 0.6,
     "panel_opacity": 1.0,
     "animation": "smooth",
@@ -38,6 +37,8 @@ DECO_DEFAULTS: dict[str, Any] = {
 CHOICES = {
     "border_style": ("solid", "gradient", "animated"),
     "animation": ("smooth", "snappy", "bouncy", "gentle"),
+    # Hyprland's blur variants that stay still; the animated ones cost GPU all the time.
+    "blur_style": ("kawase", "frost", "acrylic", "haze"),
 }
 
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")

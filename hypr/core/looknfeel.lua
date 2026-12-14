@@ -25,16 +25,14 @@ hl.config({
 		shadow = {
 			enabled = d.shadow,
 			range = d.shadow_range,
-			-- A sharp shadow is a hard offset block, like old desktop windows.
-			render_power = d.shadow_sharp and 1 or 3,
-			sharp = d.shadow_sharp,
-			offset = { d.shadow_offset[1], d.shadow_offset[2] },
+			render_power = 3,
 			color = Cozy.rgba(d.shadow_color, d.shadow_opacity),
 		},
 		blur = {
 			enabled = d.blur,
 			size = d.blur_size,
 			passes = d.blur_passes,
+			variant = d.blur_style,
 			vibrancy = 0.17,
 			ignore_opacity = true,
 		},
@@ -55,7 +53,7 @@ hl.curve("cozyLinear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("cozyAlmostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("cozyQuick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 hl.curve("cozySpring", { type = "spring", mass = 1, stiffness = 238, damping = 24 })
-hl.curve("cozyBounce", { type = "spring", mass = 1, stiffness = 180, damping = 12 })
+hl.curve("cozyBounce", { type = "spring", mass = 1, stiffness = 200, damping = 17 })
 
 -- Each theme picks how the desktop moves; every preset keeps the same leaves so nothing is left at Hyprland's default.
 local presets = {
@@ -77,23 +75,25 @@ local presets = {
 		layersOut = { speed = 1, bezier = "cozyLinear", style = "fade" },
 		workspaces = { speed = 1.5, bezier = "cozyQuick", style = "slide" },
 	},
+	-- Springs that settle with one small overshoot; a lower damping reads as wobble rather than bounce.
 	bouncy = {
 		windows = { speed = 5, spring = "cozyBounce" },
-		windowsIn = { speed = 5, spring = "cozyBounce", style = "popin 70%" },
-		windowsOut = { speed = 2, bezier = "cozyLinear", style = "popin 80%" },
+		windowsIn = { speed = 5, spring = "cozyBounce", style = "popin 80%" },
+		windowsOut = { speed = 2, bezier = "cozyOut", style = "popin 85%" },
 		fade = { speed = 3, bezier = "cozyQuick" },
-		layersIn = { speed = 4, spring = "cozyBounce", style = "popin 85%" },
-		layersOut = { speed = 1.5, bezier = "cozyLinear", style = "fade" },
-		workspaces = { speed = 4, spring = "cozyBounce", style = "slidefade 15%" },
+		layersIn = { speed = 4, spring = "cozyBounce", style = "popin 90%" },
+		layersOut = { speed = 2, bezier = "cozyOut", style = "fade" },
+		workspaces = { speed = 4, spring = "cozySpring", style = "slide" },
 	},
+	-- Long ease-out tails without a slide across the screen: calm, and never a stutter on a big monitor.
 	gentle = {
-		windows = { speed = 6, bezier = "cozyOut" },
-		windowsIn = { speed = 6, bezier = "cozyOut", style = "slide bottom" },
-		windowsOut = { speed = 3, bezier = "cozyOut", style = "popin 95%" },
-		fade = { speed = 6, bezier = "cozyOut" },
-		layersIn = { speed = 5, bezier = "cozyOut", style = "fade" },
-		layersOut = { speed = 3, bezier = "cozyOut", style = "fade" },
-		workspaces = { speed = 5, bezier = "cozyOut", style = "slidefadevert 20%" },
+		windows = { speed = 5, bezier = "cozyOut" },
+		windowsIn = { speed = 4.5, bezier = "cozyOut", style = "popin 92%" },
+		windowsOut = { speed = 2.5, bezier = "cozyOut", style = "popin 92%" },
+		fade = { speed = 4, bezier = "cozyOut" },
+		layersIn = { speed = 4, bezier = "cozyOut", style = "fade" },
+		layersOut = { speed = 2.5, bezier = "cozyOut", style = "fade" },
+		workspaces = { speed = 4, bezier = "cozyOut", style = "slidefade 8%" },
 	},
 }
 
@@ -109,7 +109,8 @@ end
 
 -- Translucent themes frost what is behind their bars and panels; the alpha floor keeps clear margins unblurred.
 if d.blur and d.panel_opacity < 1 then
-	for _, namespace in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-notification-window", "swayosd", "cozy-controlcenter", "cozy-controlcenter-center" }) do
+	-- GTK4 surfaces (the control center) ask for blur themselves through CSS backdrop-filter, which overrides any layer rule.
+	for _, namespace in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-notification-window", "swayosd" }) do
 		hl.layer_rule({ name = "cozy-frost-" .. namespace, match = { namespace = "^" .. namespace .. "$" }, blur = true, ignore_alpha = 0.2 })
 	end
 end
