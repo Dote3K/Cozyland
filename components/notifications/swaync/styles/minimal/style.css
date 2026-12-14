@@ -2,7 +2,7 @@
 @import url("file:///etc/xdg/swaync/style.css");
 
 :root {
-	--cc-bg: {{ colors.bg | rgba(0.96) }};
+	--cc-bg: {{ colors.bg | rgba(0.96 * deco.panel_opacity) }};
 	--noti-border-color: {{ colors.surface }};
 	--noti-bg: {{ colors.bg | rgb }};
 	--noti-bg-alpha: 0.96;

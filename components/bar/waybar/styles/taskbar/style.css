@@ -2,7 +2,7 @@
 
 /* A bottom taskbar: workspaces on the left, open apps as icons in the middle, status and a two-line clock on the right. */
 window#waybar {
-	background-color: {{ colors.bg | rgba(0.95) }};
+	background-color: {{ colors.bg | rgba(0.95 * deco.panel_opacity) }};
 	color: {{ colors.fg_muted }};
 	border-top: {{ deco.border_size }}px solid {{ colors.surface }};
 }

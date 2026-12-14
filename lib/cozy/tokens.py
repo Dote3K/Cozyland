@@ -21,6 +21,25 @@ REQUIRED = {
     "gtk": ("scheme", "theme", "icons", "cursor", "cursor_size"),
 }
 
+# A theme's character beyond its colors. Optional, so older and imported themes keep the reference look.
+DECO_DEFAULTS: dict[str, Any] = {
+    "border_style": "gradient",
+    "border_angle": 45,
+    "blur_size": 6,
+    "blur_passes": 3,
+    "shadow_range": 12,
+    "shadow_offset": [0, 0],
+    "shadow_sharp": False,
+    "shadow_opacity": 0.6,
+    "panel_opacity": 1.0,
+    "animation": "smooth",
+    "shader": "none",
+}
+CHOICES = {
+    "border_style": ("solid", "gradient", "animated"),
+    "animation": ("smooth", "snappy", "bouncy", "gentle"),
+}
+
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -54,10 +73,16 @@ def validate(tokens: dict[str, Any]) -> None:
         if key not in tokens.get(ns, {})
     ]
     problems += _check_colors(tokens.get("colors", {}))
+    deco = tokens.get("deco", {})
+    for key, allowed in CHOICES.items():
+        if key in deco and deco[key] not in allowed:
+            problems.append(f"deco.{key} must be one of {', '.join(allowed)}, got {deco[key]!r}")
+    if "panel_opacity" in deco and not 0 < deco["panel_opacity"] <= 1:
+        problems.append("deco.panel_opacity must be above 0 and at most 1")
+    if "shadow_color" in deco and not (isinstance(deco["shadow_color"], str) and HEX.match(deco["shadow_color"])):
+        problems.append("deco.shadow_color must be #rrggbb")
     if problems:
         raise CozyError("invalid theme tokens:\n" + "\n".join(f"  {p}" for p in problems))
-
-
 
 
 def resolve_tokens(theme: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
@@ -66,8 +91,10 @@ def resolve_tokens(theme: dict[str, Any], overrides: dict[str, Any]) -> dict[str
         raise CozyError(f"[vars] has unknown sections: {', '.join(unknown)} (allowed: {', '.join(NAMESPACES)})")
     tokens = {ns: dict(theme.get(ns, {})) for ns in NAMESPACES}
     tokens = deep_merge(tokens, overrides)
+    tokens["deco"] = {**DECO_DEFAULTS, **tokens["deco"]}
     validate(tokens)
     scheme.derive(tokens["colors"])
+    tokens["deco"].setdefault("shadow_color", tokens["colors"]["bg_alt"])
     return tokens
 
 

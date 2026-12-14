@@ -14,13 +14,15 @@
 }
 
 .panel {
-	background-color: {{ colors.bg | rgba(0.97) }};
+	background-color: {{ colors.bg | rgba(0.97 * deco.panel_opacity) }};
 	border: {{ deco.border_size }}px solid {{ ui.border_active }};
+	border-radius: {{ deco.rounding }}px;
 	padding: 0.9em;
 }
 
 .card {
 	background-color: {{ colors.surface | rgba(0.55) }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	padding: 0.75em;
 }
 
@@ -298,7 +300,7 @@
 }
 
 .cozy-controlcenter entry {
-	border-radius: 0;
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 	border: 1px solid {{ colors.border_inactive }};
 	background-color: {{ colors.overlay | rgba(0.45) }};
 	color: {{ colors.fg }};

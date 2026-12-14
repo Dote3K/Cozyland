@@ -24,7 +24,7 @@ imagebox {
 }
 
 inputbar {
-	background-color: {{ colors.bg | rgba(0.88) }};
+	background-color: {{ colors.bg | rgba(0.88 * deco.panel_opacity) }};
 }
 
 listbox {

@@ -2,7 +2,7 @@
 
 /* A flat menu bar: the app name in bold, quiet icons, the date spelled out. */
 window#waybar {
-	background-color: {{ colors.bg | rgba(0.88) }};
+	background-color: {{ colors.bg | rgba(0.88 * deco.panel_opacity) }};
 	color: {{ colors.fg }};
 	border-bottom: 1px solid {{ colors.surface }};
 }

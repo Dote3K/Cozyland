@@ -28,6 +28,18 @@ class TokensTest(unittest.TestCase):
         with self.assertRaisesRegex(CozyError, "colors.bg must be #rrggbb"):
             resolve_tokens(THEME, {"colors": {"bg": "red"}})
 
+    def test_character_tokens_default_to_the_reference_look(self) -> None:
+        deco = resolve_tokens(THEME, {})["deco"]
+        self.assertEqual((deco["border_style"], deco["animation"], deco["shader"], deco["panel_opacity"]),
+                         ("gradient", "smooth", "none", 1.0))
+        self.assertEqual(deco["shadow_color"], THEME["colors"]["bg_alt"])
+
+    def test_rejects_unknown_character_choices(self) -> None:
+        with self.assertRaisesRegex(CozyError, "deco.border_style must be one of"):
+            resolve_tokens(THEME, {"deco": {"border_style": "dotted"}})
+        with self.assertRaisesRegex(CozyError, "deco.panel_opacity"):
+            resolve_tokens(THEME, {"deco": {"panel_opacity": 0}})
+
     def test_reports_missing_tokens(self) -> None:
         theme = {ns: dict(v) for ns, v in THEME.items() if isinstance(v, dict)}
         del theme["colors"]["primary"]

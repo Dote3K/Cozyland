@@ -15,7 +15,7 @@ window#waybar {
 #session {
 	padding: 0 4px;
 	margin: 2px 0;
-	background-color: {{ colors.bg | rgba(0.92) }};
+	background-color: {{ colors.bg | rgba(0.92 * deco.panel_opacity) }};
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	border-radius: {{ deco.rounding }}px;
 	transition: border-color 0.2s ease, background-color 0.2s ease;

@@ -1,7 +1,7 @@
 @import url("file://{{ paths.unit }}/base.css");
 
 window#waybar {
-	background-color: {{ colors.bg | rgba(0.92) }};
+	background-color: {{ colors.bg | rgba(0.92 * deco.panel_opacity) }};
 	color: {{ colors.fg_muted }};
 	transition: background-color 0.3s ease;
 }

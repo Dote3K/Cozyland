@@ -2,7 +2,7 @@
 
 /* A slim bar on the left: gives back vertical space on 16:9 laptop screens. */
 window#waybar {
-	background-color: {{ colors.bg | rgba(0.92) }};
+	background-color: {{ colors.bg | rgba(0.92 * deco.panel_opacity) }};
 	color: {{ colors.fg_muted }};
 	border-right: {{ deco.border_size }}px solid {{ colors.surface }};
 }
