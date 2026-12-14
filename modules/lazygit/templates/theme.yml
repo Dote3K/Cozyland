@@ -1,0 +1,16 @@
+gui:
+  border: single
+  nerdFontsVersion: "3"
+  theme:
+    activeBorderColor: ["{{ colors.primary }}", bold]
+    inactiveBorderColor: ["{{ colors.border_inactive }}"]
+    searchingActiveBorderColor: ["{{ colors.warning }}", bold]
+    optionsTextColor: ["{{ colors.primary }}"]
+    selectedLineBgColor: ["{{ colors.selection }}"]
+    inactiveViewSelectedLineBgColor: ["{{ colors.surface }}"]
+    cherryPickedCommitFgColor: ["{{ colors.primary }}"]
+    cherryPickedCommitBgColor: ["{{ colors.overlay }}"]
+    markedBaseCommitFgColor: ["{{ colors.accent }}"]
+    markedBaseCommitBgColor: ["{{ colors.overlay }}"]
+    unstagedChangesColor: ["{{ colors.error }}"]
+    defaultFgColor: ["{{ colors.fg }}"]

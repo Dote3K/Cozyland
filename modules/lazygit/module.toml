@@ -1,0 +1,7 @@
+default = true
+packages = ["lazygit", "fish"]
+
+# lazygit merges the files in LG_CONFIG_FILE in order; the user's own config comes last and wins.
+[[link]]
+file = "{{ paths.data_home }}/fish/vendor_conf.d/cozy-lazygit.fish"
+source = "{{ paths.unit }}/lazygit.fish"
