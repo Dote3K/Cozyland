@@ -1,0 +1,7 @@
+default = true
+packages = ["yazi", "fish"]
+
+# yazi's default theme is drawn in the terminal's 16 colors, so it already follows the cozy theme.
+[[link]]
+file = "{{ paths.data_home }}/fish/vendor_conf.d/cozy-yazi.fish"
+source = "{{ paths.unit }}/yazi.fish"
