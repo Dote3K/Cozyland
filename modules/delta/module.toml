@@ -1,0 +1,7 @@
+default = true
+packages = ["git-delta", "git"]
+
+# git reads an include from the user's config; one line, so their own settings stay theirs.
+[[inject]]
+file = "~/.gitconfig"
+line = "[include] path = {{ paths.unit }}/delta.gitconfig"

@@ -1,0 +1,23 @@
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[merge]
+	conflictStyle = zdiff3
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = ansi
+	file-style = "{{ colors.primary }}" bold
+	file-decoration-style = "{{ colors.border_inactive }}" ul
+	hunk-header-style = "{{ colors.fg_muted }}"
+	hunk-header-decoration-style = none
+	minus-style = syntax "{{ colors.error | mix(colors.bg, 0.8) }}"
+	minus-emph-style = syntax "{{ colors.error | mix(colors.bg, 0.6) }}"
+	plus-style = syntax "{{ colors.success | mix(colors.bg, 0.8) }}"
+	plus-emph-style = syntax "{{ colors.success | mix(colors.bg, 0.6) }}"
+	line-numbers-minus-style = "{{ colors.error }}"
+	line-numbers-plus-style = "{{ colors.success }}"
+	line-numbers-zero-style = "{{ colors.fg_subtle }}"
+	line-numbers-left-style = "{{ colors.border_inactive }}"
+	line-numbers-right-style = "{{ colors.border_inactive }}"
