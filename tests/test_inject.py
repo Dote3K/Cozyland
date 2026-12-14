@@ -35,6 +35,17 @@ class InjectTest(unittest.TestCase):
         self.assertEqual(self.file.read_text(), f"{MARKER}\ninclude b\n")
 
 
+    def test_replaces_a_setting_in_place(self) -> None:
+        self.file.parent.mkdir()
+        self.file.write_text('a = 1\ncolor_theme = "Default"\nb = 2\n')
+        self.assertTrue(ensure_line(self.file, 'color_theme = "cozy"', self.touched, replaces=r"color_theme\s*="))
+        self.assertEqual(self.file.read_text().splitlines(), ["a = 1", MARKER, 'color_theme = "cozy"', "b = 2"])
+        self.assertFalse(ensure_line(self.file, 'color_theme = "cozy"', self.touched, replaces=r"color_theme\s*="))
+        # An app rewriting its config loses the marker but keeps cozy's value: nothing to do, no new backup.
+        self.file.write_text('a = 1\ncolor_theme = "cozy"\n')
+        self.assertFalse(ensure_line(self.file, 'color_theme = "cozy"', self.touched, replaces=r"color_theme\s*="))
+        self.assertEqual(len(list(self.file.parent.glob("kitty.conf.bak.*"))), 1)
+
     def test_custom_comment_marker(self) -> None:
         ensure_line(self.file, '@import url("a.css");', self.touched, "/* cozy */")
         ensure_line(self.file, '@import url("b.css");', self.touched, "/* cozy */")
