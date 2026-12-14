@@ -1,0 +1,7 @@
+default = true
+packages = ["fzf", "fish"]
+
+# fish reads vendor conf files from the user's data dir, so config.fish stays untouched.
+[[link]]
+file = "{{ paths.data_home }}/fish/vendor_conf.d/cozy-fzf.fish"
+source = "{{ paths.unit }}/fzf.fish"
