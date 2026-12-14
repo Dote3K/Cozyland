@@ -69,3 +69,9 @@ gcc
 ripgrep
 fd
 fzf
+# Terminal: fuzzy history and file search, smart cd, a file manager, readable diffs, themed by cozy.
+fish
+bat
+zoxide
+yazi
+git-delta
