@@ -1,0 +1,6 @@
+default = true
+packages = ["bat"]
+
+[[link]]
+file = "{{ paths.data_home }}/fish/vendor_conf.d/cozy-bat.fish"
+source = "{{ paths.unit }}/bat.fish"
