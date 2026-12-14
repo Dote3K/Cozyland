@@ -9,7 +9,7 @@ from .tokens import resolve_tokens
 
 PINNED = re.compile(r"/[0-9a-f]{40}/")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
-IMAGE = re.compile(r"\.(png|jpe?g|webp)$")
+IMAGE = re.compile(r"\.(png|jpe?g|webp|gif|mp4|webm|mkv|mov)$")
 
 
 def check(theme: dict[str, Any], shipped: bool = True) -> list[str]:

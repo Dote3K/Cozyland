@@ -9,12 +9,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, state
+from . import CozyError, state, stills
 from .apply import load_theme
 from .config import load_user_config
 from .paths import Paths
 
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 
 def pictures_dir() -> Path:
@@ -71,24 +70,38 @@ def images(theme_name: str) -> list[Path]:
     folder = theme_dir(theme_name)
     if not folder.is_dir():
         return []
-    return sorted(p for p in folder.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
+    return sorted(p for p in folder.iterdir() if p.suffix.lower() in stills.WALLPAPER_SUFFIXES)
 
 
-def _set_command(paths: Paths) -> str:
+def _command(paths: Paths, image: Path) -> str:
     actions_file = paths.build / "actions.json"
     actions = json.loads(actions_file.read_text()) if actions_file.exists() else {}
     if "wallpaper.set" not in actions:
         raise CozyError("no wallpaper component is active")
-    return actions["wallpaper.set"]
+    if not stills.is_video(image):
+        return actions["wallpaper.set"].replace("{path}", shlex.quote(str(image)))
+    if "wallpaper.video" not in actions:
+        raise CozyError("the wallpaper component cannot play videos")
+    if not shutil.which("mpvpaper"):
+        raise CozyError("video wallpapers need mpvpaper; install: sudo pacman -S mpvpaper")
+    # The still fades in with the usual transition, so the screen is never empty while mpv starts.
+    still = actions["wallpaper.set"].replace("{path}", shlex.quote(str(stills.still(image, paths.cache))))
+    return f"{still}; {actions['wallpaper.video'].replace('{path}', shlex.quote(str(image)))}"
+
+
+def _link(paths: Paths, name: str, target: Path) -> None:
+    link = paths.state / name
+    staging = paths.state / f".{name}.next"
+    staging.unlink(missing_ok=True)
+    staging.symlink_to(target)
+    staging.replace(link)
 
 
 def _link_current(paths: Paths, image: Path) -> None:
-    # Stable path for apps that cannot follow the wallpaper themselves, such as hyprlock.
-    link = paths.state / "wallpaper"
-    staging = paths.state / ".wallpaper.next"
-    staging.unlink(missing_ok=True)
-    staging.symlink_to(image)
-    staging.replace(link)
+    # Stable paths for apps that cannot follow the wallpaper themselves: hyprlock wants a still picture,
+    # the login screen can play the original.
+    _link(paths, "wallpaper", stills.still(image, paths.cache))
+    _link(paths, "wallpaper-source", image)
 
 
 def _recolor(paths: Paths) -> None:
@@ -101,7 +114,7 @@ def _recolor(paths: Paths) -> None:
 
 
 def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None:
-    command = _set_command(paths).replace("{path}", shlex.quote(str(image)))
+    command = _command(paths, image)
     # Right after login the daemon may still be starting.
     for _ in range(attempts):
         if subprocess.run(command, shell=True, capture_output=True).returncode == 0:

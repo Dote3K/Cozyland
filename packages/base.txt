@@ -75,3 +75,5 @@ bat
 zoxide
 yazi
 git-delta
+# Video wallpapers; GIFs play through awww.
+mpvpaper

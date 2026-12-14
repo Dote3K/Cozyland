@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, autostart, build, hypr, inject, services, units
+from . import CozyError, autostart, build, hypr, inject, services, stills, units
 from .color import roles, scheme
 from .config import load_user_config, read_toml
 from .luaser import to_lua_module
@@ -50,7 +50,8 @@ def _recolor(paths: Paths, theme: dict[str, Any], config, warnings: list[str]) -
         return theme
     shade = theme.get("gtk", {}).get("scheme", "dark")
     try:
-        colors = scheme.wallpaper_colors(Path(saved), config.palette, theme["colors"], shade, paths.cache / "palette")
+        image = stills.still(Path(saved), paths.cache)
+        colors = scheme.wallpaper_colors(image, config.palette, theme["colors"], shade, paths.cache / "palette")
     except CozyError as err:
         warnings.append(f"{err}; using the theme's colors")
         return theme

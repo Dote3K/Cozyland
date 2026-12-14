@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import modes, wallpaper
+from . import CozyError, modes, stills, wallpaper
 from .actions import load as load_actions
 from .apply import load_icons
 from .config import load_user_config
@@ -139,7 +139,14 @@ class Menu:
 
     def wallpapers(self) -> list[Item]:
         theme = load_user_config(self.paths.user_config).theme
-        return [Item(p.stem, image=str(p), run=self.cozy_cmd("wallpaper", str(p))) for p in wallpaper.images(theme)]
+        items = []
+        for path in wallpaper.images(theme):
+            try:
+                preview = stills.still(path, self.paths.cache)
+            except CozyError:
+                continue
+            items.append(Item(path.stem, image=str(preview), run=self.cozy_cmd("wallpaper", str(path))))
+        return items
 
     def themes(self) -> list[Item]:
         current = load_user_config(self.paths.user_config).theme

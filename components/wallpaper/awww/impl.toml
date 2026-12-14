@@ -5,6 +5,9 @@ command = "awww-daemon"
 watch = false
 
 [actions]
-set = "awww img {path} --resize crop --transition-type grow --transition-pos 0.5,0.5 --transition-duration 1.2 --transition-fps 60"
+# A video plays on its own layer above awww; any other wallpaper ends it first.
+set = "systemctl --user stop cozy-mpvpaper.service 2>/dev/null; awww img {path} --resize crop --transition-type grow --transition-pos 0.5,0.5 --transition-duration 1.2 --transition-fps 60"
+# mpvpaper is optional: only video wallpapers need it. It pauses while a fullscreen window hides it.
+video = "systemctl --user stop cozy-mpvpaper.service 2>/dev/null; systemd-run --user --quiet --collect --unit=cozy-mpvpaper mpvpaper --auto-pause --auto-mode FULL -o 'no-audio loop-file=inf hwdec=auto panscan=1.0' ALL {path}"
 next = "{{ cozy }} wallpaper next"
 prev = "{{ cozy }} wallpaper prev"
