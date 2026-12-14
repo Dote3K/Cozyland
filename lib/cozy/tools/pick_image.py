@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Asks for one image with the GTK file dialog and prints its path; exits 1 when cancelled.
-# usage: pick_image.py [title] [start folder]
+# usage: pick_image.py [title] [start folder] [--videos]
 import sys
 
 import gi
@@ -15,6 +15,9 @@ def activate(app: Gtk.Application) -> None:
     app.hold()
     images = Gtk.FileFilter(name="Images")
     images.add_pixbuf_formats()
+    if "--videos" in sys.argv:
+        images.set_name("Images and videos")
+        images.add_mime_type("video/*")
     filters = Gio.ListStore.new(Gtk.FileFilter)
     filters.append(images)
     dialog = Gtk.FileDialog(title=sys.argv[1] if len(sys.argv) > 1 else "Choose an image", modal=True,

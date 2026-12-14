@@ -1,0 +1,11 @@
+packages = ["sddm", "qt6-declarative"]
+default_style = "minimal"
+# The greeter runs as the sddm user and cannot read home, so every apply copies the theme out.
+on_apply = ["{{ cozy }} sddm sync --quiet"]
+
+# "desktop" follows the desktop wallpaper; anything else is the path of a picture, GIF or video.
+[options]
+wallpaper = { default = "desktop" }
+
+[actions]
+sync = "{{ cozy }} sddm sync --quiet"

@@ -29,7 +29,7 @@ def ensure_line(file: Path, line: str, touched: Path, marker: str = MARKER, repl
         else:
             backup = file.with_name(f"{file.name}.bak.{time.strftime('%Y%m%d-%H%M%S')}")
             shutil.copy2(file, backup)
-            _record(touched, file, backup)
+            record(touched, file, backup)
             if match is not None:
                 lines[match:match + 1] = [marker, line]
             else:
@@ -39,7 +39,7 @@ def ensure_line(file: Path, line: str, touched: Path, marker: str = MARKER, repl
     else:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(f"{marker}\n{line}\n")
-        _record(touched, file, None)
+        record(touched, file, None)
     return True
 
 
@@ -52,11 +52,11 @@ def ensure_link(file: Path, source: Path, touched: Path) -> bool:
         file.rename(backup)
     file.parent.mkdir(parents=True, exist_ok=True)
     file.symlink_to(source)
-    _record(touched, file, backup)
+    record(touched, file, backup)
     return True
 
 
-def _record(touched: Path, file: Path, backup: Path | None) -> None:
+def record(touched: Path, file: Path, backup: Path | None) -> None:
     doc = tomlkit.parse(touched.read_text()) if touched.exists() else tomlkit.document()
     entry = tomlkit.table()
     entry["added"] = time.strftime("%Y-%m-%dT%H:%M:%S")

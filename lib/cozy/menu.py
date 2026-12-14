@@ -309,6 +309,7 @@ class Menu:
             Item("Keyboard and mouse", self.i("mouse"), self.edit(self.paths.hypr_config / "input.lua")),
             Item("Power and screen", self.i("speedometer"), children=self.power),
             Item("Avatar", self.i("account"), children=self.avatar),
+            Item("Login screen", self.i("lock"), children=self.login),
             self.system_update(),
             Item("Kernels", self.i("linux"), (lambda: self.spawn("uwsm app -- cachyos-kernel-manager"))
                  if shutil.which("cachyos-kernel-manager") else None),
@@ -332,6 +333,17 @@ class Menu:
         return [
             Item("Choose an image", self.i("wallpaper"), self.cozy_cmd("avatar")),
             Item("Use the default avatar", self.i("account"), self.cozy_cmd("avatar", "--reset")),
+        ]
+
+    def login(self) -> list[Item]:
+        from . import sddm
+
+        if (self.paths.build / "sddm").is_dir() and sddm.status():
+            return [Item("Set up the login screen", self.i("lock"), self.in_terminal(f"{self.cozy} sddm setup", hold=True))]
+        return [
+            Item("Use the desktop wallpaper", self.i("wallpaper"), self.cozy_cmd("sddm", "wallpaper", "desktop")),
+            Item("Choose a picture or video", self.i("folder"), self.cozy_cmd("sddm", "wallpaper")),
+            Item("Preview", self.i("monitor"), self.cozy_cmd("sddm", "preview")),
         ]
 
     def power(self) -> list[Item]:

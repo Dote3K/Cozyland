@@ -195,6 +195,35 @@ def cmd_avatar(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sddm(paths: Paths, args: argparse.Namespace) -> int:
+    from . import sddm, settings
+
+    if args.what == "setup":
+        changes = sddm.setup(paths, args.yes)
+    elif args.what == "sync":
+        changes = sddm.sync(paths)
+        if not changes and not args.quiet and (problem := sddm.status()):
+            raise CozyError(problem)
+    elif args.what == "preview":
+        sddm.preview(paths)
+        return 0
+    else:
+        if args.value == "desktop":
+            value = "desktop"
+        else:
+            chosen = Path(args.value).expanduser() if args.value else sddm.pick()
+            if chosen is None:
+                return 1
+            value = str(chosen.resolve())
+        sddm.wallpaper(paths, value)
+        settings.set_value(paths, "components.login.options.wallpaper", value)
+        return cmd_apply(paths, argparse.Namespace(dry_run=False))
+    if not args.quiet:
+        for change in changes or ["login screen is up to date"]:
+            print(f"cozy: {change}")
+    return 0
+
+
 def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
     from . import modes
 
@@ -333,6 +362,12 @@ def parser() -> argparse.ArgumentParser:
     p_av.add_argument("image", nargs="?", help="image file; without one a file dialog opens")
     p_av.add_argument("--reset", action="store_true", help="go back to the default avatar")
     p_av.set_defaults(func=cmd_avatar)
+    p_sddm = sub.add_parser("sddm", help="set up the SDDM login screen, sync it, preview it or pick its wallpaper")
+    p_sddm.add_argument("what", choices=["setup", "sync", "preview", "wallpaper"])
+    p_sddm.add_argument("value", nargs="?", help="for wallpaper: desktop, or a picture, GIF or video")
+    p_sddm.add_argument("--yes", action="store_true", help="for setup: switch from another login screen without asking")
+    p_sddm.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
+    p_sddm.set_defaults(func=cmd_sddm)
     p_upd = sub.add_parser("updates", help="print how many system packages can be updated (cached for 30 minutes)")
     p_upd.add_argument("--refresh", action="store_true", help="check now instead of using the cached count")
     p_upd.set_defaults(func=cmd_updates)

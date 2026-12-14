@@ -48,6 +48,15 @@ def check_session(paths: Paths) -> tuple[str, str]:
     return OK, "SDDM and uwsm session"
 
 
+def check_login(paths: Paths) -> tuple[str, str]:
+    from . import sddm
+
+    if not (paths.build / "sddm").is_dir():
+        return OK, "login screen: cozy theme off"
+    problem = sddm.status()
+    return (WARN, problem) if problem else (OK, "login screen follows the cozy theme")
+
+
 def check_install(paths: Paths) -> tuple[str, str]:
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     link = data_home / "cozyland"
@@ -94,7 +103,7 @@ def check_services(paths: Paths) -> tuple[str, str]:
 
 
 CHECKS: list[Callable[[Paths], tuple[str, str]]] = [
-    check_hyprland, check_packages, check_session, check_install, check_config, check_build, check_services,
+    check_hyprland, check_packages, check_session, check_login, check_install, check_config, check_build, check_services,
 ]
 
 

@@ -73,9 +73,13 @@ def images(theme_name: str) -> list[Path]:
     return sorted(p for p in folder.iterdir() if p.suffix.lower() in stills.WALLPAPER_SUFFIXES)
 
 
-def _command(paths: Paths, image: Path) -> str:
+def _actions(paths: Paths) -> dict[str, str]:
     actions_file = paths.build / "actions.json"
-    actions = json.loads(actions_file.read_text()) if actions_file.exists() else {}
+    return json.loads(actions_file.read_text()) if actions_file.exists() else {}
+
+
+def _command(paths: Paths, image: Path) -> str:
+    actions = _actions(paths)
     if "wallpaper.set" not in actions:
         raise CozyError("no wallpaper component is active")
     if not stills.is_video(image):
@@ -104,13 +108,15 @@ def _link_current(paths: Paths, image: Path) -> None:
     _link(paths, "wallpaper-source", image)
 
 
-def _recolor(paths: Paths) -> None:
-    from .config import load_user_config
-
+def _follow(paths: Paths) -> None:
+    # Detached so the picker closes right away; the desktop recolors (and the login screen follows) a moment later.
     if load_user_config(paths.user_config).palette != "theme":
-        # Detached so the picker closes right away; the desktop recolors a moment later.
-        subprocess.Popen([str(paths.dots / "bin" / "cozy"), "apply"], start_new_session=True,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        command = [str(paths.dots / "bin" / "cozy"), "apply"]
+    elif "login.sync" in (actions := _actions(paths)):
+        command = ["sh", "-c", actions["login.sync"]]
+    else:
+        return
+    subprocess.Popen(command, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None:
@@ -120,7 +126,7 @@ def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None
         if subprocess.run(command, shell=True, capture_output=True).returncode == 0:
             state.update(paths, "wallpaper", theme_name, str(image))
             _link_current(paths, image)
-            _recolor(paths)
+            _follow(paths)
             return
         time.sleep(0.25)
     raise CozyError(f"could not set wallpaper {image}")
