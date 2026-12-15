@@ -53,18 +53,20 @@ hl.curve("cozyLinear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("cozyAlmostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("cozyQuick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 hl.curve("cozySpring", { type = "spring", mass = 1, stiffness = 238, damping = 24 })
+hl.curve("cozyEase", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
 hl.curve("cozyBounce", { type = "spring", mass = 1, stiffness = 200, damping = 17 })
 
 -- Each theme picks how the desktop moves; every preset keeps the same leaves so nothing is left at Hyprland's default.
+-- Workspaces slide only part of the way while fading: a full-width slide jumps ~130px a frame on a 60Hz laptop panel.
 local presets = {
 	smooth = {
 		windows = { speed = 4.8, spring = "cozySpring" },
 		windowsIn = { speed = 4, spring = "cozySpring", style = "popin 87%" },
 		windowsOut = { speed = 1.5, bezier = "cozyLinear", style = "popin 87%" },
 		fade = { speed = 3, bezier = "cozyQuick" },
-		layersIn = { speed = 4, bezier = "cozyOut", style = "fade" },
+		layersIn = { speed = 3, bezier = "cozyOut", style = "fade" },
 		layersOut = { speed = 1.5, bezier = "cozyLinear", style = "fade" },
-		workspaces = { speed = 2, bezier = "cozyAlmostLinear", style = "slide" },
+		workspaces = { speed = 3, bezier = "cozyEase", style = "slidefade 20%" },
 	},
 	snappy = {
 		windows = { speed = 2.5, bezier = "cozyQuick" },
@@ -73,7 +75,7 @@ local presets = {
 		fade = { speed = 1.5, bezier = "cozyQuick" },
 		layersIn = { speed = 2, bezier = "cozyQuick", style = "fade" },
 		layersOut = { speed = 1, bezier = "cozyLinear", style = "fade" },
-		workspaces = { speed = 1.5, bezier = "cozyQuick", style = "slide" },
+		workspaces = { speed = 2, bezier = "cozyEase", style = "slidefade 15%" },
 	},
 	-- Springs that settle with one small overshoot; a lower damping reads as wobble rather than bounce.
 	bouncy = {
