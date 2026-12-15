@@ -9,7 +9,8 @@ from typing import Any
 
 from . import CozyError, autostart, build, hypr, inject, services, stills, units
 from .color import roles, scheme
-from .config import load_user_config, read_toml
+from .actions import inline as inline_actions
+from .config import load_icons, load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
 from .render import RenderError, environment, render_string, render_tree
@@ -72,14 +73,6 @@ def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     selected = units.drop_uninstalled(selected, warnings, check_packages)
     selected = units.drop_unmet(selected, warnings)
     return Plan(config.theme, tokens, selected, warnings, load_icons(paths), config.palette)
-
-
-def load_icons(paths: Paths) -> dict[str, str]:
-    icons_file = paths.dots / "core" / "icons.toml"
-    icons = read_toml(icons_file) if icons_file.exists() else {}
-    if (paths.config / "icons.toml").exists():
-        icons.update(read_toml(paths.config / "icons.toml"))
-    return icons
 
 
 def bar_placement(p: Plan) -> tuple[str, str]:
@@ -204,6 +197,7 @@ def render(paths: Paths, p: Plan) -> Path:
                 load.append(str(unit.dir / "hypr.lua"))
         if (paths.config / "actions.toml").exists():
             actions.update(read_toml(paths.config / "actions.toml"))
+        actions = inline_actions(actions, base["cozy"])
         resolved = {
             "theme": p.theme,
             "tokens": p.tokens,

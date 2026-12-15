@@ -3,7 +3,7 @@ import subprocess
 import time
 
 from . import state
-from .apply import load_icons
+from .config import load_icons
 from .paths import Paths
 
 

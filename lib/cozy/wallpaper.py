@@ -5,12 +5,10 @@ import shutil
 import subprocess
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 from . import CozyError, state, stills
-from .apply import load_theme
 from .config import load_user_config
 from .paths import Paths
 
@@ -37,6 +35,8 @@ def _sha256(path: Path) -> str:
 
 
 def _download(entry: dict[str, Any], target: Path) -> None:
+    import urllib.request
+
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".download-", delete=False) as tmp:
         try:
@@ -133,6 +133,8 @@ def show(paths: Paths, theme_name: str, image: Path, attempts: int = 20) -> None
 
 
 def current_theme(paths: Paths) -> tuple[str, dict[str, Any]]:
+    from .apply import load_theme
+
     name = load_user_config(paths.user_config).theme
     return name, load_theme(paths, name)
 

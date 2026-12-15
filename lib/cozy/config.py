@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from . import CozyError
+from .paths import Paths
 
 
 @dataclass
@@ -38,3 +39,11 @@ def load_user_config(path: Path) -> UserConfig:
         modules=data.get("modules", {}),
         palette=data.get("palette", UserConfig.palette),
     )
+
+
+def load_icons(paths: Paths) -> dict[str, str]:
+    icons_file = paths.dots / "core" / "icons.toml"
+    icons = read_toml(icons_file) if icons_file.exists() else {}
+    if (paths.config / "icons.toml").exists():
+        icons.update(read_toml(paths.config / "icons.toml"))
+    return icons

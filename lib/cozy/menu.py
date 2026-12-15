@@ -8,8 +8,7 @@ from pathlib import Path
 
 from . import CozyError, modes, stills, wallpaper
 from .actions import load as load_actions
-from .apply import load_icons
-from .config import load_user_config
+from .config import load_icons, load_user_config
 from .paths import Paths
 
 # BACK: escape pressed; UP: an entry finished and the parent list should be shown again; AGAIN: redraw this list.
@@ -291,7 +290,7 @@ class Menu:
 
     def app(self, label: str, icon: str, command: str, package: str) -> Item:
         if shutil.which(command.split()[0]):
-            return Item(label, self.i(icon), lambda: self.spawn(f"uwsm app -- {command}"))
+            return Item(label, self.i(icon), lambda: self.spawn(f"uwsm-app -- {command}"))
         return Item(f"{label}  (not installed)", self.i(icon), lambda: self.suggest_install(package))
 
     def suggest_install(self, package: str) -> None:
@@ -311,7 +310,7 @@ class Menu:
             Item("Avatar", self.i("account"), children=self.avatar),
             Item("Login screen", self.i("lock"), children=self.login),
             self.system_update(),
-            Item("Kernels", self.i("linux"), (lambda: self.spawn("uwsm app -- cachyos-kernel-manager"))
+            Item("Kernels", self.i("linux"), (lambda: self.spawn("uwsm-app -- cachyos-kernel-manager"))
                  if shutil.which("cachyos-kernel-manager") else None),
             Item("Cozyland", self.i("distro"), children=self.cozyland),
         ]
