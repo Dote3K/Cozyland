@@ -29,7 +29,7 @@ function Cozy.gradient(colors, angle, alpha)
 end
 
 function Cozy.launch(command)
-	return "uwsm app -- " .. command
+	return "uwsm-app -- " .. command
 end
 
 function Cozy.start_service(name, command)

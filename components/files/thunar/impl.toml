@@ -1,4 +1,4 @@
 packages = ["thunar"]
 
 [actions]
-open = "uwsm app -- thunar"
+open = "uwsm-app -- thunar"

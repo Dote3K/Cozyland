@@ -1,21 +1,21 @@
 # Default actions. Components and modules override these; so does
 # ~/.config/cozyland/actions.toml. Keybinds and bar modules only ever call action names.
-"browser.open" = 'uwsm app -- "$(xdg-settings get default-web-browser)"'
-"sysmonitor.open" = "pkill -x btop || uwsm app -- kitty -e btop"
+"browser.open" = 'uwsm-app -- "$(xdg-settings get default-web-browser)"'
+"sysmonitor.open" = "pkill -x btop || uwsm-app -- kitty -e btop"
 "session.logout" = "uwsm stop"
 "session.lock" = "loginctl lock-session"
 "audio.up" = "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
 "audio.down" = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
 "audio.mute" = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
 "audio.mic_mute" = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-"audio.settings" = "uwsm app -- pavucontrol"
+"audio.settings" = "uwsm-app -- pavucontrol"
 "brightness.up" = "brightnessctl -e4 -n2 set 5%+"
 "brightness.down" = "brightnessctl -e4 -n2 set 5%-"
 "media.play_pause" = "playerctl play-pause"
 "media.next" = "playerctl next"
 "media.prev" = "playerctl previous"
-"network.settings" = "uwsm app -- nm-connection-editor"
-"bluetooth.settings" = "uwsm app -- blueman-manager"
+"network.settings" = "uwsm-app -- nm-connection-editor"
+"bluetooth.settings" = "uwsm-app -- blueman-manager"
 "keyboard.next_layout" = "hyprctl switchxkblayout all next"
 "keybinds.show" = "{{ cozy }} action launcher.close || {{ cozy }} keybinds"
 "menu.open" = "{{ cozy }} action launcher.close || {{ cozy }} menu"

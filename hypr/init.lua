@@ -110,6 +110,8 @@ for _, button in ipairs({ "mouse:272", "mouse:273" }) do
 end
 
 hl.on("hyprland.start", function()
+	-- uwsm-app hands launches to this daemon; started now, the first app opened later does not wait a second for it.
+	hl.exec_cmd("systemctl --user start wayland-wm-app-daemon.service")
 	for _, service in ipairs(Cozy.services or {}) do
 		Cozy.start_service(service.name, service.command)
 	end

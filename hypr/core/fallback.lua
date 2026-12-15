@@ -25,11 +25,11 @@ return {
 	},
 	-- Enough to open a terminal and log out while no build exists.
 	actions = {
-		["terminal.open"] = "uwsm app -- kitty",
-		["files.open"] = "uwsm app -- thunar",
-		["browser.open"] = 'uwsm app -- "$(xdg-settings get default-web-browser)"',
-		["sysmonitor.open"] = "uwsm app -- kitty -e btop",
-		["launcher.drun"] = "rofi -show drun -run-command 'uwsm app -- {cmd}'",
+		["terminal.open"] = "uwsm-app -- kitty",
+		["files.open"] = "uwsm-app -- thunar",
+		["browser.open"] = 'uwsm-app -- "$(xdg-settings get default-web-browser)"',
+		["sysmonitor.open"] = "uwsm-app -- kitty -e btop",
+		["launcher.drun"] = "rofi -show drun -run-command 'uwsm-app -- {cmd}'",
 		["powermenu.open"] = "wlogout",
 		["session.logout"] = "uwsm stop",
 		["audio.up"] = "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
