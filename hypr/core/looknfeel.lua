@@ -53,19 +53,23 @@ hl.curve("cozyLinear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("cozyAlmostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("cozyQuick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 hl.curve("cozySpring", { type = "spring", mass = 1, stiffness = 238, damping = 24 })
+hl.curve("cozyAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("cozyEase", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
 hl.curve("cozyBounce", { type = "spring", mass = 1, stiffness = 200, damping = 17 })
 
 -- Each theme picks how the desktop moves; every preset keeps the same leaves so nothing is left at Hyprland's default.
--- Workspaces slide only part of the way while fading: a full-width slide jumps ~130px a frame on a 60Hz laptop panel.
+-- Things move only part of the way while fading: a full slide jumps 100px+ a frame at 60Hz.
+-- The fade has its own leaf, so opacity can ease in evenly while the motion stays short.
 local presets = {
 	smooth = {
 		windows = { speed = 4.8, spring = "cozySpring" },
 		windowsIn = { speed = 4, spring = "cozySpring", style = "popin 87%" },
 		windowsOut = { speed = 1.5, bezier = "cozyLinear", style = "popin 87%" },
 		fade = { speed = 3, bezier = "cozyQuick" },
-		layersIn = { speed = 3, bezier = "cozyOut", style = "fade" },
-		layersOut = { speed = 1.5, bezier = "cozyLinear", style = "fade" },
+		layersIn = { speed = 2.5, bezier = "cozyEase", style = "fade" },
+		layersOut = { speed = 1.5, bezier = "cozyAccel", style = "fade" },
+		fadeLayersIn = { speed = 2, bezier = "cozyEase" },
+		fadeLayersOut = { speed = 1.5, bezier = "cozyAccel" },
 		workspaces = { speed = 3, bezier = "cozyEase", style = "slidefade 20%" },
 	},
 	snappy = {
@@ -75,6 +79,8 @@ local presets = {
 		fade = { speed = 1.5, bezier = "cozyQuick" },
 		layersIn = { speed = 2, bezier = "cozyQuick", style = "fade" },
 		layersOut = { speed = 1, bezier = "cozyLinear", style = "fade" },
+		fadeLayersIn = { speed = 1.5, bezier = "cozyQuick" },
+		fadeLayersOut = { speed = 1, bezier = "cozyLinear" },
 		workspaces = { speed = 2, bezier = "cozyEase", style = "slidefade 15%" },
 	},
 	-- Springs that settle with one small overshoot; a lower damping reads as wobble rather than bounce.
@@ -85,6 +91,8 @@ local presets = {
 		fade = { speed = 3, bezier = "cozyQuick" },
 		layersIn = { speed = 4, spring = "cozyBounce", style = "popin 90%" },
 		layersOut = { speed = 2, bezier = "cozyOut", style = "fade" },
+		fadeLayersIn = { speed = 2.5, bezier = "cozyEase" },
+		fadeLayersOut = { speed = 1.5, bezier = "cozyAccel" },
 		workspaces = { speed = 4, spring = "cozySpring", style = "slide" },
 	},
 	-- Long ease-out tails without a slide across the screen: calm, and never a stutter on a big monitor.
@@ -95,6 +103,8 @@ local presets = {
 		fade = { speed = 4, bezier = "cozyOut" },
 		layersIn = { speed = 4, bezier = "cozyOut", style = "fade" },
 		layersOut = { speed = 2.5, bezier = "cozyOut", style = "fade" },
+		fadeLayersIn = { speed = 4, bezier = "cozyOut" },
+		fadeLayersOut = { speed = 2.5, bezier = "cozyOut" },
 		workspaces = { speed = 4, bezier = "cozyOut", style = "slidefade 8%" },
 	},
 }
