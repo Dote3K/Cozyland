@@ -26,7 +26,7 @@ SHELL = re.compile(r"[|&;<>()$`\\]")
 
 
 def inline(actions: dict[str, str], cozy: str) -> dict[str, str]:
-    # `cozy action x` costs a Python start per keypress; a plain command can stand in its place, args and all.
+    # Saves a Python start per keypress.
     call = re.compile(re.escape(cozy) + r" action ([\w.]+)")
 
     def swap(match: re.Match[str]) -> str:

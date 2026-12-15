@@ -1,6 +1,5 @@
 import QtQuick
 
-// A frosted card in the middle over a softened wallpaper; the clock sits large in the corner.
 Item {
     Background {
         id: wallpaper

@@ -26,7 +26,6 @@ ansi = [
 ]
 
 [deco]
-# Calm glass: round corners, a love-to-iris border, frosted panels, unhurried motion.
 border_size = 2
 rounding = 10
 gaps_in = 5

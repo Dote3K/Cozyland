@@ -21,7 +21,6 @@ REQUIRED = {
     "gtk": ("scheme", "theme", "icons", "cursor", "cursor_size"),
 }
 
-# A theme's character beyond its colors. Optional, so older and imported themes keep the reference look.
 DECO_DEFAULTS: dict[str, Any] = {
     "border_style": "gradient",
     "border_angle": 45,

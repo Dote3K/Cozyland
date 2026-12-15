@@ -1,6 +1,5 @@
 import QtQuick
 
-// Like macOS: the clock near the top, the account and a small password field near the bottom.
 Item {
     Background {
         anchors.fill: parent

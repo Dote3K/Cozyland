@@ -26,7 +26,6 @@ ansi = [
 ]
 
 [deco]
-# Soft and playful: round corners, a slowly turning pastel border, bouncy motion, a little extra color.
 border_size = 2
 rounding = 10
 gaps_in = 5

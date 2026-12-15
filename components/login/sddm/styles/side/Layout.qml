@@ -1,6 +1,5 @@
 import QtQuick
 
-// A frosted column on the left holds everything, like the side lock style.
 Item {
     Background {
         id: wallpaper

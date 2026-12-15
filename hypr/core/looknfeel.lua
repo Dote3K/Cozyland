@@ -57,9 +57,6 @@ hl.curve("cozyAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } 
 hl.curve("cozyEase", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
 hl.curve("cozyBounce", { type = "spring", mass = 1, stiffness = 200, damping = 17 })
 
--- Each theme picks how the desktop moves; every preset keeps the same leaves so nothing is left at Hyprland's default.
--- Things move only part of the way while fading: a full slide jumps 100px+ a frame at 60Hz.
--- The fade has its own leaf, so opacity can ease in evenly while the motion stays short.
 local presets = {
 	smooth = {
 		windows = { speed = 4.8, spring = "cozySpring" },
@@ -83,7 +80,6 @@ local presets = {
 		fadeLayersOut = { speed = 1, bezier = "cozyLinear" },
 		workspaces = { speed = 2, bezier = "cozyEase", style = "slidefade 15%" },
 	},
-	-- Springs that settle with one small overshoot; a lower damping reads as wobble rather than bounce.
 	bouncy = {
 		windows = { speed = 5, spring = "cozyBounce" },
 		windowsIn = { speed = 5, spring = "cozyBounce", style = "popin 80%" },
@@ -95,7 +91,6 @@ local presets = {
 		fadeLayersOut = { speed = 1.5, bezier = "cozyAccel" },
 		workspaces = { speed = 4, spring = "cozySpring", style = "slide" },
 	},
-	-- Long ease-out tails without a slide across the screen: calm, and never a stutter on a big monitor.
 	gentle = {
 		windows = { speed = 5, bezier = "cozyOut" },
 		windowsIn = { speed = 4.5, bezier = "cozyOut", style = "popin 92%" },

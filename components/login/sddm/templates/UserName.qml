@@ -1,6 +1,5 @@
 import QtQuick
 
-// Shows the remembered user; with several accounts a click steps to the next one, with none it asks for a name.
 Item {
     id: name
 

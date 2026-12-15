@@ -1,5 +1,4 @@
 #version 300 es
-// Lifts muted colors more than vivid ones, so pastel themes pop without neon accents.
 precision highp float;
 
 in vec2 v_texcoord;

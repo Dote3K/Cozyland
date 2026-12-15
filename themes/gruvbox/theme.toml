@@ -28,7 +28,6 @@ ansi = [
 ]
 
 [deco]
-# Retro and solid: nearly square, flat opaque surfaces, one warm border color, no glass, quick motion.
 border_size = 2
 rounding = 3
 gaps_in = 4

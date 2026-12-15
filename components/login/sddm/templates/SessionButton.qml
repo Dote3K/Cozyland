@@ -1,6 +1,5 @@
 import QtQuick
 
-// Clicking steps to the next session; a short list never needs a menu.
 Item {
     id: button
 

@@ -1,5 +1,4 @@
 if status is-interactive
-    # Ctrl+R searches history, Ctrl+T inserts files, Alt+C enters a directory.
     fzf --fish | source
 end
 

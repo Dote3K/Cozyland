@@ -7,7 +7,6 @@ Rectangle {
     height: 1080
     color: "{{ colors.bg | hex }}"
 
-    // Every style measures in em, so the screen keeps its proportions from 1080p to 4K.
     readonly property real scale: Math.min(width / 1920, height / 1080)
     readonly property real em: {{ font.size }} * 1.6 * scale
     readonly property real rounding: {{ deco.rounding }} * scale
@@ -43,7 +42,6 @@ Rectangle {
             sessionIndex = (sessionIndex + 1) % sessions.count
     }
 
-    // The greeter's own translations of "Password", "Login failed" and the rest.
     TextConstants {
         id: textConstants
     }

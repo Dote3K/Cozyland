@@ -1,4 +1,3 @@
-# y opens yazi and leaves the shell in the directory it was closed in.
 function y
     set -l tmp (mktemp -t yazi-cwd.XXXXXX)
     yazi $argv --cwd-file="$tmp"
