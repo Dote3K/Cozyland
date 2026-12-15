@@ -1,4 +1,4 @@
-packages = ["python-gobject", "gtk4", "gtk4-layer-shell"]
+packages = ["python-gobject", "gtk4", "gtk4-layer-shell", "upower"]
 default_style = "minimal"
 
 # The weather location is picked inside the panel and kept in the state dir; only the units are an option.

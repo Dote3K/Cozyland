@@ -710,7 +710,8 @@ class Resources(Card):
         for key, glyph, title in (("cpu", "cpu", "CPU"), ("memory", "memory", "Memory"), ("disk", "disk", "Disk"),
                                   ("battery", "battery_full", "Battery")):
             row = Gtk.Box(spacing=self.ctx.px(0.75), css_classes=["resource-row"])
-            row.append(icon(self.ctx.i(glyph)))
+            mark = icon(self.ctx.i(glyph))
+            row.append(mark)
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.3), hexpand=True)
             head = Gtk.Box()
             head.append(label(title, "dim"))
@@ -724,17 +725,19 @@ class Resources(Card):
             box.append(bar)
             row.append(box)
             self.box.append(row)
-            self.rows[key] = (row, value, bar)
+            self.rows[key] = (row, mark, value, bar)
 
     def update(self, state: dict) -> None:
-        for key, (row, value, bar) in self.rows.items():
+        for key, (row, mark, value, bar) in self.rows.items():
             data = state.get(key)
             row.set_visible(data is not None)
             if data is None:
                 continue
-            percent, extra = data if isinstance(data, tuple) else (data, "")
+            percent, extra, glyph = data if isinstance(data, tuple) else (data, "", "")
+            if glyph:
+                mark.set_label(self.ctx.i(glyph))
             bar.set_value(percent)
-            value.set_label(f"{percent}%" + (f"  {extra}" if extra else ""))
+            value.set_label(f"{percent}%" + (f" · {extra}" if extra else ""))
             low = percent <= 15 if key == "battery" else percent >= 90
             (bar.add_css_class if low else bar.remove_css_class)("high")
 

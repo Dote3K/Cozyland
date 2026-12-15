@@ -47,7 +47,7 @@ DEMO = {
     "user": "Cozy", "uptime": "up 2h 41m", "avatar": None, "wifi": (True, "Home"), "bluetooth": True, "dnd": False,
     "mic": (35, False), "volume": (62, False), "brightness": 70, "nightlight": False, "caffeine": True,
     "gaming": False, "profile": ("balanced", ["power-saver", "balanced", "performance"]), "cpu": 12, "memory": 38,
-    "disk": 41, "battery": (86, ""), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
+    "disk": 41, "battery": (86, "", "battery_full"), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
     "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 2),
     "weather": {"kind": "partly_night", "temp": "18°", "feels": "17°", "high": "23°", "low": "15°", "humidity": "72%",
                 "summary": "Partly cloudy", "place": "Cozytown"}, "weather_place": "Cozytown",

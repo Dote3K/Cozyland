@@ -80,6 +80,16 @@ class SystemParsingTest(unittest.TestCase):
             (bat / "status").write_text("Charging\n")
             self.assertEqual(system.battery(Path(tmp)), (86, "Charging"))
 
+    def test_battery_note_shows_time_left(self) -> None:
+        self.assertEqual(system.battery_note("Discharging", 11520, 0), "3h 12m")
+        self.assertEqual(system.battery_note("Discharging", 2700, 0), "45m")
+        self.assertEqual(system.battery_note("Charging", 0, 3900), "1h 5m")
+        self.assertEqual(system.battery_note("Charging", 0, 0), "")
+        self.assertEqual(system.battery_note("Full", 0, 0), "")
+        self.assertEqual(system.battery_glyph("Charging"), "battery_charging")
+        self.assertEqual(system.battery_glyph("Not charging"), "plugged")
+        self.assertEqual(system.battery_glyph("Discharging"), "battery_full")
+
     def test_weather_from_open_meteo(self) -> None:
         data = {
             "current": {"temperature_2m": 18.4, "apparent_temperature": 16.6, "relative_humidity_2m": 72,

@@ -332,6 +332,13 @@ class Local:
         self.modes_file = modes_file
         self.backlight = backlight
         self.cpu = system.cpu_times()
+        # UPower averages the current over minutes; sysfs alone gives an estimate that jumps every tick.
+        self.upower = proxy(SYSTEM, "org.freedesktop.UPower", "/org/freedesktop/UPower/devices/DisplayDevice",
+                            "org.freedesktop.UPower.Device")
+
+    def battery_note(self, status: str) -> str:
+        times = (prop(self.upower, "TimeToEmpty", 0), prop(self.upower, "TimeToFull", 0)) if self.upower else (0, 0)
+        return system.battery_note(status, *times)
 
     def available_modes(self) -> set[str]:
         try:
@@ -347,7 +354,7 @@ class Local:
         self.hub.set(
             uptime=system.uptime(), cpu=system.cpu_percent(self.cpu, cpu), memory=system.memory_percent(),
             disk=system.disk_percent(),
-            battery=(battery[0], battery[1] if battery[1] not in ("Discharging", "Unknown", "Not charging") else "") if battery else None,
+            battery=(battery[0], self.battery_note(battery[1]), system.battery_glyph(battery[1])) if battery else None,
             nightlight=modes.get("nightlight", False) if "nightlight" in available else None,
             gaming=modes.get("gaming", False) if "gaming" in available else None,
         )

@@ -74,6 +74,20 @@ def battery(root: Path = POWER_SUPPLY) -> tuple[int, str] | None:
     return None
 
 
+def duration(seconds: int) -> str:
+    hours, minutes = divmod(round(seconds / 60), 60)
+    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
+
+
+def battery_note(status: str, to_empty: int, to_full: int) -> str:
+    seconds = to_empty if status == "Discharging" else to_full if status == "Charging" else 0
+    return duration(seconds) if seconds else ""
+
+
+def battery_glyph(status: str) -> str:
+    return {"Charging": "battery_charging", "Full": "plugged", "Not charging": "plugged"}.get(status, "battery_full")
+
+
 def backlight(root: Path = BACKLIGHT) -> Path | None:
     devices = sorted(root.iterdir()) if root.is_dir() else []
     return devices[0] if devices else None
