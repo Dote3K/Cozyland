@@ -46,37 +46,3 @@ theme = "adw-gtk3-dark"
 icons = "Papirus-Dark"
 cursor = "Bibata-Modern-Classic"
 cursor_size = 24
-
-
-[wallpaper]
-default = "street.png"
-
-[[wallpapers]]
-name = "street.png"
-url = "https://raw.githubusercontent.com/michaelScopic/Wallpapers/b5cfa24456b52d7565467054f84b48e0a41accff/tokyo-night/street-tn.png"
-sha256 = "51e2b8752847eaac837b645bd1b325f6bd8b0b3cb148c7d3a8af5fdea625412f"
-source = "https://github.com/michaelScopic/Wallpapers"
-
-[[wallpapers]]
-name = "tokyo-pink.png"
-url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/4c4bda0ce67385fe865dc42be75b8931608793c6/Configs/.config/hyde/themes/Tokyo%20Night/wallpapers/tokyo_pink.png"
-sha256 = "5199f6c13851f5f30817d003ea84d057179b871e356aaa5e9e6bc661da057c51"
-source = "https://github.com/HyDE-Project/hyde-themes/tree/Tokyo-Night"
-
-[[wallpapers]]
-name = "lantern.png"
-url = "https://raw.githubusercontent.com/michaelScopic/Wallpapers/b5cfa24456b52d7565467054f84b48e0a41accff/tokyo-night/lantern.png"
-sha256 = "c1a4904d4acec028656f11db8ef80860e25b3a43e40bba6e380ad7e69df97b10"
-source = "https://github.com/michaelScopic/Wallpapers"
-
-[[wallpapers]]
-name = "lofi-cafe.jpg"
-url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/4c4bda0ce67385fe865dc42be75b8931608793c6/Configs/.config/hyde/themes/Tokyo%20Night/wallpapers/cat_lofi_cafe.jpg"
-sha256 = "c33d982a12e00e3ffca99eaa72bb668ddab9b9ed67d74af10edd6a6802885d69"
-source = "https://github.com/HyDE-Project/hyde-themes/tree/Tokyo-Night"
-
-[[wallpapers]]
-name = "lines.png"
-url = "https://raw.githubusercontent.com/D3Ext/aesthetic-wallpapers/e34f05935c5b768f4c016b0893924d18ec1dba61/images/wide_tokyonight_lines.png"
-sha256 = "ecac1e80546304079fe2b9453f14517831fe967d61812c2d1bc7579015617ee6"
-source = "https://github.com/D3Ext/aesthetic-wallpapers"

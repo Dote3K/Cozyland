@@ -12,6 +12,7 @@ from . import CozyError, state, stills
 from .config import load_user_config
 from .paths import Paths
 
+PAPERS = "https://api.github.com/repos/Dote3K/cozypapers/contents"
 
 
 def pictures_dir() -> Path:
@@ -26,42 +27,62 @@ def theme_dir(theme: str) -> Path:
     return pictures_dir() / "Wallpapers" / theme
 
 
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
+def _blob_sha(path: Path) -> str:
+    h = hashlib.sha1(f"blob {path.stat().st_size}\0".encode())
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
 
 
-def _download(entry: dict[str, Any], target: Path) -> None:
+def online(theme_name: str) -> list[dict[str, Any]]:
+    import urllib.error
+    import urllib.request
+    from urllib.parse import quote
+
+    try:
+        with urllib.request.urlopen(f"{PAPERS}/{quote(theme_name)}", timeout=30) as response:
+            listing = json.load(response)
+    except urllib.error.HTTPError as err:
+        if err.code == 404:
+            return []
+        raise CozyError(f"cannot list the wallpapers of {theme_name}: {err}") from err
+    except (OSError, ValueError) as err:
+        raise CozyError(f"cannot list the wallpapers of {theme_name}: {err}") from err
+    return [item for item in listing
+            if item.get("type") == "file" and Path(item["name"]).suffix.lower() in stills.WALLPAPER_SUFFIXES]
+
+
+def _download(item: dict[str, Any], target: Path) -> None:
     import urllib.request
 
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".download-", delete=False) as tmp:
         try:
-            with urllib.request.urlopen(entry["url"], timeout=60) as response:
+            with urllib.request.urlopen(item["download_url"], timeout=60) as response:
                 shutil.copyfileobj(response, tmp)
             tmp.close()
-            if _sha256(Path(tmp.name)) != entry["sha256"]:
-                raise CozyError(f"{entry['name']}: checksum mismatch, refusing to keep it")
+            if _blob_sha(Path(tmp.name)) != item["sha"]:
+                raise CozyError(f"{item['name']}: checksum mismatch, refusing to keep it")
             Path(tmp.name).chmod(0o644)
             Path(tmp.name).replace(target)
         except OSError as err:
-            raise CozyError(f"{entry['name']}: download failed: {err}") from err
+            raise CozyError(f"{item['name']}: download failed: {err}") from err
         finally:
             Path(tmp.name).unlink(missing_ok=True)
 
 
-def fetch(theme_name: str, theme: dict[str, Any], only: str | None = None) -> list[Path]:
+def is_default(name: str) -> bool:
+    return name.startswith("default")
+
+
+def fetch(theme_name: str, only_default: bool = False) -> list[Path]:
     fetched = []
-    for entry in theme.get("wallpapers", []):
-        if only and entry["name"] != only:
+    for item in online(theme_name):
+        target = theme_dir(theme_name) / item["name"]
+        if (only_default and not is_default(item["name"])) or target.exists():
             continue
-        target = theme_dir(theme_name) / entry["name"]
-        if target.exists():
-            continue
-        _download(entry, target)
+        _download(item, target)
         fetched.append(target)
     return fetched
 
@@ -140,20 +161,18 @@ def current_theme(paths: Paths) -> tuple[str, dict[str, Any]]:
 
 
 def restore(paths: Paths) -> Path:
-    name, theme = current_theme(paths)
+    name, _ = current_theme(paths)
     saved = state.load(paths).get("wallpaper", {}).get(name)
     if saved and Path(saved).exists():
         image = Path(saved)
     else:
-        default = theme.get("wallpaper", {}).get("default")
         available = images(name)
-        if default and not (theme_dir(name) / default).exists():
-            fetch(name, theme, only=default)
+        if not any(is_default(p.name) for p in available) and (paths.dots / "themes" / name).is_dir():
+            fetch(name, only_default=True)
             available = images(name)
-        if default and (theme_dir(name) / default).exists():
-            image = theme_dir(name) / default
-        elif available:
-            image = available[0]
+        picks = [p for p in available if is_default(p.name)] or available
+        if picks:
+            image = picks[0]
         else:
             raise CozyError(f"theme {name} has no wallpapers; put images in {theme_dir(name)}")
     show(paths, name, image)
@@ -161,10 +180,10 @@ def restore(paths: Paths) -> Path:
 
 
 def step(paths: Paths, offset: int) -> Path:
-    name, theme = current_theme(paths)
+    name, _ = current_theme(paths)
     available = images(name)
-    if len(available) < 2 and theme.get("wallpapers"):
-        fetch(name, theme)
+    if len(available) < 2 and (paths.dots / "themes" / name).is_dir():
+        fetch(name)
         available = images(name)
     if not available:
         raise CozyError(f"no wallpapers in {theme_dir(name)}")

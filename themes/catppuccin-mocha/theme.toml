@@ -52,37 +52,3 @@ theme = "adw-gtk3-dark"
 icons = "Papirus-Dark"
 cursor = "Bibata-Modern-Classic"
 cursor_size = 24
-
-
-[wallpaper]
-default = "cottages-river.png"
-
-[[wallpapers]]
-name = "cottages-river.png"
-url = "https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/7bfdf10d16ad3a689f9f0cf3a0930da3d1a245a8/cottages-river.png"
-sha256 = "c039220cc5c03c996d2a0055b91b2d00e5fddefc251c0e1e3f1ee606840733c3"
-source = "https://github.com/orangci/walls-catppuccin-mocha"
-
-[[wallpapers]]
-name = "railroad-horizon.png"
-url = "https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/7bfdf10d16ad3a689f9f0cf3a0930da3d1a245a8/railroad-horizon.png"
-sha256 = "9687d78e2244975cc736a67307852e6a87054188cacf81ae73673b3df4986918"
-source = "https://github.com/orangci/walls-catppuccin-mocha"
-
-[[wallpapers]]
-name = "clouds.png"
-url = "https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/7bfdf10d16ad3a689f9f0cf3a0930da3d1a245a8/clouds-3.png"
-sha256 = "aafe118db2ac6bf6bf1fd9d1e33a53a43aeb9a97d011937c37881130068e67dc"
-source = "https://github.com/orangci/walls-catppuccin-mocha"
-
-[[wallpapers]]
-name = "moon-beach.png"
-url = "https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/7bfdf10d16ad3a689f9f0cf3a0930da3d1a245a8/moon-beach.png"
-sha256 = "3e58afdd268682d141fc5bbb8a5ce378790d2f56c35ef48da0365afe3d3115e2"
-source = "https://github.com/orangci/walls-catppuccin-mocha"
-
-[[wallpapers]]
-name = "deer.png"
-url = "https://raw.githubusercontent.com/HyDE-Project/hyde-themes/415d22a6bb6348a6d09c11307be54c592fb15138/Configs/.config/hyde/themes/Catppuccin%20Mocha/wallpapers/aesthetic_deer.png"
-sha256 = "3c0604ec88c3a5430db19f789e85648205b7307347c40eb6f689984c3b5169ed"
-source = "https://github.com/HyDE-Project/hyde-themes/tree/Catppuccin-Mocha"
