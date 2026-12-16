@@ -4,6 +4,7 @@ import json
 import os
 import re
 import threading
+import time
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -335,10 +336,20 @@ class Local:
         # UPower averages the current over minutes; sysfs alone gives an estimate that jumps every tick.
         self.upower = proxy(SYSTEM, "org.freedesktop.UPower", "/org/freedesktop/UPower/devices/DisplayDevice",
                             "org.freedesktop.UPower.Device")
+        # Some firmware (HP) reports no current while on battery, so UPower never has a time; the charge still drops.
+        self.drain = system.Drain()
+        self.sample()
+        GLib.timeout_add_seconds(30, self.sample)
+
+    def sample(self) -> bool:
+        battery, charge = system.battery(), system.battery_charge()
+        if battery and charge:
+            self.drain.add(time.monotonic(), battery[1], charge)
+        return True
 
     def battery_note(self, status: str) -> str:
         times = (prop(self.upower, "TimeToEmpty", 0), prop(self.upower, "TimeToFull", 0)) if self.upower else (0, 0)
-        return system.battery_note(status, *times)
+        return system.battery_note(status, times[0] or self.drain.seconds_left(), times[1])
 
     def available_modes(self) -> set[str]:
         try:

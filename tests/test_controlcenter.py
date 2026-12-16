@@ -90,6 +90,22 @@ class SystemParsingTest(unittest.TestCase):
         self.assertEqual(system.battery_glyph("Not charging"), "plugged")
         self.assertEqual(system.battery_glyph("Discharging"), "battery_full")
 
+    def test_drain_estimates_from_the_charge_drop(self) -> None:
+        drain = system.Drain()
+        drain.add(0, "Discharging", 3125000)
+        drain.add(30, "Discharging", 3115000)
+        self.assertEqual(drain.seconds_left(), 0)
+        drain.add(74, "Discharging", 3104000)
+        self.assertEqual(drain.seconds_left(), 10938)
+        drain.add(100, "Charging", 3110000)
+        self.assertEqual(drain.seconds_left(), 0)
+
+    def test_drain_forgets_old_samples(self) -> None:
+        drain = system.Drain()
+        for minute in range(30):
+            drain.add(minute * 60, "Discharging", 3000000 - minute * (6000 if minute < 20 else 12000))
+        self.assertLessEqual(drain.samples[-1][0] - drain.samples[0][0], drain.WINDOW + 60)
+
     def test_weather_from_open_meteo(self) -> None:
         data = {
             "current": {"temperature_2m": 18.4, "apparent_temperature": 16.6, "relative_humidity_2m": 72,

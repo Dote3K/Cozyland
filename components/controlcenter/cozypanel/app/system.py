@@ -74,6 +74,39 @@ def battery(root: Path = POWER_SUPPLY) -> tuple[int, str] | None:
     return None
 
 
+def battery_charge(root: Path = POWER_SUPPLY) -> int | None:
+    for supply in sorted(root.glob("BAT*")):
+        for name in ("energy_now", "charge_now"):
+            try:
+                return int((supply / name).read_text())
+            except (OSError, ValueError):
+                continue
+    return None
+
+
+class Drain:
+    WINDOW = 600
+
+    def __init__(self) -> None:
+        self.status = ""
+        self.samples: list[tuple[float, int]] = []
+
+    def add(self, when: float, status: str, charge: int) -> None:
+        if status != self.status:
+            self.status, self.samples = status, []
+        self.samples.append((when, charge))
+        while len(self.samples) > 2 and when - self.samples[1][0] >= self.WINDOW:
+            self.samples.pop(0)
+
+    def seconds_left(self) -> int:
+        if self.status != "Discharging" or len(self.samples) < 2:
+            return 0
+        (start, first), (end, last) = self.samples[0], self.samples[-1]
+        if end - start < 60 or first <= last:
+            return 0
+        return round(last * (end - start) / (first - last))
+
+
 def duration(seconds: int) -> str:
     hours, minutes = divmod(round(seconds / 60), 60)
     return f"{hours}h {minutes}m" if hours else f"{minutes}m"
