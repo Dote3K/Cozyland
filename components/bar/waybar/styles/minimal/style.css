@@ -8,5 +8,5 @@ window#waybar {
 
 .modules-left,
 .modules-right {
-	padding: 0 6px;
+	padding: 0 0.41em;
 }

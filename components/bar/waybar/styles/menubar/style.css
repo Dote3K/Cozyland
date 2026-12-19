@@ -12,7 +12,7 @@ window#waybar {
 }
 
 #custom-distro {
-	padding: 0 14px 0 16px;
+	padding: 0 0.95em 0 1.09em;
 	color: {{ colors.fg }};
 	font-size: {{ font.size + 1 }}pt;
 }
@@ -22,16 +22,16 @@ window#waybar {
 }
 
 #window {
-	padding: 0 8px;
+	padding: 0 0.55em;
 	color: {{ colors.fg_muted }};
 }
 
 #workspaces {
-	margin-right: 8px;
+	margin-right: 0.55em;
 }
 
 #workspaces button {
-	padding: 0 3px;
+	padding: 0 0.2em;
 }
 
 #pulseaudio,
@@ -40,12 +40,12 @@ window#waybar {
 #tray.network,
 #custom-notifications,
 #custom-tray-handle {
-	padding: 0 8px;
+	padding: 0 0.55em;
 	color: {{ colors.fg }};
 }
 
 #clock {
-	padding: 0 16px 0 10px;
+	padding: 0 1.09em 0 0.68em;
 	color: {{ colors.fg }};
 	font-weight: 500;
 }

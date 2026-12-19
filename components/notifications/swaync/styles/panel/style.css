@@ -37,7 +37,7 @@
 .control-center {
 	border: none;
 	border-left: {{ deco.border_size }}px solid {{ colors.surface }};
-	padding: 8px 6px;
+	padding: 0.55em 0.41em;
 }
 
 .control-center .notification-row .notification-background .notification {
@@ -47,14 +47,14 @@
 }
 
 .widget-buttons-grid {
-	padding: 8px;
-	margin: 6px 8px;
+	padding: 0.55em;
+	margin: 0.41em 0.55em;
 	background: {{ colors.bg_alt }};
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button {
-	min-height: 52px;
-	margin: 3px;
+	min-height: 3.55em;
+	margin: 0.2em;
 	border-radius: var(--border-radius);
 	border: {{ deco.border_size }}px solid transparent;
 	background: {{ colors.surface | rgba(0.5) }};
@@ -70,14 +70,14 @@
 }
 
 .widget-volume {
-	margin: 6px 8px;
-	padding: 10px 12px;
+	margin: 0.41em 0.55em;
+	padding: 0.68em 0.82em;
 	background: {{ colors.bg_alt }};
 	font-size: {{ font.size + 6 }}px;
 }
 
 .widget-volume trough {
-	min-height: 4px;
+	min-height: 0.27em;
 	border-radius: var(--border-radius);
 	background: {{ colors.surface }};
 }
@@ -88,8 +88,8 @@
 }
 
 .widget-volume slider {
-	min-width: 12px;
-	min-height: 12px;
+	min-width: 0.82em;
+	min-height: 0.82em;
 	border-radius: var(--border-radius);
 	background: {{ colors.fg }};
 	box-shadow: none;
@@ -100,7 +100,7 @@
 }
 
 .widget-title {
-	margin: 14px 10px 4px;
+	margin: 0.95em 0.68em 0.27em;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {

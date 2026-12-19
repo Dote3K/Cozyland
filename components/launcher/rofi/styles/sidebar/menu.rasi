@@ -2,8 +2,8 @@
 @import "{{ paths.unit }}/theme.rasi"
 
 mainbox {
-	padding: 14px;
-	spacing: 12px;
+	padding: 0.7em;
+	spacing: 0.6em;
 	children: [ inputbar, message, listview ];
 }
 

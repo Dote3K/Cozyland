@@ -13,8 +13,8 @@ window#waybar {
 #system,
 #status,
 #session {
-	padding: 0 4px;
-	margin: 2px 0;
+	padding: 0 0.27em;
+	margin: 0.14em 0;
 	background-color: {{ colors.bg | rgba(0.92 * deco.panel_opacity) }};
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	border-radius: {{ deco.rounding }}px;
@@ -31,7 +31,7 @@ window#waybar {
 }
 
 #custom-distro {
-	padding: 0 14px;
+	padding: 0 0.95em;
 	font-size: {{ font.size }}pt;
 	background-color: {{ colors.primary }};
 	border-color: {{ colors.primary }};
@@ -39,8 +39,8 @@ window#waybar {
 }
 
 #workspaces button {
-	padding: 0 7px;
-	margin: 4px 1px;
+	padding: 0 0.48em;
+	margin: 0.27em 0.07em;
 }
 
 #workspaces button.active {
@@ -55,17 +55,17 @@ window#waybar.empty #window,
 }
 
 #window {
-	padding: 0 12px;
+	padding: 0 0.82em;
 	color: {{ colors.fg_muted }};
 }
 
 #clock {
-	padding: 0 14px;
+	padding: 0 0.95em;
 }
 
 #cpu,
 #memory {
-	padding: 0 8px;
+	padding: 0 0.55em;
 	color: {{ colors.fg_muted }};
 }
 

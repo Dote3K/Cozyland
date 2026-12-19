@@ -7,7 +7,7 @@ window#osd {
 }
 
 window#osd #container {
-	margin: 6px 12px;
+	margin: 0.41em 0.82em;
 }
 
 window#osd image {
@@ -25,8 +25,8 @@ window#osd image:disabled {
 
 window#osd progressbar,
 window#osd segmentedprogress {
-	min-height: 2px;
-	min-width: 160px;
+	min-height: 0.14em;
+	min-width: 10.91em;
 	border-radius: {{ deco.rounding }}px;
 	background: transparent;
 	border: none;
@@ -50,7 +50,7 @@ window#osd segment.active {
 }
 
 window#osd segment {
-	margin-left: 4px;
+	margin-left: 0.27em;
 }
 
 window#osd segment:first-child {

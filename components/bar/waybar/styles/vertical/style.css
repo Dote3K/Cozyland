@@ -9,7 +9,7 @@ window#waybar {
 
 .modules-left,
 .modules-right {
-	padding: 6px 0;
+	padding: 0.41em 0;
 }
 
 #custom-distro,
@@ -23,11 +23,11 @@ window#waybar {
 #custom-controlcenter,
 #custom-notifications,
 #custom-power {
-	padding: 7px 0;
+	padding: 0.48em 0;
 }
 
 #workspaces button {
-	padding: 3px 0;
+	padding: 0.2em 0;
 }
 
 /* Custom modules size to their glyph and sit at the start; a full-width label lets align = 0.5 center them. */
@@ -36,5 +36,5 @@ window#waybar {
 #custom-controlcenter,
 #custom-notifications,
 #custom-power {
-	min-width: {{ 38 - deco.border_size }}px;
+	min-width: {{ ((font.size * 3.45) | round | int) - deco.border_size }}px;
 }

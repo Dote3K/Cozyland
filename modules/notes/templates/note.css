@@ -7,7 +7,7 @@ window.cozy-note {
 
 .cozy-note .bar {
 	background: {{ colors.surface }};
-	padding: 10px 12px;
+	padding: 0.68em 0.82em;
 }
 
 .cozy-note .icon {
@@ -21,7 +21,7 @@ window.cozy-note {
 	box-shadow: none;
 	min-width: 0;
 	min-height: 0;
-	padding: 0 4px;
+	padding: 0 0.27em;
 	color: {{ colors.fg_muted }};
 	transition: color 150ms ease;
 }

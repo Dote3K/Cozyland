@@ -16,7 +16,7 @@ tooltip {
 
 tooltip label {
 	color: {{ colors.fg }};
-	padding: 4px;
+	padding: 0.27em;
 }
 
 #custom-distro,
@@ -30,7 +30,7 @@ tooltip label {
 #custom-controlcenter,
 #custom-notifications,
 #custom-power {
-	padding: 0 10px;
+	padding: 0 0.68em;
 	transition: color 0.2s ease;
 }
 
@@ -44,7 +44,7 @@ tooltip label {
 }
 
 #workspaces button {
-	padding: 0 5px;
+	padding: 0 0.34em;
 	color: {{ colors.fg_subtle }};
 	background: none;
 	transition: color 0.2s ease;

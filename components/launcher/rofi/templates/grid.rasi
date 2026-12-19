@@ -5,20 +5,20 @@
 window {
 	location: center;
 	anchor: center;
-	width: 980px;
+	width: 49em;
 }
 
 listview {
 	columns: 4;
 	lines: 2;
-	spacing: 10px;
+	spacing: 0.5em;
 	flow: horizontal;
 }
 
 element {
 	orientation: vertical;
-	padding: 8px;
-	spacing: 8px;
+	padding: 0.4em;
+	spacing: 0.4em;
 	border: {{ deco.border_size }}px;
 	border-color: transparent;
 }
@@ -28,7 +28,7 @@ element selected.normal {
 }
 
 element-icon {
-	size: 200px;
+	size: 10em;
 	horizontal-align: 0.5;
 }
 

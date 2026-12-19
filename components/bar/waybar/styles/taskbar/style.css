@@ -8,12 +8,12 @@ window#waybar {
 }
 
 #custom-distro {
-	padding: 0 16px;
+	padding: 0 1.09em;
 }
 
 #taskbar button {
-	padding: 0 10px;
-	margin: 0 2px;
+	padding: 0 0.68em;
+	margin: 0 0.14em;
 	background: none;
 	border-bottom: {{ deco.border_size }}px solid transparent;
 	transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -33,6 +33,6 @@ window#waybar {
 }
 
 #clock {
-	padding: 0 12px;
+	padding: 0 0.82em;
 	font-size: {{ font.size - 1 }}pt;
 }

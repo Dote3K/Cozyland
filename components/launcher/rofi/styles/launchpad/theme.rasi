@@ -12,14 +12,14 @@ window {
 }
 
 mainbox {
-	spacing: 36px;
+	spacing: 1.8em;
 	children: [ inputbar, message, listview, mode-switcher ];
 }
 
 mode-switcher {
 	expand: false;
 	margin: 0 26%;
-	spacing: 10px;
+	spacing: 0.5em;
 }
 
 inputbar {
@@ -29,15 +29,15 @@ inputbar {
 listview {
 	columns: 6;
 	lines: 3;
-	spacing: 16px;
+	spacing: 0.8em;
 	flow: horizontal;
 	fixed-columns: true;
 }
 
 element {
 	orientation: vertical;
-	padding: 18px 8px;
-	spacing: 12px;
+	padding: 0.9em 0.4em;
+	spacing: 0.6em;
 	border: {{ deco.border_size }}px;
 	border-color: transparent;
 }
@@ -47,7 +47,7 @@ element selected.normal {
 }
 
 element-icon {
-	size: 64px;
+	size: 3.2em;
 	horizontal-align: 0.5;
 }
 

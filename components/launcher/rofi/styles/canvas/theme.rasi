@@ -4,8 +4,8 @@
 window {
 	location: center;
 	anchor: center;
-	width: 1000px;
-	height: 520px;
+	width: 50em;
+	height: 26em;
 	padding: 0;
 }
 
@@ -16,13 +16,13 @@ mainbox {
 }
 
 mainbox {
-	padding: 18px;
-	spacing: 18px;
+	padding: 0.9em;
+	spacing: 0.9em;
 }
 
 imagebox {
 	expand: false;
-	width: 380px;
+	width: 19em;
 	border: {{ deco.border_size }}px;
 	border-color: @surface;
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
@@ -30,13 +30,13 @@ imagebox {
 }
 
 listbox {
-	spacing: 12px;
+	spacing: 0.6em;
 	children: [ inputbar, message, listview, mode-switcher ];
 }
 
 mode-switcher {
 	expand: false;
-	spacing: 8px;
+	spacing: 0.4em;
 }
 
 listview {

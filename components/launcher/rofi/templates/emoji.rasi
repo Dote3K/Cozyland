@@ -4,13 +4,13 @@
 window {
 	location: center;
 	anchor: center;
-	width: 760px;
+	width: 38em;
 }
 
 listview {
 	columns: 10;
 	lines: 6;
-	spacing: 4px;
+	spacing: 0.2em;
 	flow: horizontal;
 	fixed-columns: true;
 }
@@ -19,7 +19,7 @@ listview {
 element {
 	children: [ element-text ];
 	spacing: 0;
-	padding: 8px 0;
+	padding: 0.4em 0;
 	border: 2px;
 	border-color: transparent;
 }

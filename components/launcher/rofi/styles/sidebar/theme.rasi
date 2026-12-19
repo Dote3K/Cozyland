@@ -7,7 +7,7 @@ window {
 	anchor: west;
 	x-offset: {{ deco.gaps_out }}px;
 	height: calc( 100% - {{ deco.gaps_out * 2 }}px );
-	width: 420px;
+	width: 21em;
 	padding: 0;
 }
 
@@ -18,7 +18,7 @@ mainbox {
 
 imagebox {
 	expand: false;
-	padding: 130px 14px 14px 14px;
+	padding: 6.5em 0.7em 0.7em 0.7em;
 	background-image: url("{{ paths.state }}/wallpaper", width);
 	children: [ inputbar ];
 }
@@ -28,8 +28,8 @@ inputbar {
 }
 
 listbox {
-	padding: 14px;
-	spacing: 12px;
+	padding: 0.7em;
+	spacing: 0.6em;
 	children: [ message, listview, mode-switcher ];
 }
 
@@ -40,5 +40,5 @@ listview {
 
 mode-switcher {
 	expand: false;
-	spacing: 8px;
+	spacing: 0.4em;
 }

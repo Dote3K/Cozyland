@@ -12,23 +12,23 @@ window#waybar {
 #controls,
 #links,
 #session {
-	margin: 4px 3px;
-	padding: 0 4px;
+	margin: 0.27em 0.2em;
+	padding: 0 0.27em;
 	background-color: {{ colors.surface | rgba(0.7 * deco.panel_opacity) }};
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
 
 #where {
-	margin-left: 6px;
+	margin-left: 0.41em;
 }
 
 #session {
-	margin-right: 6px;
+	margin-right: 0.41em;
 }
 
 #workspaces button {
-	padding: 0 5px;
-	margin: 3px 1px;
+	padding: 0 0.34em;
+	margin: 0.2em 0.07em;
 	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 }
 
@@ -46,7 +46,7 @@ window#waybar {
 #pulseaudio,
 #pulseaudio.mic,
 #mpris {
-	padding: 0 8px;
+	padding: 0 0.55em;
 }
 
 #cpu { color: {{ colors.secondary }}; }
@@ -59,15 +59,15 @@ window#waybar {
 #pulseaudio.mic.source-muted { color: {{ colors.error }}; }
 
 #mpris {
-	margin: 4px 3px;
+	margin: 0.27em 0.2em;
 	background-color: {{ colors.surface | rgba(0.7 * deco.panel_opacity) }};
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	color: {{ colors.fg }};
 }
 
 #clock {
-	margin: 4px 3px;
-	padding: 0 14px;
+	margin: 0.27em 0.2em;
+	padding: 0 0.95em;
 	background-color: {{ colors.primary }};
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	color: {{ colors.on_primary }};

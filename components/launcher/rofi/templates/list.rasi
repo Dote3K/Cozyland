@@ -18,22 +18,22 @@
 
 window {
 	location: center;
-	width: 620px;
+	width: 31em;
 	background-color: @panel;
 	border: {{ deco.border_size }}px;
 	border-color: @frame;
 	border-radius: {{ deco.rounding }}px;
-	padding: 14px;
+	padding: 0.7em;
 }
 
 mainbox {
-	spacing: 12px;
+	spacing: 0.6em;
 	children: [ inputbar, message, listview ];
 }
 
 inputbar {
-	padding: 10px 12px;
-	spacing: 12px;
+	padding: 0.5em 0.6em;
+	spacing: 0.6em;
 	background-color: @surface;
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	children: [ prompt, entry ];
@@ -50,7 +50,7 @@ entry {
 }
 
 message {
-	padding: 8px 12px;
+	padding: 0.4em 0.6em;
 	background-color: @surface;
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
@@ -63,12 +63,12 @@ listview {
 	lines: 8;
 	fixed-height: true;
 	scrollbar: false;
-	spacing: 2px;
+	spacing: 0.1em;
 }
 
 element {
-	padding: 8px 12px;
-	spacing: 12px;
+	padding: 0.4em 0.6em;
+	spacing: 0.6em;
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	cursor: pointer;
 }
@@ -107,7 +107,7 @@ element-text {
 
 /* Mode tabs, shown by styles that add a mode-switcher. */
 button {
-	padding: 12px 0;
+	padding: 0.6em 0;
 	background-color: @surface;
 	text-color: @muted;
 	horizontal-align: 0.5;
