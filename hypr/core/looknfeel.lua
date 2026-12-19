@@ -2,7 +2,7 @@ local c = Cozy.tokens.colors
 local d = Cozy.tokens.deco
 
 local active = d.border_style == "solid" and Cozy.rgba(c.border_active_first) or Cozy.gradient(c.border_active, d.border_angle)
-local inactive = Cozy.rgba(c.border_inactive, 0.8)
+local inactive = Cozy.gradient(c.border_inactive_gradient or c.border_inactive, d.border_angle, 0.8)
 local shader = d.shader ~= "none" and (Cozy.root .. "/hypr/shaders/" .. d.shader .. ".frag") or ""
 
 hl.config({
@@ -25,7 +25,7 @@ hl.config({
 		shadow = {
 			enabled = d.shadow,
 			range = d.shadow_range,
-			render_power = 3,
+			render_power = d.shadow_power,
 			color = Cozy.rgba(d.shadow_color, d.shadow_opacity),
 		},
 		blur = {

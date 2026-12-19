@@ -15,6 +15,11 @@ class TokensTest(unittest.TestCase):
         self.assertEqual(tokens["colors"]["border_active_first"], "#7aa2f7")
         self.assertEqual(tokens["colors"]["on_primary"], "#1a1b26")
 
+    def test_inactive_border_gradient_keeps_a_single_color(self) -> None:
+        tokens = resolve_tokens(THEME, {"colors": {"border_inactive": ["#b4befe", "#6c7086"]}})
+        self.assertEqual(tokens["colors"]["border_inactive"], "#b4befe")
+        self.assertEqual(tokens["colors"]["border_inactive_gradient"], ["#b4befe", "#6c7086"])
+
     def test_vars_override_theme(self) -> None:
         tokens = resolve_tokens(THEME, {"deco": {"rounding": 4}})
         self.assertEqual(tokens["deco"]["rounding"], 4)

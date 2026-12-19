@@ -82,6 +82,9 @@ def derive(colors: dict[str, Any]) -> None:
         c.setdefault(f"on_{name}", max((c["bg"], c["fg"]), key=lambda fg: contrast(fg, c[name])))
     border = c["border_active"]
     c["border_active_first"] = border[0] if isinstance(border, list) else border
+    inactive = c["border_inactive"]
+    c["border_inactive_gradient"] = inactive if isinstance(inactive, list) else [inactive]
+    c["border_inactive"] = c["border_inactive_gradient"][0]
 
 
 BASE16_KEY = re.compile(r'^\s*(base[0-9A-Fa-f]{2}|name|scheme|author|variant|system)\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s#]+))')

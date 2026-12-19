@@ -29,6 +29,7 @@ DECO_DEFAULTS: dict[str, Any] = {
     "blur_style": "kawase",
     "shadow_range": 12,
     "shadow_opacity": 0.6,
+    "shadow_power": 3,
     "panel_opacity": 1.0,
     "animation": "smooth",
     "shader": "none",
