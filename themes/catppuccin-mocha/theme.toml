@@ -19,7 +19,7 @@ success = "#a6e3a1"
 info = "#74c7ec"
 selection = "#45475a"
 border_active = ["#ca9ee6", "#f2d5cf"]
-border_inactive = "#6c7086"
+border_inactive = ["#b4befe", "#6c7086"]
 ansi = [
   "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
   "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8",
@@ -30,8 +30,8 @@ border_size = 2
 rounding = 10
 gaps_in = 3
 gaps_out = 8
-active_opacity = 1.0
-inactive_opacity = 1.0
+active_opacity = 0.9
+inactive_opacity = 0.75
 blur = true
 shadow = false
 border_style = "gradient"

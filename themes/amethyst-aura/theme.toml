@@ -18,7 +18,7 @@ success = "#a8e6c1"
 info = "#9aafe6"
 selection = "#4a2952"
 border_active = ["#8040bf"]
-border_inactive = "#2e0404"
+border_inactive = ["#040000", "#2e0404"]
 ansi = [
   "#293452", "#f5ccff", "#eaccff", "#edccff", "#9aafe6", "#c79ae6", "#ca9ae6", "#f5ccff",
   "#57678f", "#e2aaf0", "#d4aaf0", "#d7aaf0", "#9aafe6", "#c79ae6", "#ca9ae6", "#e2aaf0",
@@ -39,6 +39,7 @@ blur_passes = 4
 shadow_range = 14
 shadow_color = "#ffffff"
 shadow_opacity = 0.5
+shadow_power = 2
 panel_opacity = 0.8
 animation = "smooth"
 
