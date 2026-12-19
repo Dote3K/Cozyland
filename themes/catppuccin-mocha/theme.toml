@@ -18,8 +18,8 @@ warning = "#f9e2af"
 success = "#a6e3a1"
 info = "#74c7ec"
 selection = "#45475a"
-border_active = ["#cba6f7", "#f5c2e7", "#89b4fa"]
-border_inactive = "#45475a"
+border_active = ["#ca9ee6", "#f2d5cf"]
+border_inactive = "#6c7086"
 ansi = [
   "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
   "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8",
@@ -28,18 +28,18 @@ ansi = [
 [deco]
 border_size = 2
 rounding = 10
-gaps_in = 5
-gaps_out = 12
+gaps_in = 3
+gaps_out = 8
 active_opacity = 1.0
-inactive_opacity = 0.95
+inactive_opacity = 1.0
 blur = true
-shadow = true
-border_style = "animated"
-shadow_range = 16
-shadow_opacity = 0.45
-panel_opacity = 0.92
-animation = "bouncy"
-shader = "vibrance"
+shadow = false
+border_style = "gradient"
+border_angle = 45
+blur_size = 6
+blur_passes = 3
+panel_opacity = 0.9
+animation = "smooth"
 
 [font]
 ui = "Inter"
