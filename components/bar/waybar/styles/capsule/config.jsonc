@@ -11,9 +11,9 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "bottom",
-	"height": 40,
+	"height": {{ (font.size * 3.64) | round | int }},
 	"margin-bottom": {{ deco.gaps_out }},
-	"spacing": 6,
+	"spacing": {{ (font.size * 0.55) | round | int }},
 	"reload_style_on_change": false,
 	{# One floating cluster in the middle, the screen edges left empty; quick actions sit beside the clock. #}
 	"modules-center": ["group/where", "clock", "group/quick", "group/status"{% if session %}, "group/session"{% endif %}],

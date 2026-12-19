@@ -11,7 +11,7 @@
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
 	"reload_style_on_change": false,
-	"spacing": 10,
+	"spacing": {{ (font.size * 0.91) | round | int }},
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar", "hyprland/window#app"],
 	"modules-center": ["clock#long"],
 	"wlr/taskbar": {

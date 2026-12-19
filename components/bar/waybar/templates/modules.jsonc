@@ -33,7 +33,7 @@
 	},
 	"wlr/taskbar": {
 		"format": "{icon}",
-		"icon-size": 18,
+		"icon-size": {{ (font.size * 1.64) | round | int }},
 		"icon-theme": "{{ gtk.icons }}",
 		"tooltip-format": "{title}",
 		"on-click": "activate",
@@ -59,15 +59,15 @@
 		"tooltip": false
 	},
 	"tray": {
-		"icon-size": 16,
-		"spacing": 10{% if "network" in modules %},
+		"icon-size": {{ (font.size * 1.45) | round | int }},
+		"spacing": {{ (font.size * 0.91) | round | int }}{% if "network" in modules %},
 		"ignore-list": ["nm-applet"]{% endif %}
 
 	},
 	{# nm-applet on the bar itself: live Wi-Fi status and its own menu. Tray filters are a blocklist that also
 	   matches the item category, so dropping every other category leaves just nm-applet (SystemServices). #}
 	"tray#network": {
-		"icon-size": 14,
+		"icon-size": {{ (font.size * 1.27) | round | int }},
 		"ignore-list": ["ApplicationStatus", "Communications", "Hardware"]
 	},
 	"group/tray": {

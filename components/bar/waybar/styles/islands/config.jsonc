@@ -6,11 +6,11 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "{{ options.position }}",
-	"height": 34,
+	"height": {{ (font.size * 3.09) | round | int }},
 	"margin-{{ options.position }}": {{ deco.gaps_out }},
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
-	"spacing": 8,
+	"spacing": {{ (font.size * 0.73) | round | int }},
 	"reload_style_on_change": false,
 	{# Each island is one job: where you are, what is focused, the time, the machine, its links, the session. #}
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "hyprland/window"],

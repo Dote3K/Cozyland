@@ -6,7 +6,7 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "{{ options.position }}",
-	"height": 32,
+	"height": {{ (font.size * 2.91) | round | int }},
 	"spacing": 0,
 	"reload_style_on_change": false,
 	{# Everything at a glance: the machine's load, what is playing, and every control one scroll or click away. #}

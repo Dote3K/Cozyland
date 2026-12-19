@@ -11,9 +11,9 @@
 	"control-center-margin-top": 0,
 	"control-center-margin-right": 0,
 	"control-center-margin-bottom": 0,
-	"control-center-width": 420,
-	"notification-window-width": 360,
-	"notification-icon-size": 48,
+	"control-center-width": {{ (font.size * 38.18) | round | int }},
+	"notification-window-width": {{ (font.size * 32.73) | round | int }},
+	"notification-icon-size": {{ (font.size * 4.36) | round | int }},
 	"notification-body-image-height": 120,
 	"notification-body-image-width": 200,
 	"timeout": 6,
@@ -28,7 +28,7 @@
 	"widget-config": {
 		"title": { "text": "Notifications", "clear-all-button": true, "button-text": "{{ icons.trash }}" },
 		"dnd": { "text": "Do not disturb" },
-		"mpris": { "image-size": 56, "blur": false },
+		"mpris": { "image-size": {{ (font.size * 5.09) | round | int }}, "blur": false },
 		"volume": { "label": "{{ icons.volume_high }}" },
 		{# Each button closes the panel first so the window it opens is not hidden behind it. #}
 		"buttons-grid": {
