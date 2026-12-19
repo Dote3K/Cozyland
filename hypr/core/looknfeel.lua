@@ -116,8 +116,8 @@ end
 
 -- Translucent themes frost what is behind their bars and panels; the alpha floor keeps clear margins unblurred.
 if d.blur and d.panel_opacity < 1 then
-	-- GTK4 surfaces (the control center) ask for blur themselves through CSS backdrop-filter, which overrides any layer rule.
-	for _, namespace in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-notification-window", "swayosd" }) do
+	-- GTK4 surfaces (control center, swaync, swayosd) ask for blur themselves through CSS backdrop-filter.
+	for _, namespace in ipairs({ "waybar", "rofi" }) do
 		hl.layer_rule({ name = "cozy-frost-" .. namespace, match = { namespace = "^" .. namespace .. "$" }, blur = true, ignore_alpha = 0.2 })
 	end
 end

@@ -52,3 +52,11 @@ window#osd segment {
 window#osd segment:first-child {
 	margin-left: 0;
 }
+
+{%- if deco.blur and deco.panel_opacity < 1 %}
+
+/* Hyprland's layer rules cannot blur a GTK4 surface; this asks the compositor to frost it. */
+window#osd {
+	backdrop-filter: blur(20px);
+}
+{%- endif %}

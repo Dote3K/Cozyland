@@ -5,7 +5,7 @@
 	--cc-bg: {{ colors.bg | rgba(0.96 * deco.panel_opacity) }};
 	--noti-border-color: {{ colors.surface }};
 	--noti-bg: {{ colors.bg | rgb }};
-	--noti-bg-alpha: 0.96;
+	--noti-bg-alpha: {{ 0.96 * deco.panel_opacity }};
 	--noti-bg-darker: {{ colors.bg_alt }};
 	--noti-bg-hover: {{ colors.surface }};
 	--noti-bg-focus: {{ colors.surface | rgba(0.6) }};
@@ -40,3 +40,37 @@
 .widget-title > button {
 	border-radius: var(--border-radius);
 }
+
+/* Popups share one frame because GTK drops backdrop-filter on the animated list's own rows. */
+.floating-notifications scrolledwindow {
+	margin: 0.41em 0.82em;
+	background: {{ colors.bg | rgba(0.96 * deco.panel_opacity) }};
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+}
+
+.floating-notifications .notification-row .notification-background {
+	padding: 0;
+}
+
+.floating-notifications .notification-row .notification-background .notification {
+	background: transparent;
+	border: none;
+	border-radius: 0;
+}
+
+.floating-notifications :not(:first-child) > .notification-row .notification-background .notification {
+	border-top: 1px solid {{ colors.surface }};
+}
+
+.floating-notifications .notification-row .notification-background .notification.critical {
+	box-shadow: inset {{ deco.border_size * 2 }}px 0 {{ colors.error }};
+}
+{%- if deco.blur and deco.panel_opacity < 1 %}
+
+/* Hyprland's layer rules cannot blur a GTK4 surface; this asks the compositor to frost it. */
+.floating-notifications scrolledwindow,
+.control-center {
+	backdrop-filter: blur(20px);
+}
+{%- endif %}
