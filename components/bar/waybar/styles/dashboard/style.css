@@ -15,6 +15,7 @@ window#waybar {
 	margin: 4px 3px;
 	padding: 0 4px;
 	background-color: {{ colors.surface | rgba(0.7 * deco.panel_opacity) }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
 
 #where {
@@ -27,6 +28,8 @@ window#waybar {
 
 #workspaces button {
 	padding: 0 5px;
+	margin: 3px 1px;
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 }
 
 #workspaces button.active {
@@ -58,6 +61,7 @@ window#waybar {
 #mpris {
 	margin: 4px 3px;
 	background-color: {{ colors.surface | rgba(0.7 * deco.panel_opacity) }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	color: {{ colors.fg }};
 }
 
@@ -65,6 +69,7 @@ window#waybar {
 	margin: 4px 3px;
 	padding: 0 14px;
 	background-color: {{ colors.primary }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	color: {{ colors.on_primary }};
 	font-weight: bold;
 }
