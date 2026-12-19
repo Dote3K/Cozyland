@@ -1,0 +1,53 @@
+[meta]
+name = "Green Lush"
+
+[colors]
+bg = "#0a1010"
+bg_alt = "#060a0a"
+surface = "#1a2525"
+overlay = "#295252"
+fg = "#e8f5e8"
+fg_muted = "#aaf0aa"
+fg_subtle = "#578f8f"
+primary = "#11b811"
+secondary = "#11b4b4"
+accent = "#9be6e6"
+error = "#ff7b7b"
+warning = "#e6d36b"
+success = "#aaf0aa"
+info = "#9ae6e6"
+selection = "#1f3d3d"
+border_active = ["#118911", "#295252"]
+border_inactive = "#1a2525"
+ansi = [
+  "#295252", "#ff7b7b", "#11b811", "#e6d36b", "#12b812", "#9ae6e6", "#9be6e6", "#ccffcc",
+  "#578f8f", "#ff9b9b", "#aaf0aa", "#f0e08a", "#12b812", "#9ae6e6", "#9be6e6", "#aaf0aa",
+]
+
+[deco]
+border_size = 2
+rounding = 10
+gaps_in = 3
+gaps_out = 8
+active_opacity = 1.0
+inactive_opacity = 1.0
+blur = true
+shadow = false
+border_style = "gradient"
+border_angle = 45
+blur_size = 4
+blur_passes = 2
+panel_opacity = 0.8
+animation = "gentle"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24

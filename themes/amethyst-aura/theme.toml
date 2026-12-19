@@ -1,0 +1,55 @@
+[meta]
+name = "Amethyst Aura"
+
+[colors]
+bg = "#191e2b"
+bg_alt = "#141824"
+surface = "#262c3e"
+overlay = "#51385f"
+fg = "#f0eaff"
+fg_muted = "#aabdf0"
+fg_subtle = "#57678f"
+primary = "#c79ae6"
+secondary = "#9aafe6"
+accent = "#e2aaf0"
+error = "#ff8fb1"
+warning = "#f5d08a"
+success = "#a8e6c1"
+info = "#9aafe6"
+selection = "#4a2952"
+border_active = ["#8040bf"]
+border_inactive = "#2e0404"
+ansi = [
+  "#293452", "#f5ccff", "#eaccff", "#edccff", "#9aafe6", "#c79ae6", "#ca9ae6", "#f5ccff",
+  "#57678f", "#e2aaf0", "#d4aaf0", "#d7aaf0", "#9aafe6", "#c79ae6", "#ca9ae6", "#e2aaf0",
+]
+
+[deco]
+border_size = 3
+rounding = 9
+gaps_in = 2
+gaps_out = 5
+active_opacity = 0.95
+inactive_opacity = 0.95
+blur = true
+shadow = true
+border_style = "solid"
+blur_size = 4
+blur_passes = 4
+shadow_range = 14
+shadow_color = "#ffffff"
+shadow_opacity = 0.5
+panel_opacity = 0.8
+animation = "smooth"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24

@@ -1,0 +1,56 @@
+[meta]
+name = "Abyssal Wave"
+
+[colors]
+bg = "#1f1f28"
+bg_alt = "#16161d"
+surface = "#2a2a37"
+overlay = "#54546d"
+fg = "#dcd7ba"
+fg_muted = "#c8c093"
+fg_subtle = "#727169"
+primary = "#957fb8"
+secondary = "#7e9cd8"
+accent = "#7aa89f"
+error = "#e46876"
+warning = "#e6c384"
+success = "#98bb6c"
+info = "#7fb4ca"
+selection = "#2d4f67"
+border_active = ["#dcd7ba", "#957fb8", "#957fb8", "#dcd7ba"]
+border_inactive = "#6a9589"
+ansi = [
+  "#16161d", "#c34043", "#76946a", "#c0a36e", "#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
+  "#727169", "#e82424", "#98bb6c", "#e6c384", "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba",
+]
+
+[deco]
+border_size = 3
+rounding = 0
+gaps_in = 5
+gaps_out = 10
+active_opacity = 0.95
+inactive_opacity = 0.95
+blur = true
+shadow = true
+border_style = "gradient"
+border_angle = 45
+blur_size = 5
+blur_passes = 4
+shadow_range = 30
+shadow_color = "#16161d"
+shadow_opacity = 1.0
+panel_opacity = 0.9
+animation = "smooth"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
