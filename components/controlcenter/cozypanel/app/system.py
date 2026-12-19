@@ -10,6 +10,7 @@ from pathlib import Path
 BACKLIGHT = Path("/sys/class/backlight")
 POWER_SUPPLY = Path("/sys/class/power_supply")
 SDDM_FACES = Path("/usr/share/sddm/faces")
+ACCOUNT_ICONS = Path("/var/lib/AccountsService/icons")
 
 
 def user() -> tuple[str, str]:
@@ -21,11 +22,12 @@ def user() -> tuple[str, str]:
     return name, full or name
 
 
-def avatar(icon_file: str = "", name: str = "", faces: Path = SDDM_FACES, home: Path | None = None) -> str | None:
+def avatar(icon_file: str = "", name: str = "", faces: Path = SDDM_FACES, home: Path | None = None,
+           icons: Path = ACCOUNT_ICONS) -> str | None:
     # The order SDDM itself uses: the AccountsService icon, ~/.face.icon, then the theme's faces.
     name = name or user()[0]
     home = home or Path.home()
-    for path in (Path(icon_file) if icon_file else None, home / ".face.icon", faces / f"{name}.face.icon",
+    for path in (Path(icon_file) if icon_file else None, icons / name, home / ".face.icon", faces / f"{name}.face.icon",
                  faces / ".face.icon"):
         if path and path.is_file() and os.access(path, os.R_OK):
             return str(path)

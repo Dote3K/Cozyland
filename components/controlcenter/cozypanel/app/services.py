@@ -32,9 +32,10 @@ class Hub:
                 listener(changed)
 
 
-def proxy(bus: Gio.BusType, name: str, path: str, iface: str) -> Gio.DBusProxy | None:
+def proxy(bus: Gio.BusType, name: str, path: str, iface: str, start: bool = False) -> Gio.DBusProxy | None:
+    flags = Gio.DBusProxyFlags.NONE if start else Gio.DBusProxyFlags.DO_NOT_AUTO_START
     try:
-        return Gio.DBusProxy.new_for_bus_sync(bus, Gio.DBusProxyFlags.DO_NOT_AUTO_START, None, name, path, iface, None)
+        return Gio.DBusProxy.new_for_bus_sync(bus, flags, None, name, path, iface, None)
     except GLib.Error:
         return None
 
@@ -295,11 +296,12 @@ class Account:
         self.hub = hub
         self.name, self.full = system.user()
         self.p = None
-        accounts = proxy(SYSTEM, "org.freedesktop.Accounts", "/org/freedesktop/Accounts", "org.freedesktop.Accounts")
+        # accounts-daemon is D-Bus activated and often not running when the panel starts.
+        accounts = proxy(SYSTEM, "org.freedesktop.Accounts", "/org/freedesktop/Accounts", "org.freedesktop.Accounts", start=True)
         try:
             path = accounts.call_sync("FindUserByName", GLib.Variant("(s)", (self.name,)), Gio.DBusCallFlags.NONE,
                                       1000, None).unpack()[0]
-            self.p = proxy(SYSTEM, "org.freedesktop.Accounts", path, "org.freedesktop.Accounts.User")
+            self.p = proxy(SYSTEM, "org.freedesktop.Accounts", path, "org.freedesktop.Accounts.User", start=True)
         except (GLib.Error, AttributeError):
             pass
         if self.p:

@@ -38,17 +38,19 @@ class SystemParsingTest(unittest.TestCase):
     def test_avatar_follows_sddm_order(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            faces, home = root / "faces", root / "home"
-            faces.mkdir()
-            home.mkdir()
-            self.assertIsNone(system.avatar("", "me", faces, home))
+            faces, home, icons = root / "faces", root / "home", root / "icons"
+            for d in (faces, home, icons):
+                d.mkdir()
+            self.assertIsNone(system.avatar("", "me", faces, home, icons))
             (faces / ".face.icon").write_bytes(b"x")
-            self.assertEqual(system.avatar(str(home / ".face"), "me", faces, home), str(faces / ".face.icon"))
+            self.assertEqual(system.avatar(str(home / ".face"), "me", faces, home, icons), str(faces / ".face.icon"))
             (home / ".face.icon").write_bytes(b"x")
-            self.assertEqual(system.avatar("", "me", faces, home), str(home / ".face.icon"))
+            self.assertEqual(system.avatar("", "me", faces, home, icons), str(home / ".face.icon"))
+            (icons / "me").write_bytes(b"x")
+            self.assertEqual(system.avatar("", "me", faces, home, icons), str(icons / "me"))
             icon = root / "accounts-icon"
             icon.write_bytes(b"x")
-            self.assertEqual(system.avatar(str(icon), "me", faces, home), str(icon))
+            self.assertEqual(system.avatar(str(icon), "me", faces, home, icons), str(icon))
 
     def test_modes_and_clock(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
