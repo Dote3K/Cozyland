@@ -33,6 +33,7 @@ window#waybar {
 /* Custom modules size to their glyph and sit at the start; a full-width label lets align = 0.5 center them. */
 #custom-distro,
 #custom-tray-handle,
+#custom-controlcenter,
 #custom-notifications,
 #custom-power {
 	min-width: {{ 38 - deco.border_size }}px;

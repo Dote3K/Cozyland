@@ -38,6 +38,7 @@
 		"align": 0.5
 	},
 	"custom/distro": { "align": 0.5 },
+	"custom/controlcenter": { "align": 0.5 },
 	"custom/notifications": { "align": 0.5 },
 	"custom/power": { "align": 0.5 },
 	"group/tray": {
