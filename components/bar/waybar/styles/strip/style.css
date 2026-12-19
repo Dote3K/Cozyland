@@ -32,15 +32,29 @@ window#waybar.empty #window {
 	color: transparent;
 }
 
-#cpu,
-#memory {
-	padding: 0 0.6em;
+#network,
+#backlight,
+#pulseaudio,
+#battery,
+#mpris {
+	padding: 0 0.7em;
+	color: {{ colors.fg_muted }};
 }
 
-#cpu {
-	color: {{ colors.secondary }};
-}
-
-#memory {
+#mpris {
 	color: {{ colors.accent }};
+}
+
+#taskbar button {
+	padding: 0 0.35em;
+	margin: 0.3em 0.05em;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
+}
+
+#taskbar button.active {
+	background-color: {{ colors.surface }};
+}
+
+#workspaces button.empty:not(.active) {
+	color: {{ colors.fg_subtle }};
 }

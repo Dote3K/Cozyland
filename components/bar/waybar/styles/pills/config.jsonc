@@ -1,4 +1,4 @@
-{% set status = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set status = ["group/tray", "tray#network" if "network" in modules else "network", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% set session = [] %}
 {% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}
@@ -10,16 +10,32 @@
 	"margin-{{ options.position }}": {{ deco.gaps_out }},
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
-	"spacing": 6,
 	"reload_style_on_change": false,
+	"spacing": 6,
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
-	"modules-center": ["clock"],
-	"modules-right": ["group/status"{% if session %}, "group/session"{% endif %}],
+	"modules-center": ["clock", "mpris"],
+	"modules-right": ["group/audio", "group/status"{% if session %}, "group/session"{% endif %}],
+	"group/audio": { "orientation": "inherit", "modules": ["pulseaudio", "backlight"] },
 	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
 	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
+	"hyprland/workspaces": {
+		"format": "{name}",
+		"persistent-workspaces": { "*": 5 },
+		"on-click": "activate",
+		"sort-by-number": true
+	},
+	"pulseaudio": {
+		"format": "{icon} {volume}%",
+		"format-muted": "{{ icons.volume_muted }} {volume}%",
+		"format-icons": { "default": ["{{ icons.volume_low }}", "{{ icons.volume_medium }}", "{{ icons.volume_high }}"] },
+		"tooltip-format": "{desc}",
+		"scroll-step": 5,
+		"on-click": "{{ cozy }} action audio.settings",
+		"on-click-right": "{{ cozy }} action audio.mute"
+	},
 	"clock": {
 		"format": "{{ icons.clock }}  {:%H:%M}",
-		"format-alt": "{{ icons.clock }}  {:%a %d %b  %H:%M}",
+		"format-alt": "{{ icons.calendar }}  {:%a %d %b}",
 		"tooltip-format": "<tt>{calendar}</tt>"
 	}
 }

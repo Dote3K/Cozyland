@@ -1,4 +1,4 @@
-{% set right = ["cpu", "memory", "group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set right = ["network", "backlight", "pulseaudio", "battery", "group/tray"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
 {
@@ -9,10 +9,10 @@
 	"margin-{{ options.position }}": {{ deco.gaps_out }},
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
-	"spacing": 0,
 	"reload_style_on_change": false,
-	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "hyprland/window"],
-	"modules-center": ["clock"],
+	"spacing": 0,
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "wlr/taskbar"],
+	"modules-center": ["clock", "mpris"],
 	"modules-right": {{ right | tojson }},
 	"hyprland/workspaces": {
 		"format": "{id}: {icon}",
@@ -24,6 +24,31 @@
 		"persistent-workspaces": { "*": 5 },
 		"on-click": "activate",
 		"sort-by-number": true
+	},
+	"wlr/taskbar": {
+		"format": "{icon}",
+		"icon-size": {{ (font.size * 1.4) | round | int }},
+		"icon-theme": "{{ gtk.icons }}",
+		"tooltip-format": "{title}",
+		"on-click": "activate",
+		"on-click-middle": "close"
+	},
+	"network": {
+		"format-wifi": "{icon} {signalStrength}%",
+		"format-ethernet": "{{ icons.ethernet }}",
+		"format-disconnected": "{{ icons.wifi_off }}",
+		"format-icons": ["{{ icons.wifi_1 }}", "{{ icons.wifi_2 }}", "{{ icons.wifi_3 }}", "{{ icons.wifi_4 }}"],
+		"tooltip-format-wifi": "{essid}",
+		"on-click": "{{ cozy }} action network.settings"
+	},
+	"pulseaudio": {
+		"format": "{icon} {volume}",
+		"format-muted": "{{ icons.volume_muted }} {volume}",
+		"format-icons": { "default": ["{{ icons.volume_low }}", "{{ icons.volume_medium }}", "{{ icons.volume_high }}"] },
+		"tooltip-format": "{desc}",
+		"scroll-step": 5,
+		"on-click": "{{ cozy }} action audio.settings",
+		"on-click-right": "{{ cozy }} action audio.mute"
 	},
 	"clock": {
 		"format": "{:%a, %d %b  %H:%M}",

@@ -8,6 +8,8 @@ window#waybar {
 #custom-distro,
 #workspaces,
 #clock,
+#mpris,
+#audio,
 #status,
 #session {
 	padding: 0 0.5em;
@@ -26,8 +28,18 @@ window#waybar {
 	color: {{ colors.on_primary }};
 }
 
-#clock {
+#clock,
+#mpris {
 	padding: 0 1em;
+}
+
+#mpris {
+	color: {{ colors.accent }};
+}
+
+#pulseaudio,
+#backlight {
+	padding: 0 0.6em;
 }
 
 #workspaces {
@@ -36,7 +48,8 @@ window#waybar {
 
 #workspaces button {
 	margin: 0.25em 0.1em;
-	padding: 0 0.4em;
+	padding: 0 0.55em;
+	color: {{ colors.fg_muted }};
 	border-radius: 1em;
 	transition: color 0.2s ease, background-color 0.2s ease, min-width 0.2s ease;
 }
@@ -50,4 +63,8 @@ window#waybar {
 #workspaces button.active:hover {
 	color: {{ colors.on_primary }};
 	background-color: {{ colors.primary }};
+}
+
+#workspaces button.empty:not(.active) {
+	color: {{ colors.fg_subtle }};
 }

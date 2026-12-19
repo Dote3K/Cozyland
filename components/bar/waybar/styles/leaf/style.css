@@ -9,6 +9,7 @@ window#waybar {
 #workspaces,
 #window,
 #clock,
+#mpris,
 #status,
 #session {
 	padding: 0 0.6em;
@@ -40,8 +41,18 @@ window#waybar.empty #window,
 	color: {{ colors.on_primary }};
 }
 
-#clock {
+#clock,
+#mpris {
 	padding: 0 1em;
+}
+
+#mpris {
+	color: {{ colors.secondary }};
+}
+
+#workspaces button {
+	font-weight: bold;
+	color: {{ colors.fg_muted }};
 }
 
 #workspaces button {
@@ -59,4 +70,8 @@ window#waybar.empty #window,
 #workspaces button.active:hover {
 	color: {{ colors.on_primary }};
 	background-color: {{ colors.primary }};
+}
+
+#workspaces button.empty:not(.active) {
+	color: {{ colors.fg_subtle }};
 }
