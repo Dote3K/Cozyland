@@ -25,6 +25,7 @@ imagebox {
 	width: 380px;
 	border: {{ deco.border_size }}px;
 	border-color: @surface;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	background-image: url("{{ paths.state }}/wallpaper", height);
 }
 
