@@ -12,27 +12,19 @@
 	"margin-right": {{ deco.gaps_out }},
 	"reload_style_on_change": false,
 	"spacing": 4,
-	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "hyprland/window#app"],
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar", "hyprland/window#app"],
 	"modules-center": ["clock#long"],
+	"wlr/taskbar": {
+		"format": "{icon}",
+		"icon-size": {{ (font.size * 1.5) | round | int }},
+		"icon-theme": "{{ gtk.icons }}",
+		"tooltip-format": "{title}",
+		"on-click": "activate",
+		"on-click-middle": "close"
+	},
 	"modules-right": ["mpris", "group/status"{% if session %}, "group/session"{% endif %}],
 	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
 	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
-	"hyprland/workspaces": {
-		"format": "{name} {windows}",
-		"format-window-separator": " ",
-		"window-rewrite-default": "{{ icons.apps }}",
-		"window-rewrite": {
-			"class<firefox|zen|chromium|helium|brave-browser>": "{{ icons.web }}",
-			"class<kitty|Alacritty|com.mitchellh.ghostty>": "{{ icons.terminal }}",
-			"class<thunar|Thunar|org.gnome.Nautilus>": "{{ icons.folder }}",
-			"class<dev.zed.Zed|code|code-oss|nvim>": "{{ icons.pencil }}",
-			"class<steam|.*gamescope.*>": "{{ icons.gaming }}",
-			"class<spotify|Spotify>": "{{ icons.music }}"
-		},
-		"persistent-workspaces": { "*": 5 },
-		"on-click": "activate",
-		"sort-by-number": true
-	},
 	"hyprland/window#app": {
 		"format": "<b>{initialTitle}</b>  {title}",
 		"max-length": 56,

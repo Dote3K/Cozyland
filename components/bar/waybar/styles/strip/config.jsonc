@@ -11,28 +11,17 @@
 	"margin-right": {{ deco.gaps_out }},
 	"reload_style_on_change": false,
 	"spacing": 0,
-	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "wlr/taskbar"],
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar"],
 	"modules-center": ["clock", "mpris"],
-	"modules-right": {{ right | tojson }},
-	"hyprland/workspaces": {
-		"format": "{id}: {icon}",
-		"format-icons": {
-			"active": "{{ icons.ws_active }}",
-			"default": "{{ icons.ws_default }}",
-			"empty": "{{ icons.ws_empty }}"
-		},
-		"persistent-workspaces": { "*": 5 },
-		"on-click": "activate",
-		"sort-by-number": true
-	},
 	"wlr/taskbar": {
 		"format": "{icon}",
-		"icon-size": {{ (font.size * 1.4) | round | int }},
+		"icon-size": {{ (font.size * 1.5) | round | int }},
 		"icon-theme": "{{ gtk.icons }}",
 		"tooltip-format": "{title}",
 		"on-click": "activate",
 		"on-click-middle": "close"
 	},
+	"modules-right": {{ right | tojson }},
 	"network": {
 		"format-wifi": "{icon} {signalStrength}%",
 		"format-ethernet": "{{ icons.ethernet }}",

@@ -6,7 +6,7 @@ window#waybar {
 }
 
 #custom-distro,
-#workspaces,
+#taskbar,
 #window,
 #clock,
 #mpris,
@@ -50,28 +50,22 @@ window#waybar.empty #window,
 	color: {{ colors.secondary }};
 }
 
-#workspaces button {
-	font-weight: bold;
-	color: {{ colors.fg_muted }};
+#taskbar {
+	padding: 0 0.3em;
 }
 
-#workspaces button {
-	margin: 0.25em 0.1em;
-	padding: 0 0.45em;
+#taskbar button {
+	margin: 0.2em 0.05em;
+	padding: 0 0.35em;
 	border-radius: 0.6em 0 0.6em 0;
-	transition: color 0.2s ease, background-color 0.2s ease;
+	transition: background-color 0.2s ease;
 }
 
-#workspaces button.active {
-	background-color: {{ colors.primary }};
-	color: {{ colors.on_primary }};
+#taskbar button.active {
+	background-color: {{ colors.surface }};
 }
 
-#workspaces button.active:hover {
-	color: {{ colors.on_primary }};
-	background-color: {{ colors.primary }};
-}
-
-#workspaces button.empty:not(.active) {
-	color: {{ colors.fg_subtle }};
+#taskbar.empty {
+	background-color: transparent;
+	border-color: transparent;
 }
