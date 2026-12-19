@@ -1,0 +1,32 @@
+{% set right = ["cpu", "memory", "group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "{{ options.position }}",
+	"height": {{ (font.size * 3) | round | int }},
+	"margin-{{ options.position }}": {{ deco.gaps_out }},
+	"margin-left": {{ deco.gaps_out }},
+	"margin-right": {{ deco.gaps_out }},
+	"spacing": 0,
+	"reload_style_on_change": false,
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "hyprland/window"],
+	"modules-center": ["clock"],
+	"modules-right": {{ right | tojson }},
+	"hyprland/workspaces": {
+		"format": "{id}: {icon}",
+		"format-icons": {
+			"active": "{{ icons.ws_active }}",
+			"default": "{{ icons.ws_default }}",
+			"empty": "{{ icons.ws_empty }}"
+		},
+		"persistent-workspaces": { "*": 5 },
+		"on-click": "activate",
+		"sort-by-number": true
+	},
+	"clock": {
+		"format": "{:%a, %d %b  %H:%M}",
+		"tooltip-format": "<tt>{calendar}</tt>"
+	}
+}

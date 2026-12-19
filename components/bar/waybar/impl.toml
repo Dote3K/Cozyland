@@ -14,4 +14,4 @@ toggle = "systemctl --user kill --kill-whom=main -s SIGUSR1 cozy-waybar.service"
 # center for floating bars with no edge to attach to. {position} is the position option.
 [panels]
 side = { default = "{position}", menubar = "top", taskbar = "bottom", vertical = "left", capsule = "bottom" }
-floating = ["islands", "capsule"]
+floating = ["islands", "capsule", "pills", "leaf"]

@@ -1,0 +1,53 @@
+@import url("file://{{ paths.unit }}/base.css");
+
+window#waybar {
+	background-color: transparent;
+	color: {{ colors.fg_muted }};
+}
+
+#custom-distro,
+#workspaces,
+#clock,
+#status,
+#session {
+	padding: 0 0.5em;
+	margin: 0.15em 0;
+	background-color: {{ colors.bg | rgba(0.85 * deco.panel_opacity) }};
+	border-radius: 1.2em;
+}
+
+#custom-distro {
+	padding: 0 1em;
+	background-color: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+}
+
+#custom-distro:hover {
+	color: {{ colors.on_primary }};
+}
+
+#clock {
+	padding: 0 1em;
+}
+
+#workspaces {
+	padding: 0 0.2em;
+}
+
+#workspaces button {
+	margin: 0.25em 0.1em;
+	padding: 0 0.4em;
+	border-radius: 1em;
+	transition: color 0.2s ease, background-color 0.2s ease, min-width 0.2s ease;
+}
+
+#workspaces button.active {
+	min-width: 2.2em;
+	background-color: {{ colors.primary }};
+	color: {{ colors.on_primary }};
+}
+
+#workspaces button.active:hover {
+	color: {{ colors.on_primary }};
+	background-color: {{ colors.primary }};
+}

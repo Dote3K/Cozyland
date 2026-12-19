@@ -1,0 +1,25 @@
+{% set status = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set session = [] %}
+{% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
+{% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}
+{
+	"include": ["{{ paths.unit }}/modules.jsonc"],
+	"layer": "top",
+	"position": "{{ options.position }}",
+	"height": {{ (font.size * 3) | round | int }},
+	"margin-{{ options.position }}": {{ deco.gaps_out }},
+	"margin-left": {{ deco.gaps_out }},
+	"margin-right": {{ deco.gaps_out }},
+	"spacing": 6,
+	"reload_style_on_change": false,
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
+	"modules-center": ["clock"],
+	"modules-right": ["group/status"{% if session %}, "group/session"{% endif %}],
+	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
+	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
+	"clock": {
+		"format": "{{ icons.clock }}  {:%H:%M}",
+		"format-alt": "{{ icons.clock }}  {:%a %d %b  %H:%M}",
+		"tooltip-format": "<tt>{calendar}</tt>"
+	}
+}
