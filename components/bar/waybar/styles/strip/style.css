@@ -17,16 +17,12 @@ window#waybar {
 	color: {{ colors.fg_muted }};
 }
 
-window#waybar.empty #window {
-	color: transparent;
-}
-
 #network,
 #backlight,
 #pulseaudio,
 #battery,
 #mpris {
-	padding: 0 0.7em;
+	padding: 0 0.68em;
 	color: {{ colors.fg_muted }};
 }
 

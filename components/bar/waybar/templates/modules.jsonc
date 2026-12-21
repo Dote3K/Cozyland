@@ -142,7 +142,7 @@
 		"separate-outputs": true
 	},
 	"clock#long": {
-		"format": "{:%a %d %b   %H:%M}",
+		"format": "{:%a %d %b  %H:%M}",
 		"tooltip-format": "<tt>{calendar}</tt>"
 	},
 	"idle_inhibitor": {

@@ -37,6 +37,10 @@ window#waybar {
 	color: {{ colors.on_primary }};
 }
 
+#workspaces {
+	padding: 0 0.2em;
+}
+
 #workspaces button {
 	padding: 0 0.48em;
 	margin: 0.27em 0.07em;

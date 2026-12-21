@@ -20,7 +20,7 @@
 	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
 	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
 	"clock": {
-		"format": "{{ icons.clock }}  {:%H:%M    %a %d}",
+		"format": "{{ icons.clock }} {:%H:%M  %a %d}",
 		"tooltip-format": "<tt>{calendar}</tt>"
 	}
 }

@@ -34,8 +34,8 @@
 		"on-click-right": "{{ cozy }} action audio.mute"
 	},
 	"clock": {
-		"format": "{{ icons.clock }}  {:%H:%M}",
-		"format-alt": "{{ icons.calendar }}  {:%a %d %b}",
+		"format": "{{ icons.clock }} {:%H:%M}",
+		"format-alt": "{{ icons.calendar }} {:%a %d %b}",
 		"tooltip-format": "<tt>{calendar}</tt>"
 	}
 }

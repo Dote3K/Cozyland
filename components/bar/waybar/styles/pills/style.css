@@ -47,7 +47,7 @@ window#waybar {
 }
 
 #workspaces button {
-	margin: 0.25em 0.1em;
+	margin: 0.25em 0.05em;
 	padding: 0 0.55em;
 	color: {{ colors.fg_muted }};
 	border-radius: 1em;

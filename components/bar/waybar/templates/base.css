@@ -1,6 +1,7 @@
 /* Module colors shared by every style; styles only add the bar's layout. */
 * {
-	font-family: "{{ font.mono }}";
+	/* The Propo cut gives icons their real advance width, so glyphs never eat the space beside them. */
+	font-family: "{{ font.mono }} Propo", "{{ font.mono }}";
 	font-size: {{ font.size }}pt;
 	border: none;
 	border-radius: 0;
@@ -22,7 +23,7 @@ tooltip label {
 #custom-distro,
 #clock,
 #custom-tray-handle,
-#tray,
+#tray.tray-child,
 #tray.network,
 #network,
 #pulseaudio,
@@ -32,6 +33,11 @@ tooltip label {
 #custom-power {
 	padding: 0 0.68em;
 	transition: color 0.2s ease;
+}
+
+/* group/tray and the tray module share the #tray id; only the module itself is padded. */
+#tray {
+	padding: 0;
 }
 
 #custom-distro {

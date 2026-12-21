@@ -15,7 +15,7 @@ window#waybar {
 #custom-distro,
 #clock,
 #custom-tray-handle,
-#tray,
+#tray.tray-child,
 #tray.network,
 #network,
 #pulseaudio,
