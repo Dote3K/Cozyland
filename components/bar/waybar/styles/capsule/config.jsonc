@@ -11,7 +11,7 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "bottom",
-	"height": {{ (font.size * 3.64) | round | int }},
+	"height": {{ (font.size * 3.64) | centered_height(font.mono, font.size) }},
 	"margin-bottom": {{ (deco.gaps_out / 2) | round | int }},
 	"spacing": {{ (font.size * 0.55) | round | int }},
 	"reload_style_on_change": false,

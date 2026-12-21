@@ -5,7 +5,7 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "bottom",
-	"height": {{ (font.size * 3.82) | round | int }},
+	"height": {{ (font.size * 3.82) | centered_height(font.mono, font.size) }},
 	"spacing": 0,
 	"reload_style_on_change": false,
 	{# Running apps sit in the middle as icons: click to focus, middle-click to close. #}

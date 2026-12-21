@@ -5,7 +5,7 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "top",
-	"height": {{ (font.size * 2.55) | round | int }},
+	"height": {{ (font.size * 2.55) | centered_height(font.mono, font.size) }},
 	"spacing": 0,
 	"reload_style_on_change": false,
 	{# A menu bar: the focused app's name leads, status icons and the full date sit at the right. #}

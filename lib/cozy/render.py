@@ -5,6 +5,7 @@ import jinja2
 
 from .color.model import mix, shift, to_rgb
 from .color.roles import gnome_accent
+from .fontmetrics import centered_height
 
 
 def _rgba(color: str, alpha: float = 1.0) -> str:
@@ -34,6 +35,7 @@ def environment() -> jinja2.Environment:
         darken=lambda c, p: shift(c, -p),
         mix=lambda c, other, ratio: mix(c, other, ratio),
         accent_name=gnome_accent,
+        centered_height=centered_height,
     )
     return env
 

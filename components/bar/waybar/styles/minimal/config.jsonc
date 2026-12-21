@@ -5,7 +5,7 @@
 	"include": ["{{ paths.unit }}/modules.jsonc"],
 	"layer": "top",
 	"position": "{{ options.position }}",
-	"height": {{ (font.size * 2.91) | round | int }},
+	"height": {{ (font.size * 2.91) | centered_height(font.mono, font.size) }},
 	"spacing": 0,
 	"reload_style_on_change": false,
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"],
