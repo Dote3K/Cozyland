@@ -7,12 +7,12 @@
 	"layer": "top",
 	"position": "{{ options.position }}",
 	"height": {{ (font.size * 3) | round | int }},
-	"margin-{{ options.position }}": {{ deco.gaps_out }},
+	"margin-{{ options.position }}": {{ (deco.gaps_out / 2) | round | int }},
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
 	"reload_style_on_change": false,
 	"spacing": {{ (font.size * 0.91) | round | int }},
-	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar", "hyprland/window#app"],
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar"],
 	"modules-center": ["clock#long"],
 	"wlr/taskbar": {
 		"format": "{icon}",
@@ -24,10 +24,5 @@
 	},
 	"modules-right": ["mpris", "group/status"{% if session %}, "group/session"{% endif %}],
 	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
-	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
-	"hyprland/window#app": {
-		"format": "<b>{initialTitle}</b>  {title}",
-		"max-length": 56,
-		"separate-outputs": true
-	}
+	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} }
 }

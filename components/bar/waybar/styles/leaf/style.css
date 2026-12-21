@@ -7,7 +7,6 @@ window#waybar {
 
 #custom-distro,
 #taskbar,
-#window,
 #clock,
 #mpris,
 #status,
@@ -17,17 +16,6 @@ window#waybar {
 	background-color: {{ colors.bg | rgba(0.85 * deco.panel_opacity) }};
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	border-radius: 0.9em 0 0.9em 0;
-}
-
-window#waybar.empty #window,
-#window.empty {
-	background-color: transparent;
-	border-color: transparent;
-}
-
-#window {
-	padding: 0 1em;
-	color: {{ colors.fg_muted }};
 }
 
 #custom-distro {

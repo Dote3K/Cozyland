@@ -8,7 +8,6 @@ window#waybar {
 
 #custom-distro,
 #workspaces,
-#window,
 #clock,
 #system,
 #status,
@@ -46,17 +45,6 @@ window#waybar {
 #workspaces button.active {
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
-}
-
-window#waybar.empty #window,
-#window.empty {
-	background-color: transparent;
-	border-color: transparent;
-}
-
-#window {
-	padding: 0 0.82em;
-	color: {{ colors.fg_muted }};
 }
 
 #clock {

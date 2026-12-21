@@ -12,7 +12,7 @@
 	"layer": "top",
 	"position": "bottom",
 	"height": {{ (font.size * 3.64) | round | int }},
-	"margin-bottom": {{ deco.gaps_out }},
+	"margin-bottom": {{ (deco.gaps_out / 2) | round | int }},
 	"spacing": {{ (font.size * 0.55) | round | int }},
 	"reload_style_on_change": false,
 	{# One floating cluster in the middle, the screen edges left empty; quick actions sit beside the clock. #}
