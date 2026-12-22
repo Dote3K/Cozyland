@@ -158,7 +158,12 @@ class Players:
 
 # Covers live in memory only, so playing music never writes to disk; a few recent ones are kept for skipping back.
 ART: OrderedDict[str, Gdk.Texture] = OrderedDict()
-ART_KEEP = 8
+ART_KEEP = 3
+
+
+def keep_art(url: str | None) -> None:
+    for old in [key for key in ART if key != url]:
+        del ART[old]
 
 
 def art(url: str, done: Callable[[Gdk.Texture | None], None]) -> None:

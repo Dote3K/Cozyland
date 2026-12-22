@@ -86,13 +86,14 @@ class Panel:
         self.app = app
         self.anchors = self.placement()
         self.services = self.players = None
+        self.window = None
         if not preview:
             from media import Players
             from services import Services
 
             self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]),
                                      config["weather_units"])
-            self.services.hub.listeners.append(lambda _changed: self.redraw())
+            self.services.hub.listeners.append(lambda _changed: self.refresh())
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players,
                            close=self.hide, em=EM)
@@ -210,6 +211,7 @@ class Panel:
     def hide(self) -> None:
         for card in self.cards:
             card.escape()
+            card.closed()
         if self.timer:
             GLib.source_remove(self.timer)
             self.timer = 0
@@ -223,13 +225,22 @@ class Panel:
             card.tick()
         return True
 
+    @property
+    def open(self) -> bool:
+        return bool(self.window and self.window.get_visible())
+
+    def refresh(self) -> None:
+        # show() redraws everything, so a closed panel has nothing to keep up with.
+        if self.open:
+            self.redraw()
+
     def redraw(self) -> None:
         state = self.state
         for card in self.cards:
             card.update(state)
 
     def redraw_media(self) -> bool:
-        for card in self.cards:
+        for card in self.cards if self.open else ():
             if card.name == "media":
                 card.update(self.state)
         return False

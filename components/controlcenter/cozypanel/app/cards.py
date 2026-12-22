@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Pango
 
 import system
-from media import art
+from media import art, keep_art
 
 
 @dataclass
@@ -94,6 +94,9 @@ class Card:
 
     def escape(self) -> bool:
         return False
+
+    def closed(self) -> None:
+        pass
 
     def update(self, state: dict) -> None:
         pass
@@ -548,6 +551,7 @@ class Media(Card):
         self.box.append(self.pages)
         self.box.append(self.empty)
         self.art_url = None
+        self.reopened = False
         self.length = 0
 
     def player(self):
@@ -566,6 +570,10 @@ class Media(Card):
         self.picking = False
         self.show_picker(False)
         return True
+
+    def closed(self) -> None:
+        self.reopened = True
+        keep_art(self.art_url)
 
     def show_picker(self, shown: bool) -> None:
         reveal(self.picker_view, shown)
@@ -655,7 +663,11 @@ class Media(Card):
             self.tick()
         if url != self.art_url:
             self.art_url = url
-            art(url, self.show_art)
+            if self.reopened:
+                self.show_art(None)
+            # A slow download must not replace the cover of a track skipped to since.
+            art(url, lambda texture: url == self.art_url and self.show_art(texture))
+        self.reopened = False
 
     def tick(self) -> None:
         player = self.player()
