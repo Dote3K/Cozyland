@@ -19,5 +19,6 @@
 	}
 
 	check();
-	setInterval(check, 2000);
+	setInterval(() => document.hidden || check(), 2000);
+	document.addEventListener("visibilitychange", () => document.hidden || check());
 })();
