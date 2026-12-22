@@ -4,7 +4,7 @@
 window#waybar {
 	background-color: {{ colors.bg_alt | rgba(0.96 * deco.panel_opacity) }};
 	color: {{ colors.fg_muted }};
-	border-bottom: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-{{ "top" if options.position == "bottom" else "bottom" }}: {{ deco.border_size }}px solid {{ colors.surface }};
 }
 
 #where,
@@ -32,7 +32,8 @@ window#waybar {
 	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 }
 
-#workspaces button.active {
+#workspaces button.active,
+#workspaces button.active:hover {
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }
@@ -65,7 +66,8 @@ window#waybar {
 	color: {{ colors.fg }};
 }
 
-#clock {
+#clock,
+#clock:hover {
 	margin: 0.27em 0.2em;
 	padding: 0 0.95em;
 	background-color: {{ colors.primary }};

@@ -12,11 +12,6 @@ window#waybar {
 	padding: 0 0.4em;
 }
 
-#window {
-	padding: 0 1em;
-	color: {{ colors.fg_muted }};
-}
-
 #network,
 #bluetooth,
 #backlight,

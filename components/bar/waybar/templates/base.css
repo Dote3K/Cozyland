@@ -54,7 +54,7 @@ tooltip label {
 	padding: 0 0.34em;
 	color: {{ colors.fg_subtle }};
 	background: none;
-	transition: color 0.2s ease;
+	transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 #workspaces button.empty {
@@ -80,6 +80,9 @@ tooltip label {
 #network:hover,
 #bluetooth:hover,
 #pulseaudio:hover,
+#battery:hover,
+#custom-controlcenter:hover,
+#custom-media:hover,
 #custom-notifications:hover,
 #custom-power:hover {
 	color: {{ colors.primary }};

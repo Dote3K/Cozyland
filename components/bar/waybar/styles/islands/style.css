@@ -29,7 +29,8 @@ window#waybar {
 	border-color: {{ colors.overlay }};
 }
 
-#custom-distro {
+#custom-distro,
+#custom-distro:hover {
 	padding: 0 0.95em;
 	font-size: {{ font.size }}pt;
 	background-color: {{ colors.primary }};
@@ -44,9 +45,11 @@ window#waybar {
 #workspaces button {
 	padding: 0 0.48em;
 	margin: 0.27em 0.07em;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
 
-#workspaces button.active {
+#workspaces button.active,
+#workspaces button.active:hover {
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }

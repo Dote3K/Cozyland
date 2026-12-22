@@ -34,6 +34,8 @@ window#waybar {
 	padding: 0 0.2em;
 }
 
+#network,
+#bluetooth,
 #pulseaudio,
 #battery,
 #custom-controlcenter,
