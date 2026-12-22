@@ -35,6 +35,33 @@
 	--encore-bodyMono-font-stack: "{{ font.mono }}", monospace !important;
 }
 
+/* A shadow on every icon in a track list drops frames while scrolling. */
+svg {
+	filter: none;
+}
+
+/* Spotify's cover-coloured bands have generated class names; these inline variables are what they share. */
+.main-view-container [style*="--background-base-min-contrast"]:empty,
+.main-view-container [style*="--background-base-20"]:empty,
+.main-view-container [style*="--background-base-70"]:empty {
+	background: none !important;
+}
+
+.main-entityHeader-metaData {
+	--text-subdued: {{ colors.fg_muted }} !important;
+}
+
+[style*="--lyrics-color-background"] {
+	--lyrics-color-active: {{ colors.fg }} !important;
+	--lyrics-color-inactive: color-mix(in srgb, {{ colors.fg }} 45%, transparent) !important;
+	--lyrics-color-passed: {{ colors.fg_muted }} !important;
+	--lyrics-color-messaging: {{ colors.fg_muted }} !important;
+}
+
+.Root__right-sidebar [style*="--lyrics-color-background"] {
+	--lyrics-color-background: var(--backdrop) !important;
+}
+
 .ChipInnerComponent-sm-selected,
 .ChipInnerComponent-sm-selected-secondary {
 	color: {{ colors.fg }};
