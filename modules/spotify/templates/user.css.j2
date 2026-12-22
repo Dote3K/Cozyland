@@ -18,11 +18,26 @@
 	--decorative-subdued: {{ color | mix(colors.bg, 0.2) }};
 }
 {% endmacro %}
+{% set glass = (deco.panel_opacity * 50) | round | int %}
 :root {
+	--backdrop-light: color-mix(in srgb, {{ colors.overlay }} 35%, transparent);
+	--backdrop-lighter: color-mix(in srgb, {{ colors.surface }} {{ glass }}%, transparent);
+	--backdrop: color-mix(in srgb, {{ colors.bg_alt }} {{ glass }}%, transparent);
+	--backdrop-darker: color-mix(in srgb, {{ colors.bg_alt }} {{ glass + 15 }}%, transparent);
+	--backdrop-dark: color-mix(in srgb, {{ colors.bg_alt }} 85%, transparent);
+	--button-border: {{ deco.rounding }}px;
+	--spice-button: {{ colors.primary }} !important;
+	--spice-button-active: {{ colors.primary }} !important;
+	--spice-accent: {{ colors.primary }} !important;
 	--encore-body-font-stack: "{{ font.ui }}", var(--fallback-fonts, sans-serif) !important;
 	--encore-title-font-stack: "{{ font.ui }}", var(--fallback-fonts, sans-serif) !important;
 	--encore-variable-font-stack: "{{ font.ui }}", var(--fallback-fonts, sans-serif) !important;
 	--encore-bodyMono-font-stack: "{{ font.mono }}", monospace !important;
+}
+
+.ChipInnerComponent-sm-selected,
+.ChipInnerComponent-sm-selected-secondary {
+	color: {{ colors.fg }};
 }
 
 .encore-layout-themes,

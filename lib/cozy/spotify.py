@@ -1,5 +1,6 @@
 import configparser
 import getpass
+import hashlib
 import os
 import re
 import shutil
@@ -16,6 +17,14 @@ SETTINGS = {"current_theme": THEME, "color_scheme": THEME, "inject_css": "1", "r
 FIX = "run: cozy spotify fix"
 # Set while `fix` works, so the refresh that every apply runs does not complain about the half-done state.
 BUSY = "COZY_SPOTIFY_FIX"
+
+# Fetched to the user's machine and never shipped: the theme has no license. Pinned because its script runs in a signed-in Spotify.
+HAZY = "https://raw.githubusercontent.com/Astromations/Hazy/c87f4c371effc46fbc99004f53c720ac4a6594a8"
+HAZY_FILES = {
+    "app.css": "b793d767d6b40cc48d1fc8a1e8a7487d5e3a261629428d600c737eb50aef9b2b",
+    "hazy.js": "1631d6e108f1255c5f488d6db72a01e327af6cc9b8baacb99ad482258cfbcbd3",
+}
+WHITE = re.compile(r"rgba?\(\s*255[\s,]+255[\s,]+255\s*[,/]\s*([\d.]+%?)\s*\)")
 
 
 def _config_file(paths: Paths) -> Path:
@@ -40,6 +49,48 @@ def _spicetify(*args: str) -> tuple[bool, str]:
     return result.returncode == 0, "\n".join(f"  {line}" for line in notes[-6:])
 
 
+def _hazy(paths: Paths, name: str) -> str | None:
+    file = paths.state / "hazy" / name
+    if not file.is_file():
+        return None
+    data = file.read_bytes()
+    return data.decode() if hashlib.sha256(data).hexdigest() == HAZY_FILES[name] else None
+
+
+def _fetch_hazy(paths: Paths) -> None:
+    import urllib.request
+
+    for name, digest in HAZY_FILES.items():
+        if _hazy(paths, name) is not None:
+            continue
+        try:
+            with urllib.request.urlopen(f"{HAZY}/{name}", timeout=30) as response:
+                data = response.read()
+        except OSError as err:
+            raise CozyError(f"cannot download the Hazy theme: {err}") from err
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise CozyError(f"Hazy's {name}: checksum mismatch, refusing to use it")
+        file = paths.state / "hazy" / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+
+
+def compose(paths: Paths) -> None:
+    css, script = _hazy(paths, "app.css"), _hazy(paths, "hazy.js")
+    if css is None or script is None:
+        raise CozyError(f"the Hazy theme is not downloaded yet; {FIX}")
+    ours, theme = paths.build / "spotify", paths.state / "spotify"
+    theme.mkdir(parents=True, exist_ok=True)
+    texts = {
+        "color.ini": (ours / "color.ini").read_text(),
+        "user.css": WHITE.sub(r"rgba(var(--spice-rgb-text), \1)", css) + "\n" + (ours / "user.css").read_text(),
+        "theme.js": script + "\n" + (ours / "theme.js").read_text(),
+    }
+    for name, text in texts.items():
+        if not (theme / name).exists() or (theme / name).read_text() != text:
+            (theme / name).write_text(text)
+
+
 def status(paths: Paths) -> str | None:
     apps = _apps(paths)
     if apps is None or _setting(paths, "current_theme") != THEME:
@@ -55,6 +106,7 @@ def refresh(paths: Paths) -> None:
         return
     if problem := status(paths):
         raise CozyError(problem)
+    compose(paths)
     done, notes = _spicetify("refresh")
     if not done:
         raise CozyError(f"spicetify could not update Spotify's theme; {FIX}\n{notes}")
@@ -125,6 +177,8 @@ def fix(paths: Paths) -> list[str]:
         if not (paths.build / "spotify").is_dir():
             raise CozyError("the spotify module could not be turned on; see the warning above")
         changes.append("turned on the spotify module")
+    _fetch_hazy(paths)
+    compose(paths)
     _configure(paths)
     updated = (apps / "xpui.spa").exists()
     done, notes = (False, "") if updated else _spicetify("apply")

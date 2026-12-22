@@ -1,3 +1,4 @@
+import hashlib
 import os
 import tempfile
 import unittest
@@ -7,6 +8,7 @@ from unittest import mock
 from cozy import CozyError, spotify
 from cozy.paths import Paths
 
+HAZY = {"app.css": "a { color: rgba(255, 255, 255, 0.6); background: rgb(0 0 0 / 20%) }", "hazy.js": "hazy()"}
 OURS = "\n".join(f"{key} = {value}" for key, value in spotify.SETTINGS.items())
 
 
@@ -20,13 +22,18 @@ class SpotifyTest(unittest.TestCase):
         self.apps = root / "spotify" / "Apps"
         self.apps.mkdir(parents=True)
         (root / "prefs").write_text("")
-        (self.paths.build / "spotify").mkdir(parents=True)
+        for folder, files in {self.paths.build / "spotify": {"color.ini": "[cozyland]", "user.css": ":root {}", "theme.js": "ours()"},
+                              self.paths.state / "hazy": HAZY}.items():
+            folder.mkdir(parents=True)
+            for name, text in files.items():
+                (folder / name).write_text(text)
         self.ini = root / "config/spicetify/config-xpui.ini"
         self.ini.parent.mkdir(parents=True)
         self.calls: list[tuple[str, ...]] = []
         self.fails: set[str] = set()
         for patcher in (
             mock.patch.object(spotify, "_spicetify", self._run),
+            mock.patch.object(spotify, "HAZY_FILES", {k: hashlib.sha256(v.encode()).hexdigest() for k, v in HAZY.items()}),
             mock.patch.object(spotify, "_restart", lambda: False),
             mock.patch.object(spotify.shutil, "which", return_value="/usr/bin/spicetify"),
             mock.patch.dict(os.environ),
@@ -65,6 +72,27 @@ class SpotifyTest(unittest.TestCase):
         self._patched()
         spotify.refresh(self.paths)
         self.assertEqual(self.calls, [("refresh",)])
+
+    def test_theme_puts_cozy_tokens_after_hazy(self) -> None:
+        spotify.compose(self.paths)
+        theme = self.paths.state / "spotify"
+        css = (theme / "user.css").read_text()
+        self.assertIn("color: rgba(var(--spice-rgb-text), 0.6)", css)
+        self.assertIn("rgb(0 0 0 / 20%)", css)
+        self.assertTrue(css.endswith(":root {}"))
+        self.assertEqual((theme / "theme.js").read_text(), "hazy()\nours()")
+
+    def test_changed_hazy_files_are_refused(self) -> None:
+        (self.paths.state / "hazy" / "hazy.js").write_text("evil()")
+        with self.assertRaisesRegex(CozyError, "cozy spotify fix"):
+            spotify.compose(self.paths)
+        with mock.patch("urllib.request.urlopen") as fetch:
+            fetch.return_value.__enter__.return_value.read.return_value = b"evil()"
+            with self.assertRaisesRegex(CozyError, "checksum"):
+                spotify._fetch_hazy(self.paths)
+            fetch.return_value.__enter__.return_value.read.return_value = HAZY["hazy.js"].encode()
+            spotify._fetch_hazy(self.paths)
+        spotify.compose(self.paths)
 
     def test_fix_after_an_update_takes_a_new_backup(self) -> None:
         self._write(OURS)
