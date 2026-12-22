@@ -70,7 +70,7 @@
 }
 
 .avatar-icon {
-	font-size: 20pt;
+	font-size: {{ (font.size * 1.8) | round | int }}pt;
 	color: {{ colors.primary }};
 }
 
@@ -268,12 +268,12 @@
 }
 
 .art-placeholder {
-	font-size: 26pt;
+	font-size: {{ (font.size * 2.4) | round | int }}pt;
 	color: {{ colors.fg_subtle }};
 }
 
 .variant-large .art-placeholder {
-	font-size: 38pt;
+	font-size: {{ (font.size * 3.5) | round | int }}pt;
 }
 
 .play .icon {
