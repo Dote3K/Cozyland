@@ -23,13 +23,6 @@
 		"format-charging": "{{ icons.battery_charging }}",
 		"format-plugged": "{{ icons.plugged }}",
 		"format-full": "{{ icons.battery_full }}",
-		"tooltip-format": "{capacity}%  {timeTo}",
-		"on-click": "{{ cozy }} action controlcenter.toggle",
-		"format-icons": [
-			"{{ icons.battery_10 }}", "{{ icons.battery_20 }}", "{{ icons.battery_30 }}",
-			"{{ icons.battery_40 }}", "{{ icons.battery_50 }}", "{{ icons.battery_60 }}",
-			"{{ icons.battery_70 }}", "{{ icons.battery_80 }}", "{{ icons.battery_90 }}"
-		],
-		"states": { "warning": 25, "critical": 10 }
+		"tooltip-format": "{capacity}%  {timeTo}"
 	}
 }

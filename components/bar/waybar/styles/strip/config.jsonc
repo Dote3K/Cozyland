@@ -25,11 +25,7 @@
 	"pulseaudio": {
 		"format": "{icon} {volume}%",
 		"format-muted": "{{ icons.volume_muted }} {volume}%",
-		"format-icons": { "default": ["{{ icons.volume_low }}", "{{ icons.volume_medium }}", "{{ icons.volume_high }}"] },
-		"tooltip-format": "{desc}",
-		"scroll-step": 5,
-		"on-click": "{{ cozy }} action audio.settings",
-		"on-click-right": "{{ cozy }} action audio.mute"
+		"tooltip-format": "{desc}"
 	},
 	"clock": {
 		"format": "{:%a %d %b  %H:%M}",
