@@ -7,3 +7,8 @@ on_apply = ["{{ cozy }} spotify refresh"]
 [[link]]
 file = "{{ paths.config_home }}/spicetify/Themes/cozyland"
 source = "{{ paths.unit }}"
+
+# Spotify picks XWayland by itself, which is blurry on scaled monitors.
+[[link]]
+file = "{{ paths.config_home }}/spotify-flags.conf"
+source = "{{ paths.unit }}/spotify-flags.conf"
