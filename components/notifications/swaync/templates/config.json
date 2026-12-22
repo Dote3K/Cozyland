@@ -24,6 +24,7 @@
 	"text-empty": "No notifications",
 	"widgets": ["title", "dnd", "mpris", "notifications"],
 	"widget-config": {
+		"notifications": { "vexpand": true },
 		"title": { "text": "Notifications", "clear-all-button": true, "button-text": "{{ icons.trash }}" },
 		"dnd": { "text": "Do not disturb" },
 		"mpris": { "image-size": {{ (font.size * 5.09) | round | int }}, "blur": false }
