@@ -66,6 +66,17 @@ class UnitsTest(unittest.TestCase):
         self.assertNotIn("clip", [m.name for m in kept])
         self.assertIn("needs launcher", warnings[-1])
 
+    def test_a_change_in_a_services_program_changes_its_digest(self) -> None:
+        self.write("components/panel/x/app/main.py", "a")
+        unit = self.paths.dots / "components/panel/x"
+        command = f"env A=1 python3 {unit}/app/main.py /build"
+        before = units.source_digest(unit, command)
+        self.write("components/panel/x/app/__pycache__/other.pyc", "b")
+        self.assertEqual(units.source_digest(unit, command), before)
+        self.write("components/panel/x/app/other.py", "b")
+        self.assertNotEqual(units.source_digest(unit, command), before)
+        self.assertEqual(units.source_digest(unit, "blueman-applet"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

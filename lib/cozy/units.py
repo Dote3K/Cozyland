@@ -165,6 +165,11 @@ def digest(directory: Path, *extra: str) -> str:
     for item in extra:
         h.update(item.encode() + b"\0")
     if directory.is_dir():
-        for path in sorted(p for p in directory.rglob("*") if p.is_file()):
+        for path in sorted(p for p in directory.rglob("*") if p.is_file() and p.suffix != ".pyc"):
             h.update(str(path.relative_to(directory)).encode() + b"\0" + path.read_bytes())
     return h.hexdigest()
+
+
+def source_digest(unit_dir: Path, command: str) -> list[str]:
+    # A service running a program from the dots must restart when an update changes that program.
+    return [digest(Path(word).parent) for word in command.split() if word.startswith(f"{unit_dir}/")]

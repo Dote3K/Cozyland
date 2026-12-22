@@ -169,7 +169,8 @@ def render(paths: Paths, p: Plan) -> Path:
                     service_specs[name] = {
                         "command": command,
                         "reload": spec.get("reload", "restart"),
-                        "digest": units.digest(out if spec.get("watch", True) else Path("/nonexistent"), command),
+                        "watch": out if spec.get("watch", True) else Path("/nonexistent"),
+                        "code": units.source_digest(unit.dir, command),
                     }
                 for i, command in enumerate(unit.manifest.get("on_apply", [])):
                     on_apply.append(render_string(env, command, context, f"{unit.label} on_apply {i}"))
@@ -198,6 +199,8 @@ def render(paths: Paths, p: Plan) -> Path:
         if (paths.config / "actions.toml").exists():
             actions.update(read_toml(paths.config / "actions.toml"))
         actions = inline_actions(actions, base["cozy"])
+        for spec in service_specs.values():
+            spec["digest"] = units.digest(spec.pop("watch"), spec["command"], *spec.pop("code"))
         resolved = {
             "theme": p.theme,
             "tokens": p.tokens,
