@@ -31,9 +31,9 @@
 }
 
 .cozy-controlcenter .icon {
-	font-family: "{{ font.mono }}";
+	font-family: "{{ font.mono }} Propo", "{{ font.mono }}";
 	font-size: {{ font.size + 2 }}pt;
-	min-width: 1.3em;
+	min-width: 1.4em;
 }
 
 .cozy-controlcenter .title {
@@ -51,6 +51,7 @@
 	border: none;
 	padding: 0.3em 0.45em;
 	min-height: 0;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 	transition: background-color 150ms ease, color 150ms ease;
 }
 
@@ -65,6 +66,7 @@
 .avatar {
 	background-color: {{ colors.overlay | rgba(0.5) }};
 	border: 1px solid {{ colors.primary }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
 
 .avatar-icon {
@@ -124,6 +126,7 @@
 .cozy-controlcenter levelbar trough {
 	background-color: {{ colors.overlay | rgba(0.6) }};
 	border: none;
+	border-radius: {{ deco.rounding }}px;
 	min-height: 0.4em;
 }
 
@@ -132,6 +135,7 @@
 .cozy-controlcenter levelbar block.filled {
 	background-color: {{ colors.primary }};
 	border: none;
+	border-radius: {{ deco.rounding }}px;
 	min-height: 0.4em;
 }
 
@@ -142,6 +146,7 @@
 .cozy-controlcenter scale slider {
 	background-color: {{ colors.fg }};
 	border: none;
+	border-radius: {{ deco.rounding }}px;
 	min-width: 1em;
 	min-height: 1em;
 	margin: -0.3em 0;
@@ -216,6 +221,7 @@
 }
 
 .cozy-controlcenter .player-picker row {
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 	padding: 0.45em;
 }
 
@@ -258,6 +264,7 @@
 
 .art {
 	background-color: {{ colors.overlay | rgba(0.5) }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
 
 .art-placeholder {
@@ -322,6 +329,7 @@
 }
 
 .cozy-controlcenter .weather-results row {
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 	padding: 0.3em 0.45em;
 }
 
@@ -345,6 +353,7 @@
 }
 
 .cozy-controlcenter calendar > grid > label {
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
 	padding: 0.15em 0;
 	min-width: 2em;
 }

@@ -115,7 +115,7 @@ class Header(Card):
 
     def build(self) -> None:
         row = Gtk.Box(spacing=self.ctx.px(0.9))
-        self.avatar = Gtk.Stack(css_classes=["avatar"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+        self.avatar = Gtk.Stack(css_classes=["avatar"], overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
         # A fixed pixel size: a Picture would ask for the image's own size (256px for SDDM's faces).
         self.picture = Gtk.Image(pixel_size=self.ctx.px(3))
         self.avatar.set_size_request(self.ctx.px(3), self.ctx.px(3))
@@ -487,7 +487,7 @@ class Media(Card):
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=self.ctx.px(0.9),
                             valign=Gtk.Align.CENTER, vexpand=large)
         size = self.ctx.px(11 if large else 4.8)
-        self.art = Gtk.Stack(css_classes=["art"], halign=Gtk.Align.CENTER if large else Gtk.Align.START,
+        self.art = Gtk.Stack(css_classes=["art"], overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER if large else Gtk.Align.START,
                              valign=Gtk.Align.CENTER)
         self.art.set_size_request(size, size)
         self.picture = Gtk.Picture(can_shrink=True, hexpand=False, vexpand=False)
