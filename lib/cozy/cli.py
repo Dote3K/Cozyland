@@ -230,7 +230,8 @@ def cmd_spotify(paths: Paths, args: argparse.Namespace) -> int:
     if args.what == "refresh":
         spotify.refresh(paths)
         return 0
-    for change in spotify.fix(paths):
+    changes = spotify.fix(paths) if args.what == "fix" else spotify.update(paths)
+    for change in changes or ["Hazy is up to date"]:
         print(f"cozy: {change}")
     return 0
 
@@ -380,7 +381,8 @@ def parser() -> argparse.ArgumentParser:
     p_sddm.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     p_sddm.set_defaults(func=cmd_sddm)
     p_spot = sub.add_parser("spotify", help="theme Spotify through spicetify; fix it after a Spotify update")
-    p_spot.add_argument("what", choices=["fix", "refresh"], help="fix: patch Spotify again; refresh: only resend the colors")
+    p_spot.add_argument("what", choices=["fix", "update", "refresh"],
+                        help="fix: patch Spotify again; update: get the latest Hazy theme; refresh: only resend the colors")
     p_spot.set_defaults(func=cmd_spotify)
     p_upd = sub.add_parser("updates", help="print how many system packages can be updated (cached for 30 minutes)")
     p_upd.add_argument("--refresh", action="store_true", help="check now instead of using the cached count")

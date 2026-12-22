@@ -1,4 +1,5 @@
-import hashlib
+import contextlib
+import io
 import os
 import tempfile
 import unittest
@@ -8,7 +9,8 @@ from unittest import mock
 from cozy import CozyError, spotify
 from cozy.paths import Paths
 
-HAZY = {"app.css": "a { color: rgba(255, 255, 255, 0.6); background: rgb(0 0 0 / 20%) }", "hazy.js": "hazy()"}
+HAZY = {"app.css": ":root { --backdrop: 0; --button-border: 0 } a { color: rgba(255, 255, 255, 0.6); background: rgb(0 0 0 / 20%) url(var(--image_url)) }",
+        "hazy.js": "hazy('--image_url')"}
 OURS = "\n".join(f"{key} = {value}" for key, value in spotify.SETTINGS.items())
 
 
@@ -31,9 +33,11 @@ class SpotifyTest(unittest.TestCase):
         self.ini.parent.mkdir(parents=True)
         self.calls: list[tuple[str, ...]] = []
         self.fails: set[str] = set()
+        self.latest, self.online = "a" * 40, dict(HAZY)
+        (self.paths.state / "hazy" / "commit").write_text(self.latest)
         for patcher in (
             mock.patch.object(spotify, "_spicetify", self._run),
-            mock.patch.object(spotify, "HAZY_FILES", {k: hashlib.sha256(v.encode()).hexdigest() for k, v in HAZY.items()}),
+            mock.patch.object(spotify, "_get", self._get),
             mock.patch.object(spotify, "_restart", lambda: False),
             mock.patch.object(spotify.shutil, "which", return_value="/usr/bin/spicetify"),
             mock.patch.dict(os.environ),
@@ -42,6 +46,12 @@ class SpotifyTest(unittest.TestCase):
             self.addCleanup(patcher.stop)
         os.environ.pop(spotify.BUSY, None)
         os.environ.pop("SPICETIFY_CONFIG", None)
+
+    def _get(self, url: str, accept: str = "") -> str:
+        if self.online is None:
+            raise OSError("offline")
+        name = url.rsplit("/", 1)[1]
+        return self.latest if name == "HEAD" else self.online[name]
 
     def _run(self, *args: str) -> tuple[bool, str]:
         self.calls.append(args)
@@ -80,19 +90,33 @@ class SpotifyTest(unittest.TestCase):
         self.assertIn("color: rgba(var(--spice-rgb-text), 0.6)", css)
         self.assertIn("rgb(0 0 0 / 20%)", css)
         self.assertTrue(css.endswith(":root {}"))
-        self.assertEqual((theme / "theme.js").read_text(), "hazy()\nours()")
+        self.assertEqual((theme / "theme.js").read_text(), HAZY["hazy.js"] + "\nours()")
 
-    def test_changed_hazy_files_are_refused(self) -> None:
-        (self.paths.state / "hazy" / "hazy.js").write_text("evil()")
+    def test_update_follows_hazy(self) -> None:
+        self._write(OURS)
+        self._patched()
+        self.assertEqual(spotify.update(self.paths), [])
+        self.latest, self.online["hazy.js"] = "b" * 40, "newer('--image_url')"
+        self.assertIn("aaaaaaa...bbbbbbb", spotify.update(self.paths)[0])
+        self.assertEqual(self.calls, [("apply",)])
+        self.assertIn("newer", (self.paths.state / "spotify" / "theme.js").read_text())
+        self.assertEqual(spotify.update(self.paths), [])
+
+    def test_hazy_stays_when_offline_or_restructured(self) -> None:
+        hazy = self.paths.state / "hazy"
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.latest, self.online["app.css"] = "b" * 40, "rewritten"
+            self.assertIsNone(spotify._update_hazy(self.paths))
+            self.online = None
+            self.assertIsNone(spotify._update_hazy(self.paths))
+        self.assertIn("--backdrop", said.getvalue())
+        self.assertIn("offline", said.getvalue())
+        self.assertEqual((hazy / "app.css").read_text(), HAZY["app.css"])
+        (hazy / "app.css").unlink()
+        with self.assertRaisesRegex(CozyError, "offline"):
+            spotify._update_hazy(self.paths)
         with self.assertRaisesRegex(CozyError, "cozy spotify fix"):
             spotify.compose(self.paths)
-        with mock.patch("urllib.request.urlopen") as fetch:
-            fetch.return_value.__enter__.return_value.read.return_value = b"evil()"
-            with self.assertRaisesRegex(CozyError, "checksum"):
-                spotify._fetch_hazy(self.paths)
-            fetch.return_value.__enter__.return_value.read.return_value = HAZY["hazy.js"].encode()
-            spotify._fetch_hazy(self.paths)
-        spotify.compose(self.paths)
 
     def test_fix_after_an_update_takes_a_new_backup(self) -> None:
         self._write(OURS)

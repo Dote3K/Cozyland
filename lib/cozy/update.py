@@ -43,7 +43,16 @@ def finish(paths: Paths) -> int:
         print("cozy: some checks failed; see above (install missing packages with pacman, cozy never does it)")
     from .cli import cmd_apply
 
-    return cmd_apply(paths, argparse.Namespace(dry_run=False))
+    code = cmd_apply(paths, argparse.Namespace(dry_run=False))
+    if (paths.build / "spotify").is_dir():
+        from . import spotify
+
+        try:
+            for change in spotify.update(paths):
+                print(f"cozy: {change}")
+        except CozyError as err:
+            print(f"cozy: warning: {err}", file=sys.stderr)
+    return code
 
 
 def update(paths: Paths, resumed: bool = False) -> int:
