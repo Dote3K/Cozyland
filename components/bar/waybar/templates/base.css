@@ -26,6 +26,7 @@ tooltip label {
 #tray.tray-child,
 #tray.network,
 #network,
+#bluetooth,
 #pulseaudio,
 #battery,
 #custom-controlcenter,
@@ -77,6 +78,7 @@ tooltip label {
 #clock:hover,
 #custom-tray-handle:hover,
 #network:hover,
+#bluetooth:hover,
 #pulseaudio:hover,
 #custom-notifications:hover,
 #custom-power:hover {
@@ -84,6 +86,8 @@ tooltip label {
 }
 
 #network.disconnected,
+#bluetooth.off,
+#bluetooth.disabled,
 #pulseaudio.muted {
 	color: {{ colors.fg_subtle }};
 }

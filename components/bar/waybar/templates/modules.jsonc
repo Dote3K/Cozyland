@@ -91,6 +91,21 @@
 		"tooltip-format-disconnected": "Disconnected",
 		"on-click": "{{ cozy }} action network.settings"
 	},
+	"bluetooth": {
+		"format": "{{ icons.bluetooth }}",
+		"format-connected": "{{ icons.bluetooth_connected }}",
+		"format-off": "{{ icons.bluetooth_off }}",
+		"format-disabled": "{{ icons.bluetooth_off }}",
+		"format-no-controller": "",
+		"tooltip-format": "Bluetooth is on",
+		"tooltip-format-off": "Bluetooth is off (right click: turn on)",
+		"tooltip-format-disabled": "Bluetooth is off (right click: turn on)",
+		"tooltip-format-connected": "{device_enumerate}",
+		"tooltip-format-enumerate-connected": "{device_alias}",
+		"tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
+		"on-click": "{{ cozy }} action bluetooth.settings",
+		"on-click-right": "{{ cozy }} action bluetooth.toggle"
+	},
 	"pulseaudio": {
 		"format": "{icon}",
 		"format-muted": "{{ icons.volume_muted }}",

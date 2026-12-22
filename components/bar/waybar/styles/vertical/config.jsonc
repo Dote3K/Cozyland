@@ -1,4 +1,4 @@
-{% set bottom = ["group/tray", "tray#network" if "network" in modules else "network", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set bottom = ["group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% if "notifications" in roles %}{% set bottom = bottom + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set bottom = bottom + ["custom/power"] %}{% endif %}
 {

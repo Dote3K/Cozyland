@@ -1,6 +1,11 @@
 default = true
-packages = ["blueman"]
+packages = ["blueman", "bluez-utils"]
 hide_autostart = ["blueman.desktop"]
+# The bar shows Bluetooth itself; blueman's own tray icon is a second Python process. ShowConnected would load
+# it again. A choice made in blueman's plugin dialog names StatusIcon too, and is kept.
+on_apply = [
+	"""l=$(gsettings get org.blueman.general plugin-list); case "$l" in *StatusIcon*) ;; *\\[\\]) gsettings set org.blueman.general plugin-list "['!StatusIcon', '!ShowConnected']" ;; *) gsettings set org.blueman.general plugin-list "${l%]}, '!StatusIcon', '!ShowConnected']" ;; esac""",
+]
 
 [[services]]
 name = "blueman-applet"

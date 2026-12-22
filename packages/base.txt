@@ -33,6 +33,7 @@ hyprpolkitagent
 pavucontrol
 network-manager-applet
 blueman
+bluez-utils
 udiskie
 gvfs
 tumbler

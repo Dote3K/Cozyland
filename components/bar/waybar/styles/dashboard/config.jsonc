@@ -1,4 +1,4 @@
-{% set links = ["group/tray", "tray#network" if "network" in modules else "network", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set links = ["group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% set session = [] %}
 {% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}

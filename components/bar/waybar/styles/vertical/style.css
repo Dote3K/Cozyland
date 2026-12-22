@@ -18,6 +18,7 @@ window#waybar {
 #tray.tray-child,
 #tray.network,
 #network,
+#bluetooth,
 #pulseaudio,
 #battery,
 #custom-controlcenter,

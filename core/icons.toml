@@ -99,6 +99,7 @@ chart = "\U000f012a"  # nf-md-chart_line
 media_prev = "\U000f04ae"  # nf-md-skip_previous
 media_next = "\U000f04ad"  # nf-md-skip_next
 bluetooth_off = "\U000f00b2"  # nf-md-bluetooth_off
+bluetooth_connected = "\U000f00b1"  # nf-md-bluetooth_connect
 account = "\U000f0009"  # nf-md-account_circle
 music_off = "\U000f038a"  # nf-md-music_note_off
 weather_clear = "\U000f0599"  # nf-md-weather_sunny

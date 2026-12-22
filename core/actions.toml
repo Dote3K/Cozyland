@@ -16,6 +16,7 @@
 "media.prev" = "playerctl previous"
 "network.settings" = "uwsm-app -- nm-connection-editor"
 "bluetooth.settings" = "uwsm-app -- blueman-manager"
+"bluetooth.toggle" = "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || { rfkill unblock bluetooth; bluetoothctl power on; }"
 "keyboard.next_layout" = "hyprctl switchxkblayout all next"
 "keybinds.show" = "{{ cozy }} action launcher.close || {{ cozy }} keybinds"
 "menu.open" = "{{ cozy }} action launcher.close || {{ cozy }} menu"
