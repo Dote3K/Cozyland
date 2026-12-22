@@ -224,6 +224,17 @@ def cmd_sddm(paths: Paths, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_spotify(paths: Paths, args: argparse.Namespace) -> int:
+    from . import spotify
+
+    if args.what == "refresh":
+        spotify.refresh(paths)
+        return 0
+    for change in spotify.fix(paths):
+        print(f"cozy: {change}")
+    return 0
+
+
 def cmd_mode(paths: Paths, args: argparse.Namespace) -> int:
     from . import modes
 
@@ -368,6 +379,9 @@ def parser() -> argparse.ArgumentParser:
     p_sddm.add_argument("--yes", action="store_true", help="for setup: switch from another login screen without asking")
     p_sddm.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     p_sddm.set_defaults(func=cmd_sddm)
+    p_spot = sub.add_parser("spotify", help="theme Spotify through spicetify; fix it after a Spotify update")
+    p_spot.add_argument("what", choices=["fix", "refresh"], help="fix: patch Spotify again; refresh: only resend the colors")
+    p_spot.set_defaults(func=cmd_spotify)
     p_upd = sub.add_parser("updates", help="print how many system packages can be updated (cached for 30 minutes)")
     p_upd.add_argument("--refresh", action="store_true", help="check now instead of using the cached count")
     p_upd.set_defaults(func=cmd_updates)

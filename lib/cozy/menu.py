@@ -323,6 +323,8 @@ class Menu:
             Item("Edit cozyland.toml", self.i("pencil"), self.edit(self.paths.user_config)),
             Item("Edit keybinds", self.i("keyboard"), self.edit(self.paths.hypr_config / "binds.lua")),
             Item("Update cozyland", self.i("refresh"), self.in_terminal(f"{self.cozy} update", hold=True)),
+            Item("Fix Spotify theme", self.i("music"), self.in_terminal(f"{self.cozy} spotify fix", hold=True)
+                 if (self.paths.build / "spotify").is_dir() else None),
             Item("Check installation", self.i("stethoscope"), self.in_terminal(f"{self.cozy} doctor", hold=True)),
         ]
         return [item for item in items if item.run or item.children]

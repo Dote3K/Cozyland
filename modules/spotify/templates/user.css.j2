@@ -1,0 +1,97 @@
+/* Spotify's own design variables survive its updates; the generated class names do not, so only the stable Root__ ones are used. */
+{% macro solid(name, color, text) %}
+.encore-dark-theme .encore-{{ name }}-set {
+	--background-base: {{ color }};
+	--background-highlight: {{ color | mix(colors.fg, 0.15) }};
+	--background-press: {{ color | mix(colors.bg, 0.2) }};
+	--background-elevated-base: {{ color | mix(colors.fg, 0.15) }};
+	--background-elevated-highlight: {{ color | mix(colors.fg, 0.15) }};
+	--background-elevated-press: {{ color | mix(colors.bg, 0.2) }};
+	--background-tinted-base: {{ color }};
+	--background-tinted-highlight: {{ color }};
+	--background-tinted-press: {{ color }};
+{% for part in ["base", "subdued", "bright-accent", "negative", "warning", "positive", "announcement"] %}
+	--text-{{ part }}: {{ text }};
+	--essential-{{ part }}: {{ text }};
+{% endfor %}
+	--decorative-base: {{ text }};
+	--decorative-subdued: {{ color | mix(colors.bg, 0.2) }};
+}
+{% endmacro %}
+:root {
+	--encore-body-font-stack: "{{ font.ui }}", var(--fallback-fonts, sans-serif) !important;
+	--encore-title-font-stack: "{{ font.ui }}", var(--fallback-fonts, sans-serif) !important;
+	--encore-variable-font-stack: "{{ font.ui }}", var(--fallback-fonts, sans-serif) !important;
+	--encore-bodyMono-font-stack: "{{ font.mono }}", monospace !important;
+}
+
+.encore-layout-themes,
+.encore-layout-themes * {
+	--encore-corner-radius-smaller: {{ (deco.rounding * 0.25) | round | int }}px;
+	--encore-corner-radius-base: {{ (deco.rounding * 0.5) | round | int }}px;
+	--encore-corner-radius-larger: {{ (deco.rounding * 0.75) | round | int }}px;
+	--encore-corner-radius-larger-2: {{ deco.rounding }}px;
+	--encore-corner-radius-larger-3: {{ (deco.rounding * 1.5) | round | int }}px;
+	--section-border-radius: {{ deco.rounding }}px;
+{% if deco.rounding == 0 %}
+	--encore-border-radius-rounded: 0;
+{% endif %}
+}
+
+.Root__main-view,
+.Root__nav-bar,
+.Root__right-sidebar,
+.Root__right-sidebar-peek,
+.Root__right-sidebar-overlayWrapper {
+	border-radius: {{ deco.rounding }}px;
+}
+
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+	--background-press: {{ colors.bg_alt }};
+	--background-elevated-press: {{ colors.bg_alt }};
+	--text-negative: {{ colors.error }};
+	--text-warning: {{ colors.warning }};
+	--text-announcement: {{ colors.info }};
+	--essential-subdued: {{ colors.fg_subtle }};
+	--essential-negative: {{ colors.error }};
+	--essential-warning: {{ colors.warning }};
+	--essential-announcement: {{ colors.info }};
+	--decorative-subdued: {{ colors.surface }};
+}
+
+.encore-dark-theme .encore-muted-accent-set,
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-inverted-dark-set {
+	--background-highlight: {{ colors.surface }};
+	--background-press: {{ colors.overlay }};
+	--background-elevated-base: {{ colors.surface }};
+	--background-elevated-highlight: {{ colors.overlay }};
+	--background-elevated-press: {{ colors.bg_alt }};
+	--text-subdued: {{ colors.fg_muted }};
+	--essential-subdued: {{ colors.fg_subtle }};
+}
+
+.encore-dark-theme .encore-inverted-set,
+.encore-dark-theme .encore-inverted-light-set {
+	--background-highlight: {{ colors.fg | mix(colors.bg, 0.08) }};
+	--background-press: {{ colors.fg | mix(colors.bg, 0.2) }};
+	--background-elevated-base: {{ colors.fg | mix(colors.bg, 0.08) }};
+	--background-elevated-highlight: {{ colors.fg | mix(colors.bg, 0.08) }};
+	--background-elevated-press: {{ colors.fg | mix(colors.bg, 0.2) }};
+	--text-subdued: {{ colors.bg | mix(colors.fg, 0.25) }};
+	--text-bright-accent: {{ colors.bg }};
+	--essential-subdued: {{ colors.bg | mix(colors.fg, 0.35) }};
+	--essential-bright-accent: {{ colors.bg }};
+	--decorative-subdued: {{ colors.fg | mix(colors.bg, 0.15) }};
+}
+
+{{ solid("bright-accent", colors.primary, colors.on_primary) }}
+{{ solid("positive", colors.primary, colors.on_primary) }}
+{{ solid("negative", colors.error, colors.on_error) }}
+{{ solid("warning", colors.warning, colors.bg) }}
+{{ solid("announcement", colors.info, colors.bg) }}
+{{ solid("positive-subdued", colors.bg | mix(colors.primary, 0.25), colors.fg) }}
+{{ solid("negative-subdued", colors.bg | mix(colors.error, 0.25), colors.fg) }}
+{{ solid("warning-subdued", colors.bg | mix(colors.warning, 0.25), colors.fg) }}
+{{ solid("announcement-subdued", colors.bg | mix(colors.info, 0.25), colors.fg) }}

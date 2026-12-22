@@ -1,0 +1,9 @@
+# Off by default: Spotify and spicetify only exist in the AUR. `cozy spotify fix` turns this on and patches Spotify.
+default = false
+packages = ["spicetify-cli"]
+aur = true
+on_apply = ["{{ cozy }} spotify refresh"]
+
+[[link]]
+file = "{{ paths.config_home }}/spicetify/Themes/cozyland"
+source = "{{ paths.unit }}"
