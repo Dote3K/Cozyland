@@ -11,6 +11,7 @@
 	{# A menu bar: the focused app's name leads, status icons and the full date sit at the right. #}
 	"modules-left": ["custom/distro", "hyprland/window#app"],
 	"modules-right": {{ right | tojson }},
+	"tray#network": { "spacing": {{ (font.size * 1.47) | round | int }} },
 	"custom/distro": {
 		"format": "{{ icons.distro }}",
 		"tooltip-format": "Cozyland menu",

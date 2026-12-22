@@ -37,6 +37,7 @@
 		"tooltip": false,
 		"align": 0.5
 	},
+	"tray#network": { "spacing": {{ (font.size * 1.28) | round | int }} },
 	"custom/distro": { "align": 0.5 },
 	"custom/controlcenter": { "align": 0.5 },
 	"custom/notifications": { "align": 0.5 },

@@ -61,13 +61,15 @@
 	"tray": {
 		"icon-size": {{ (font.size * 1.45) | round | int }},
 		"spacing": {{ (font.size * 0.91) | round | int }}{% if "network" in modules %},
-		"ignore-list": ["nm-applet"]{% endif %}
+		"ignore-list": ["SystemServices"]{% endif %}
 
 	},
 	{# nm-applet on the bar itself: live Wi-Fi status and its own menu. Tray filters are a blocklist that also
-	   matches the item category, so dropping every other category leaves just nm-applet (SystemServices). #}
+	   matches the item category, so this splits the tray in two: SystemServices (nm-applet, input methods) stay
+	   visible, the rest sits in the drawer. #}
 	"tray#network": {
 		"icon-size": {{ (font.size * 1.27) | round | int }},
+		"spacing": {{ (font.size * 1.82) | round | int }},
 		"ignore-list": ["ApplicationStatus", "Communications", "Hardware"]
 	},
 	"group/tray": {
