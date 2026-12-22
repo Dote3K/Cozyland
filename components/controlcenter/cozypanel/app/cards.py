@@ -183,7 +183,8 @@ class Calendar(Card):
     def update(self, state: dict) -> None:
         # Opening the panel on another day should land on today, not on the last month browsed.
         if not self.widget.get_mapped():
-            self.calendar.select_day(GLib.DateTime.new_now_local())
+            now = state.get("now") or time.localtime()
+            self.calendar.select_day(GLib.DateTime.new_local(now.tm_year, now.tm_mon, now.tm_mday, 0, 0, 0))
 
 
 class Weather(Card):
