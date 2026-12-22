@@ -19,6 +19,8 @@ button {
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	border-radius: {{ deco.rounding }}px;
 	padding: 0;
+	/* Wider than any label, or the grid gives the longer names wider columns. */
+	min-width: 7em;
 	transition: all 0.2s ease;
 }
 

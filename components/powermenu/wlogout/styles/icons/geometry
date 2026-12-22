@@ -1,1 +1,1 @@
-{{ options.size or 72 }} {{ options.gap }} 6
+{{ options.size or (font.size * 6.55) | round | int }} {{ options.gap or (font.size * 1.27) | round | int }} 6

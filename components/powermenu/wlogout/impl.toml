@@ -12,4 +12,4 @@ close = "close"
 # 0 lets the style pick its own button size and gap.
 [options]
 size = { default = 0 }
-gap = { default = 14 }
+gap = { default = 0 }
