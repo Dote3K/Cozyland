@@ -1,4 +1,5 @@
 import re
+import shlex
 import shutil
 import subprocess
 import tomllib
@@ -50,8 +51,6 @@ class Menu:
         return (lambda: self.spawn(self.actions[name])) if name in self.actions else None
 
     def cozy_cmd(self, *args: str) -> Callable[[], None]:
-        import shlex
-
         return lambda: self.spawn(" ".join([shlex.quote(self.cozy), *map(shlex.quote, args)]))
 
     def choose(self, items: list[Item], prompt: str, grid: bool = False, custom: Callable[[str], object] | None = None,
@@ -145,7 +144,14 @@ class Menu:
             except CozyError:
                 continue
             items.append(Item(path.stem, image=str(preview), run=self.cozy_cmd("wallpaper", str(path))))
+        if len(items) < 2 and (self.paths.dots / "themes" / theme).is_dir():
+            items.append(Item("Download more", self.i("download"), self.fetch_wallpapers))
         return items
+
+    def fetch_wallpapers(self) -> None:
+        cozy = shlex.quote(self.cozy)
+        self.spawn(f"notify-send -t 3000 Wallpaper 'Downloading more for this theme'; "
+                   f"{cozy} wallpaper fetch && exec {cozy} menu wallpaper")
 
     def themes(self) -> list[Item]:
         current = load_user_config(self.paths.user_config).theme
@@ -233,8 +239,6 @@ class Menu:
                              extra={"path": path}) for path, text in notes.load()]
 
     def edit_note(self, path: Path) -> object:
-        import shlex
-
         # Runs in the foreground so the list comes back, updated, once the editor closes.
         subprocess.run(self.actions["notes.edit"].replace("{path}", shlex.quote(str(path))), shell=True)
         return BACK

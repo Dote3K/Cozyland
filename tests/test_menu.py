@@ -3,11 +3,27 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from cozy.menu import UP, Menu
 from cozy.paths import Paths
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class WallpaperMenuTest(unittest.TestCase):
+    def test_more_are_offered_only_for_a_shipped_theme_with_one_image(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = Paths(dots=ROOT, config=root / "config", state=root / "state", cache=root / "cache", hypr_config=root / "hypr")
+            for theme, count, offered in (("tokyonight", 1, True), ("tokyonight", 2, False), ("my-own", 1, False)):
+                images = [root / f"{n}.png" for n in range(count)]
+                with (patch("cozy.menu.load_actions", return_value={}), patch("cozy.menu.wallpaper.images", return_value=images),
+                      patch("cozy.menu.stills.still", side_effect=lambda path, _cache: path),
+                      patch("cozy.menu.load_user_config") as config):
+                    config.return_value.theme = theme
+                    labels = [item.label for item in Menu(paths).wallpapers()]
+                self.assertEqual("Download more" in labels, offered, (theme, count))
 
 
 class SettingsMenuTest(unittest.TestCase):

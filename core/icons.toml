@@ -114,3 +114,4 @@ weather_snow = "\U000f0598"  # nf-md-weather_snowy
 weather_storm = "\U000f067e"  # nf-md-weather_lightning_rainy
 humidity = "\U000f058e"  # nf-md-water_percent
 location = "\U000f07d9"  # nf-md-map_marker_outline
+download = "\U000f01da"  # nf-md-download
