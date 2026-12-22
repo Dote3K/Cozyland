@@ -1,0 +1,5 @@
+@import "{{ paths.unit }}/theme.rasi"
+
+listview {
+	lines: 8;
+}

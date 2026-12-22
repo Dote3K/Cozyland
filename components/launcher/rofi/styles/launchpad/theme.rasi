@@ -52,5 +52,6 @@ element-icon {
 }
 
 element-text {
+	font: "{{ font.ui }} {{ font.size }}";
 	horizontal-align: 0.5;
 }

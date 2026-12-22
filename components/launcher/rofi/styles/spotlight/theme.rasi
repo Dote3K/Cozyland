@@ -5,24 +5,24 @@ window {
 	location: north;
 	anchor: north;
 	y-offset: 22%;
-	width: 30em;
-	padding: 0.7em;
+	width: 38em;
+	padding: 0.9em;
 }
 
 inputbar {
-	padding: 0.6em 0.7em;
+	padding: 0.8em 0.9em;
 }
 
 prompt,
 entry {
-	font: "{{ font.mono }} {{ font.size + 3 }}";
+	font: "{{ font.mono }} {{ font.size + 7 }}";
 }
 
 listview {
-	lines: 6;
+	lines: 5;
 	fixed-height: false;
 }
 
 element-icon {
-	size: 1.5em;
+	size: 2em;
 }
