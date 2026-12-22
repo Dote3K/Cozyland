@@ -20,7 +20,7 @@ element {
 	children: [ element-text ];
 	spacing: 0;
 	padding: 0.4em 0;
-	border: 2px;
+	border: {{ deco.border_size }}px;
 	border-color: transparent;
 }
 
@@ -29,6 +29,6 @@ element selected.normal {
 }
 
 element-text {
-	font: "{{ font.ui }} 22";
+	font: "{{ font.ui }} {{ font.size * 2 }}";
 	horizontal-align: 0.5;
 }

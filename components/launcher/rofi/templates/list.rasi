@@ -40,6 +40,8 @@ inputbar {
 }
 
 prompt {
+	/* The mono cut draws icons wider than their cell, and rofi clips them there. */
+	font: "{{ font.mono }} Propo {{ font.size }}";
 	text-color: @primary;
 }
 

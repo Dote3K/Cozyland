@@ -13,7 +13,10 @@ inputbar {
 	padding: 0.8em 0.9em;
 }
 
-prompt,
+prompt {
+	font: "{{ font.mono }} Propo {{ font.size + 7 }}";
+}
+
 entry {
 	font: "{{ font.mono }} {{ font.size + 7 }}";
 }

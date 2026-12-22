@@ -13,6 +13,7 @@ listview {
 	lines: 2;
 	spacing: 0.5em;
 	flow: horizontal;
+	fixed-columns: true;
 }
 
 element {
