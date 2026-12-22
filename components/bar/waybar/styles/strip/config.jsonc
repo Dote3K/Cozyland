@@ -12,7 +12,7 @@
 	"reload_style_on_change": false,
 	"spacing": 0,
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar"],
-	"modules-center": ["clock", "mpris"],
+	"modules-center": ["clock", "custom/media"],
 	"wlr/taskbar": {
 		"format": "{icon}",
 		"icon-size": {{ (font.size * 1.5) | round | int }},

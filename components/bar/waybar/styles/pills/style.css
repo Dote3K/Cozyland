@@ -8,7 +8,7 @@ window#waybar {
 #custom-distro,
 #workspaces,
 #clock,
-#mpris,
+#custom-media,
 #audio,
 #status,
 #session {
@@ -29,11 +29,11 @@ window#waybar {
 }
 
 #clock,
-#mpris {
+#custom-media {
 	padding: 0 1em;
 }
 
-#mpris {
+#custom-media {
 	color: {{ colors.accent }};
 }
 

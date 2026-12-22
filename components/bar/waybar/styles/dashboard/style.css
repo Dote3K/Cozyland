@@ -45,7 +45,7 @@ window#waybar {
 #backlight,
 #pulseaudio,
 #pulseaudio.mic,
-#mpris {
+#custom-media {
 	padding: 0 0.55em;
 }
 
@@ -58,7 +58,7 @@ window#waybar {
 #idle_inhibitor.activated { color: {{ colors.warning }}; }
 #pulseaudio.mic.source-muted { color: {{ colors.error }}; }
 
-#mpris {
+#custom-media {
 	margin: 0.27em 0.2em;
 	background-color: {{ colors.surface | rgba(0.7 * deco.panel_opacity) }};
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;

@@ -8,7 +8,7 @@ window#waybar {
 #custom-distro,
 #taskbar,
 #clock,
-#mpris,
+#custom-media,
 #status,
 #session {
 	padding: 0 0.6em;
@@ -30,11 +30,11 @@ window#waybar {
 }
 
 #clock,
-#mpris {
+#custom-media {
 	padding: 0 1em;
 }
 
-#mpris {
+#custom-media {
 	color: {{ colors.secondary }};
 }
 

@@ -151,14 +151,19 @@
 		"tooltip-format-activated": "Screen stays on",
 		"tooltip-format-deactivated": "Screen may turn off when idle"
 	},
-	"mpris": {
-		"format": "{{ icons.play }} {title}",
-		"format-paused": "{{ icons.pause }} {title}",
-		"format-stopped": "",
+	"custom/media": {
+		"exec": "exec python3 {{ paths.unit_src }}/scripts/media.py",
+		"return-type": "json",
+		"format": "{icon} {text}",
+		"format-icons": { "playing": "{{ icons.play }}", "paused": "{{ icons.pause }}" },
+		"hide-empty-text": true,
+		"escape": true,
 		"max-length": 40,
-		"tooltip-format": "{artist}  {title}",
-		"on-scroll-up": "{{ cozy }} action media.next",
-		"on-scroll-down": "{{ cozy }} action media.prev"
+		"on-click": "python3 {{ paths.unit_src }}/scripts/media.py play-pause",
+		"on-click-middle": "python3 {{ paths.unit_src }}/scripts/media.py previous",
+		"on-click-right": "python3 {{ paths.unit_src }}/scripts/media.py next",
+		"on-scroll-up": "python3 {{ paths.unit_src }}/scripts/media.py next",
+		"on-scroll-down": "python3 {{ paths.unit_src }}/scripts/media.py previous"
 	},
 	"temperature": {
 		"format": "{{ icons.temperature }} {temperatureC}°",

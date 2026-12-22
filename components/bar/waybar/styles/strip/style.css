@@ -21,12 +21,12 @@ window#waybar {
 #backlight,
 #pulseaudio,
 #battery,
-#mpris {
+#custom-media {
 	padding: 0 0.68em;
 	color: {{ colors.fg_muted }};
 }
 
-#mpris {
+#custom-media {
 	color: {{ colors.accent }};
 }
 

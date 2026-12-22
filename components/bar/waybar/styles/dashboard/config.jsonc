@@ -11,7 +11,7 @@
 	"reload_style_on_change": false,
 	{# Everything at a glance: the machine's load, what is playing, and every control one scroll or click away. #}
 	"modules-left": ["group/where", "group/load"],
-	"modules-center": ["mpris", "clock#long"],
+	"modules-center": ["custom/media", "clock#long"],
 	"modules-right": ["group/controls", "group/links"{% if session %}, "group/session"{% endif %}],
 	"group/where": { "orientation": "inherit", "modules": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"] },
 	"group/load": { "orientation": "inherit", "modules": ["cpu", "memory", "temperature", "disk"] },

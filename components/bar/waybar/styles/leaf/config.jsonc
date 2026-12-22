@@ -22,7 +22,7 @@
 		"on-click": "activate",
 		"on-click-middle": "close"
 	},
-	"modules-right": ["mpris", "group/status"{% if session %}, "group/session"{% endif %}],
+	"modules-right": ["custom/media", "group/status"{% if session %}, "group/session"{% endif %}],
 	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
 	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} }
 }
