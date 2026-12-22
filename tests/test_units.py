@@ -54,6 +54,9 @@ class UnitsTest(unittest.TestCase):
         kept = units.drop_uninstalled(mods, warnings, check=lambda names: {"cliphist"})
         self.assertEqual([m.name for m in kept], ["extra"])
         self.assertIn("sudo pacman -S cliphist", warnings[-1])
+        mods[0].manifest["aur"] = True
+        units.drop_uninstalled(mods, warnings, check=lambda names: {"cliphist"})
+        self.assertIn("from the AUR: cliphist", warnings[-1])
 
 
     def test_requires_drops_module_without_role(self) -> None:
