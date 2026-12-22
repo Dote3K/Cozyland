@@ -1,37 +1,8 @@
 /* A full-height drawer on the right edge: quick settings on top, notifications as a flat list below. */
-@import url("file:///etc/xdg/swaync/style.css");
+@import url("base.css");
 
 :root {
 	--cc-bg: {{ colors.bg | rgba(deco.panel_opacity) }};
-	--noti-border-color: {{ colors.surface }};
-	--noti-bg: {{ colors.bg | rgb }};
-	--noti-bg-alpha: {{ 0.97 * deco.panel_opacity }};
-	--noti-bg-darker: {{ colors.bg_alt }};
-	--noti-bg-hover: {{ colors.surface }};
-	--noti-bg-focus: {{ colors.surface | rgba(0.6) }};
-	--noti-close-bg: {{ colors.surface }};
-	--noti-close-bg-hover: {{ colors.overlay }};
-	--text-color: {{ colors.fg }};
-	--text-color-disabled: {{ colors.fg_subtle }};
-	--bg-selected: {{ colors.primary }};
-	--border: {{ deco.border_size }}px solid var(--noti-border-color);
-	--border-radius: {{ deco.rounding }}px;
-	--notification-shadow: none;
-	--font-size-body: {{ font.size + 2 }}px;
-	--font-size-summary: {{ font.size + 3 }}px;
-}
-
-* {
-	font-family: "{{ font.mono }}";
-}
-
-.close-button,
-.widget-title > button {
-	border-radius: var(--border-radius);
-}
-
-.notification-row .notification-background .notification.critical {
-	border: {{ deco.border_size }}px solid {{ colors.error }};
 }
 
 .control-center {
@@ -46,9 +17,15 @@
 	border-bottom: 1px solid {{ colors.surface }};
 }
 
+.control-center .notification-row .notification-background .notification.critical {
+	border-radius: 0;
+	box-shadow: inset {{ deco.border_size * 2 }}px 0 {{ colors.error }};
+}
+
 .widget-buttons-grid {
 	padding: 0.55em;
 	margin: 0.41em 0.55em;
+	border-radius: var(--border-radius);
 	background: {{ colors.bg_alt | rgba(deco.panel_opacity) }};
 }
 
@@ -72,6 +49,7 @@
 .widget-volume {
 	margin: 0.41em 0.55em;
 	padding: 0.68em 0.82em;
+	border-radius: var(--border-radius);
 	background: {{ colors.bg_alt | rgba(deco.panel_opacity) }};
 	font-size: {{ font.size + 6 }}px;
 }
@@ -95,10 +73,6 @@
 	box-shadow: none;
 }
 
-.widget-mpris .widget-mpris-player {
-	border-radius: var(--border-radius);
-}
-
 .widget-title {
 	margin: 0.95em 0.68em 0.27em;
 }
@@ -107,37 +81,3 @@
 	background: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }
-
-/* Popups share one frame because GTK drops backdrop-filter on the animated list's own rows. */
-.floating-notifications scrolledwindow {
-	margin: 0.41em 0.82em;
-	background: {{ colors.bg | rgba(0.96 * deco.panel_opacity) }};
-	border: {{ deco.border_size }}px solid {{ colors.surface }};
-	border-radius: {{ deco.rounding }}px;
-}
-
-.floating-notifications .notification-row .notification-background {
-	padding: 0;
-}
-
-.floating-notifications .notification-row .notification-background .notification {
-	background: transparent;
-	border: none;
-	border-radius: 0;
-}
-
-.floating-notifications :not(:first-child) > .notification-row .notification-background .notification {
-	border-top: 1px solid {{ colors.surface }};
-}
-
-.floating-notifications .notification-row .notification-background .notification.critical {
-	box-shadow: inset {{ deco.border_size * 2 }}px 0 {{ colors.error }};
-}
-{%- if deco.blur and deco.panel_opacity < 1 %}
-
-/* Hyprland's layer rules cannot blur a GTK4 surface; this asks the compositor to frost it. */
-.floating-notifications scrolledwindow,
-.control-center {
-	backdrop-filter: blur(20px);
-}
-{%- endif %}
