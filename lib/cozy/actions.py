@@ -34,3 +34,14 @@ def inline(actions: dict[str, str], cozy: str) -> dict[str, str]:
         return target if target and not SHELL.search(target) and not call.search(target) else match.group(0)
 
     return {name: call.sub(swap, command) for name, command in actions.items()}
+
+
+def inline_json(text: str, actions: dict[str, str], cozy: str) -> str:
+    # Only a call that ends its string is replaced, so nothing after it can bind to the inserted command.
+    call = re.compile(r'"((?:[^"\\]*; )?)' + re.escape(cozy) + r' action ([\w.]+)"')
+
+    def swap(match: re.Match[str]) -> str:
+        target = actions.get(match.group(2))
+        return f'"{match.group(1)}{json.dumps(target, ensure_ascii=False)[1:-1]}"' if target else match.group(0)
+
+    return call.sub(swap, text)

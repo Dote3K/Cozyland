@@ -10,6 +10,7 @@ from typing import Any
 from . import CozyError, autostart, build, hypr, inject, services, stills, units
 from .color import roles, scheme
 from .actions import inline as inline_actions
+from .actions import inline_json
 from .config import load_icons, load_user_config, read_toml
 from .luaser import to_lua_module
 from .paths import Paths
@@ -199,6 +200,10 @@ def render(paths: Paths, p: Plan) -> Path:
         if (paths.config / "actions.toml").exists():
             actions.update(read_toml(paths.config / "actions.toml"))
         actions = inline_actions(actions, base["cozy"])
+        for path in (f for f in target.rglob("*.json*") if f.is_file()):
+            text = path.read_text()
+            if (direct := inline_json(text, actions, base["cozy"])) != text:
+                path.write_text(direct)
         for spec in service_specs.values():
             spec["digest"] = units.digest(spec.pop("watch"), spec["command"], *spec.pop("code"))
         resolved = {
