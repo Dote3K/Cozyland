@@ -111,6 +111,23 @@
 	background-color: {{ colors.primary | rgba(0.85) }};
 }
 
+.card-toggles flowboxchild {
+	padding: 0;
+}
+
+/* The glyph, not its padding, lines up with the icons and edges of the cards below. */
+.cozy-controlcenter .slider-icon {
+	padding: 0.3em 0;
+}
+
+.cozy-controlcenter .slider-row scale {
+	padding: 0.6em 0;
+}
+
+.cozy-controlcenter .slider-row .more {
+	margin: 0 -0.45em 0 -0.35em;
+}
+
 .cozy-controlcenter .more {
 	padding: 0 0.1em;
 	opacity: 0.6;
@@ -144,9 +161,15 @@
 	background: transparent;
 }
 
+.page-ask {
+	padding: 0 0.45em;
+}
+
+/* Tall enough for two lines, so a row keeps its place when a status appears or goes. */
 .cozy-controlcenter .page-list row {
 	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
-	padding: 0.4em 0.45em;
+	min-height: 2.5em;
+	padding: 0.35em 0.45em;
 	transition: background-color 150ms ease;
 }
 

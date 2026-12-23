@@ -2,13 +2,45 @@
 # its size however many networks there are.
 from typing import TYPE_CHECKING
 
-from gi.repository import Gtk
+from gi.repository import Gdk, Graphene, Gsk, Gtk
 
 from cards import Context, icon, label, reveal
 from lists import Item
 
 if TYPE_CHECKING:
     from sources import Source
+
+
+class FadingScroller(Gtk.ScrolledWindow):
+    """A mask rather than a colour laid on top, which would show as a box on frosted panels."""
+
+    def __init__(self, fade: int, **properties) -> None:
+        super().__init__(**properties)
+        self.fade = fade
+        for signal in ("changed", "value-changed"):
+            self.get_vadjustment().connect(signal, lambda *_: self.queue_draw())
+
+    def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
+        place = self.get_vadjustment()
+        above = place.get_value()
+        below = place.get_upper() - place.get_page_size() - above
+        width, height = self.get_width(), self.get_height()
+        if height <= 0 or max(above, below) < 1:
+            Gtk.ScrolledWindow.do_snapshot(self, snapshot)
+            return
+        top, bottom = (min(self.fade, max(hidden, 0), height / 2) / height for hidden in (above, below))
+        stops = []
+        for offset, alpha in ((0, 0 if top else 1), (top, 1), (1 - bottom, 1), (1, 0 if bottom else 1)):
+            stop = Gsk.ColorStop()
+            stop.offset = offset
+            stop.color = Gdk.RGBA(0, 0, 0, alpha)
+            stops.append(stop)
+        area = Graphene.Rect().init(0, 0, width, height)
+        snapshot.push_mask(Gsk.MaskMode.ALPHA)
+        snapshot.append_linear_gradient(area, Graphene.Point().init(0, 0), Graphene.Point().init(0, height), stops)
+        snapshot.pop()
+        Gtk.ScrolledWindow.do_snapshot(self, snapshot)
+        snapshot.pop()
 
 
 class Row(Gtk.ListBoxRow):
@@ -71,7 +103,8 @@ class Page:
         self.list = Gtk.ListBox(css_classes=["page-list"], selection_mode=Gtk.SelectionMode.NONE)
         self.list.set_sort_func(lambda a, b: a.order - b.order)
         self.list.connect("row-activated", lambda _list, row: self.source and self.source.choose(row.key))
-        self.stack.add_named(Gtk.ScrolledWindow(child=self.list, hscrollbar_policy=Gtk.PolicyType.NEVER), "list")
+        self.stack.add_named(FadingScroller(self.ctx.px(2.2), child=self.list,
+                                            hscrollbar_policy=Gtk.PolicyType.NEVER), "list")
 
         message = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.6), valign=Gtk.Align.CENTER)
         self.message = label("", "dim", xalign=0.5)
@@ -81,8 +114,9 @@ class Page:
         message.append(self.power)
         self.stack.add_named(message, "message")
 
-        ask = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.6), valign=Gtk.Align.CENTER)
-        self.ask_title = label("", xalign=0.5)
+        ask = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.ctx.px(0.6), valign=Gtk.Align.CENTER,
+                      css_classes=["page-ask"])
+        self.ask_title = label("", "title", xalign=0.5)
         self.ask_note = label("", "dim", "failed", xalign=0.5)
         self.entry = Gtk.PasswordEntry(show_peek_icon=True, placeholder_text="Password")
         self.entry.connect("activate", lambda *_: self.answer())

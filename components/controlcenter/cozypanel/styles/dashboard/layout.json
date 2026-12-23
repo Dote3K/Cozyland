@@ -13,8 +13,8 @@
 			{ "card": "shortcuts" }
 		],
 		[
-			{ "card": "toggles" },
-			{ "card": "sliders" },
+			{ "card": "toggles", "expand": true },
+			{ "card": "sliders", "expand": true },
 			{ "card": "resources", "expand": true }
 		]
 	]

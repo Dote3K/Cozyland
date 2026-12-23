@@ -184,7 +184,7 @@ class Wifi(Source):
 
     def item(self, network: lists.Network) -> Item:
         joined = network.active and network.ssid != self.busy
-        plain = "Connected" if joined else "Saved" if network.saved else "" if network.security else "Open"
+        plain = "Connected" if joined else "Saved" if network.saved else "Secured" if network.security else "Open"
         return Item(network.ssid, f"wifi_{lists.bars(network.strength)}", network.ssid, self.note(network.ssid, plain),
                     joined, "Disconnect" if joined else "Connect", network.ssid == self.failed[0])
 
@@ -325,7 +325,7 @@ class Bluetooth(Source):
         self.changed()
 
     def item(self, device: lists.Device) -> Item:
-        plain = "Connected" if device.connected else "Saved" if device.paired else ""
+        plain = "Connected" if device.connected else "Saved" if device.paired else "Not paired"
         if device.connected and device.battery is not None:
             plain += f" · {device.battery}%"
         tip = "Disconnect" if device.connected else "Connect" if device.paired else "Pair and connect"

@@ -94,6 +94,14 @@ class Card:
     def build(self) -> None:
         pass
 
+    def add_row(self, row: Gtk.Widget) -> None:
+        """Spare height goes between rows, so the margins inside every card stay equal."""
+        self.box.set_valign(Gtk.Align.FILL)
+        if self.box.get_first_child():
+            row.set_vexpand(True)
+            row.set_valign(Gtk.Align.END)
+        self.box.append(row)
+
     def escape(self) -> bool:
         return False
 
@@ -353,8 +361,10 @@ class Toggles(Card):
     def build(self) -> None:
         tiles = self.variant == "tiles"
         per_line = 2 if tiles else 4
-        self.grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, row_spacing=self.ctx.px(0.45),
-                                column_spacing=self.ctx.px(0.45), max_children_per_line=per_line, min_children_per_line=per_line)
+        self.grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, row_spacing=self.ctx.px(0.7),
+                                column_spacing=self.ctx.px(0.7), max_children_per_line=per_line, min_children_per_line=per_line)
+        self.box.set_valign(Gtk.Align.FILL)
+        self.grid.set_vexpand(True)
         self.box.append(self.grid)
         self.rows = {}
         self.updating = False
@@ -441,7 +451,7 @@ class Sliders(Card):
                 outer.append(label(title, "dim"))
                 row.remove_css_class("slider-row")
                 outer.append(row)
-            self.box.append(outer)
+            self.add_row(outer)
             send = Coalesce(50, lambda v, k=key: self.send(k, v))
             scale.connect("change-value", self.changed, value, send)
             self.rows[key] = (scale, value, glyph, outer, send)
@@ -759,7 +769,7 @@ class Resources(Card):
                 bar.remove_offset_value(offset)
             box.append(bar)
             row.append(box)
-            self.box.append(row)
+            self.add_row(row)
             self.rows[key] = (row, mark, value, bar)
 
     def update(self, state: dict) -> None:
