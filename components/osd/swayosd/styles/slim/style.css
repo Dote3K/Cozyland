@@ -16,6 +16,8 @@ window#osd image {
 
 window#osd label {
 	color: {{ colors.fg }};
+	/* Four figures of the mono font, so the card is as wide at 5% as at 100%. */
+	min-width: 2.4em;
 }
 
 window#osd progressbar:disabled,

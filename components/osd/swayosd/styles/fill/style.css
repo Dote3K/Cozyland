@@ -46,9 +46,13 @@ window#osd progress,
 window#osd segment.active {
 	min-height: inherit;
 	border: none;
-	border-radius: {{ [deco.rounding - deco.border_size, 0] | max }}px;
+	border-radius: {{ [deco.rounding - deco.border_size, 0] | max }}px 0 0 {{ [deco.rounding - deco.border_size, 0] | max }}px;
 	background: {{ colors.primary | rgba(0.35) }};
 	transition: all 0.15s ease;
+}
+
+window#osd progress.right {
+	border-radius: {{ [deco.rounding - deco.border_size, 0] | max }}px;
 }
 
 window#osd progressbar:disabled progress {

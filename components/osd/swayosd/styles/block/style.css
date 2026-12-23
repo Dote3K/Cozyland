@@ -20,7 +20,9 @@ window#osd label {
 	color: {{ colors.fg }};
 	font-size: 1.15em;
 	font-weight: bold;
-	margin-right: 0.45em;
+	margin-right: 0.15em;
+	/* Four figures of the mono font, so the card is as wide at 5% as at 100%. */
+	min-width: 2.4em;
 }
 
 window#osd image:disabled {
