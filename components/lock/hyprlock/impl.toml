@@ -2,4 +2,6 @@ packages = ["hyprlock"]
 default_style = "minimal"
 
 [actions]
-"session.lock" = "pidof hyprlock || hyprlock -c {{ paths.unit }}/hyprlock.conf"
+"session.lock" = """pidof hyprlock || { {% if style == "music" -%}
+python3 {{ paths.unit_src }}/nowplaying.py "$XDG_RUNTIME_DIR/cozyland-lock" {{ icons.media_prev }} {{ icons.play }} {{ icons.pause }} {{ icons.media_next }} >/dev/null 2>&1 &
+{%- endif %} hyprlock -c {{ paths.unit }}/hyprlock.conf; }"""
