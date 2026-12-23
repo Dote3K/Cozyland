@@ -1,0 +1,74 @@
+window#osd {
+	background: {{ colors.bg | rgba(0.94 * deco.panel_opacity) }};
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+	font-family: "{{ font.mono }}";
+}
+
+window#osd #container {
+	margin: 0.55em;
+}
+
+window#osd image {
+	color: {{ colors.on_primary }};
+	background: {{ colors.primary }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
+	padding: 0.45em;
+}
+
+window#osd label {
+	color: {{ colors.fg }};
+	font-size: 1.15em;
+	font-weight: bold;
+	margin-right: 0.45em;
+}
+
+window#osd image:disabled {
+	background: {{ colors.surface }};
+	color: {{ colors.fg_muted }};
+}
+
+window#osd progressbar:disabled {
+	opacity: 0.4;
+}
+
+window#osd progressbar,
+window#osd segmentedprogress {
+	min-height: 2em;
+	min-width: 18em;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
+	background: transparent;
+	border: none;
+}
+
+window#osd trough,
+window#osd segment {
+	min-height: inherit;
+	border-radius: inherit;
+	border: none;
+	background: {{ colors.surface }};
+}
+
+window#osd progress,
+window#osd segment.active {
+	min-height: inherit;
+	border-radius: inherit;
+	border: none;
+	background: {{ colors.primary }};
+	transition: all 0.15s ease;
+}
+
+window#osd segment {
+	margin-left: 0.41em;
+}
+
+window#osd segment:first-child {
+	margin-left: 0;
+}
+{%- if deco.blur and deco.panel_opacity < 1 %}
+
+/* Hyprland's layer rules cannot blur a GTK4 surface; this asks the compositor to frost it. */
+window#osd {
+	backdrop-filter: blur(20px);
+}
+{%- endif %}

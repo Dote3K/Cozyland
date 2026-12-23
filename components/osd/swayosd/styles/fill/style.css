@@ -1,0 +1,64 @@
+window#osd {
+	background: {{ colors.bg | rgba(0.94 * deco.panel_opacity) }};
+	border: {{ deco.border_size }}px solid {{ colors.surface }};
+	border-radius: {{ deco.rounding }}px;
+	font-family: "{{ font.mono }}";
+}
+
+window#osd #container {
+	margin: 0;
+	padding: 0 1.1em;
+}
+
+window#osd image {
+	color: {{ colors.fg }};
+}
+
+window#osd label {
+	color: {{ colors.fg }};
+	font-size: 1.15em;
+	font-weight: bold;
+}
+
+window#osd image:disabled {
+	color: {{ colors.fg_subtle }};
+}
+
+/* The level reaches under the icon and the figure, so the whole card is the bar. */
+window#osd progressbar,
+window#osd segmentedprogress {
+	min-height: 3.6em;
+	min-width: 13em;
+	margin: 0 -5em 0 -4.2em;
+	background: transparent;
+	border: none;
+}
+
+window#osd trough,
+window#osd segment {
+	min-height: inherit;
+	border: none;
+	border-radius: {{ [deco.rounding - deco.border_size, 0] | max }}px;
+	background: transparent;
+}
+
+window#osd progress,
+window#osd segment.active {
+	min-height: inherit;
+	border: none;
+	border-radius: {{ [deco.rounding - deco.border_size, 0] | max }}px;
+	background: {{ colors.primary | rgba(0.35) }};
+	transition: all 0.15s ease;
+}
+
+window#osd progressbar:disabled progress {
+	background: {{ colors.fg_subtle | rgba(0.25) }};
+}
+
+{%- if deco.blur and deco.panel_opacity < 1 %}
+
+/* Hyprland's layer rules cannot blur a GTK4 surface; this asks the compositor to frost it. */
+window#osd {
+	backdrop-filter: blur(20px);
+}
+{%- endif %}
