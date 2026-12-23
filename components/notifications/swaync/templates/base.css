@@ -40,10 +40,29 @@
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .image {
 	margin: 0.2em 0.6em 0.2em 0;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .app-icon {
 	margin: 0.2em 0.5em 0.1em 0;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+	color: {{ colors.fg_muted }};
+	font-weight: normal;
+	margin-right: 0;
+	transition: opacity 0.15s ease;
+}
+
+/* The close button comes up in the same corner. */
+.notification-row .notification-background:hover .notification .notification-default-action .notification-content .text-box .time {
+	opacity: 0;
+}
+
+.widget-notifications,
+.control-center-list > row {
+	margin: 0;
+	padding: 0;
 }
 
 .widget-mpris .widget-mpris-player {
@@ -78,8 +97,6 @@
 
 .notification-row .notification-background .notification.critical .notification-default-action .notification-content .text-box .summary {
 	color: {{ colors.error }};
-}
-px 0 {{ colors.error }};
 }
 {%- if deco.blur and deco.panel_opacity < 1 %}
 

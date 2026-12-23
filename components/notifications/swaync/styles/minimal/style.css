@@ -3,3 +3,30 @@
 .control-center {
 	border: {{ deco.border_size }}px solid {{ colors.primary }};
 }
+
+.control-center .notification-row .notification-background {
+	padding: 0.27em 0.7em;
+}
+
+.control-center .notification-group:focus,
+.control-center .notification-row:focus {
+	background: transparent;
+}
+
+.control-center .notification-row:focus .notification-background .notification {
+	background: {{ colors.bg_alt | rgba(deco.panel_opacity) }};
+}
+
+.widget-title,
+.widget-dnd {
+	margin: 0;
+	padding: 0.35em 0.7em;
+}
+
+.widget-title {
+	padding-top: 0.7em;
+}
+
+.widget-dnd {
+	padding-bottom: 0.55em;
+}

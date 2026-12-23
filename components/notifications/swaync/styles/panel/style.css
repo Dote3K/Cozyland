@@ -11,13 +11,27 @@
 	padding: 0.55em 0.41em;
 }
 
+.control-center .notification-group:focus,
+.control-center .notification-row:focus {
+	background: transparent;
+}
+
+.control-center .notification-row:focus .notification-background .notification {
+	background: {{ colors.surface | rgba(0.5) }};
+}
+
+.control-center .notification-row .notification-background {
+	padding: 0.27em 0.55em;
+}
+
+.control-center .notification-row .notification-background .notification .notification-default-action {
+	padding: 0.45em 0.75em;
+}
+
 .control-center .notification-row .notification-background .notification {
 	background: transparent;
 	border: none;
 	border-bottom: 1px solid {{ colors.surface }};
-}
-
-x 0 {{ colors.error }};
 }
 
 .widget-buttons-grid {
@@ -52,6 +66,11 @@ x 0 {{ colors.error }};
 	font-size: {{ font.size + 6 }}px;
 }
 
+.widget-volume scale {
+	margin-left: 0.41em;
+	padding-right: 0;
+}
+
 .widget-volume trough {
 	min-height: 0.27em;
 	border-radius: var(--border-radius);
@@ -72,7 +91,8 @@ x 0 {{ colors.error }};
 }
 
 .widget-title {
-	margin: 0.95em 0.68em 0.27em;
+	margin: 0.95em 0.55em 0.27em;
+	padding: 0 0.75em;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {

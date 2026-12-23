@@ -26,23 +26,44 @@
 .control-center .notification-row .notification-background .notification.critical {
 	background: transparent;
 	border: none;
-	border-top: 1px solid {{ colors.surface }};
+	border-bottom: 1px solid {{ colors.surface }};
 	border-radius: 0;
+}
+
+/* From the bottom edge the newest comes first in the list but last on screen, so the lines go under the others. */
+.floating-notifications :not(:first-child) > .notification-row .notification-background .notification {
+	border-top: none;
+	border-bottom: 1px solid {{ colors.surface }};
 }
 
 .control-center .notification-row:focus {
 	background: {{ colors.surface | rgba(0.5) }};
 }
 
-.widget-title {
-	margin: 0.27em 0.55em 0;
+.widget-title,
+.widget-dnd {
+	margin: 0;
+	padding: 0.35em 0.7em;
 }
 
-.widget-title > label {
-	font-size: {{ font.size + 3 }}px;
+.widget-title {
+	padding-top: 0.7em;
 }
 
 .widget-dnd {
-	margin: 0 0.55em 0.27em;
+	padding-bottom: 0.7em;
+}
+
+.widget-title > label {
+	font-size: {{ font.size + 5 }}px;
+	font-weight: bold;
+}
+
+.widget-title > button {
+	padding: 0.2em 0.6em;
+}
+
+.widget-dnd label {
+	color: {{ colors.fg_muted }};
 	font-size: {{ font.size + 2 }}px;
 }

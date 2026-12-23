@@ -42,8 +42,8 @@
 
 .widget-title,
 .widget-dnd {
-	margin: 0.27em 1em;
-	padding: 0.55em 0.82em;
+	margin: 0.27em 0.41em;
+	padding: 0.55em 0.7em;
 	background: {{ colors.bg | rgba(0.98) }};
 	border: {{ deco.border_size }}px solid {{ colors.surface }};
 	border-radius: var(--border-radius);

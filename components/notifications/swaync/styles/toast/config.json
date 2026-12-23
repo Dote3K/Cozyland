@@ -20,12 +20,13 @@
 	"timeout-low": 3,
 	"timeout-critical": 0,
 	"fit-to-screen": false,
-	"control-center-height": {{ (font.size * 36) | round | int }},
+	"control-center-height": {{ (font.size * 32) | round | int }},
 	"relative-timestamps": true,
 	"hide-on-clear": true,
 	"transition-time": 200,
 	"text-empty": "No notifications",
-	"widgets": ["title", "dnd", "mpris", "notifications"],
+	{# The list grows up from the bottom edge, so its heading sits under it, next to the newest. #}
+	"widgets": ["mpris", "notifications", "title", "dnd"],
 	"widget-config": {
 		"notifications": { "vexpand": true },
 		"title": { "text": "Notifications", "clear-all-button": true, "button-text": "{{ icons.trash }}" },
