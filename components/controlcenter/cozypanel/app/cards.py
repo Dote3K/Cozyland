@@ -17,6 +17,7 @@ class Context:
     players: object | None
     close: Callable[[], None]
     em: float = 13.0
+    page: Callable[[object, str], None] = lambda _card, _key: None
 
     def i(self, name: str) -> str:
         return self.icons.get(name, "")
@@ -32,6 +33,7 @@ def icon(text: str, *classes: str) -> Gtk.Label:
 def reveal(widget: Gtk.Widget, shown: bool) -> None:
     # Fading keeps the widget's place, so the card and the panel keep their size.
     widget.set_can_target(shown)
+    widget.set_can_focus(shown)
     if shown:
         widget.remove_css_class("faded")
     else:
@@ -108,6 +110,9 @@ class Card:
         button = Gtk.Button(child=icon(text), css_classes=["flat", *classes], tooltip_text=tooltip or None)
         button.connect("clicked", lambda *_: run())
         return button
+
+    def more(self, key: str, title: str) -> Gtk.Button:
+        return self.button(self.ctx.i("chevron_right"), lambda: self.ctx.page(self, key), "more", tooltip=title)
 
 
 class Header(Card):
@@ -321,13 +326,14 @@ class Toggle:
     is_on: Callable[[dict], bool]
     flip: Callable[[object, bool], None]
     detail: Callable[[dict], str] | None = None
+    more: str = ""
 
 
 TOGGLES = [
     Toggle("wifi", "Wi-Fi", "wifi_4", "wifi_off", lambda s: s["wifi"][0], lambda sv, on: sv.network.toggle(on),
-           lambda s: s["wifi"][1]),
+           lambda s: s["wifi"][1], "Choose a network"),
     Toggle("bluetooth", "Bluetooth", "bluetooth", "bluetooth_off", lambda s: s["bluetooth"],
-           lambda sv, on: sv.bluetooth.toggle(on)),
+           lambda sv, on: sv.bluetooth.toggle(on), None, "Choose a device"),
     Toggle("dnd", "Do not disturb", "bell_dnd", "bell", lambda s: s["dnd"], lambda sv, on: sv.dnd.toggle(on)),
     Toggle("mic", "Microphone", "mic", "mic_muted", lambda s: not s["mic"][1], lambda sv, on: sv.audio.toggle_mute("mic")),
     Toggle("nightlight", "Night light", "night", "night", lambda s: s["nightlight"],
@@ -368,8 +374,19 @@ class Toggles(Card):
             else:
                 button.set_child(glyph)
             button.connect("toggled", self.toggled, toggle)
-            self.grid.append(button)
-            self.rows[toggle.key] = (button, glyph, detail)
+            cell = button
+            if toggle.more:
+                # Laid over the toggle, not beside it, so every toggle keeps the same width.
+                cell = Gtk.Overlay(child=button)
+                more = self.more(toggle.key, toggle.more)
+                more.set_halign(Gtk.Align.END)
+                more.set_valign(Gtk.Align.CENTER if tiles else Gtk.Align.END)
+                cell.add_overlay(more)
+                press = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+                press.connect("pressed", lambda *_, k=toggle.key: self.ctx.page(self, k))
+                cell.add_controller(press)
+            self.grid.append(cell)
+            self.rows[toggle.key] = (button, glyph, detail, cell)
 
     def toggled(self, button: Gtk.ToggleButton, toggle: Toggle) -> None:
         if not self.updating and self.services:
@@ -378,9 +395,9 @@ class Toggles(Card):
     def update(self, state: dict) -> None:
         self.updating = True
         for toggle in TOGGLES:
-            button, glyph, detail = self.rows[toggle.key]
+            button, glyph, detail, cell = self.rows[toggle.key]
             present = state.get(toggle.key) is not None
-            button.get_parent().set_visible(present)
+            cell.get_parent().set_visible(present)
             if not present:
                 continue
             on = bool(toggle.is_on(state))
@@ -413,6 +430,11 @@ class Sliders(Card):
             value = label("", "slider-value", xalign=1.0, ellipsize=False)
             value.set_width_chars(4)
             row.append(value)
+            more = self.more(key, "Choose a device")
+            row.append(more)
+            if not mutable:
+                reveal(more, False)
+                more.add_css_class("faded")
             outer = row
             if self.variant == "labelled":
                 outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, css_classes=["slider-row"])

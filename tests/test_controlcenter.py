@@ -12,12 +12,20 @@ from cozy.paths import Paths
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "components" / "controlcenter" / "cozypanel" / "app"
-spec = importlib.util.spec_from_file_location("cc_system", APP / "system.py")
-system = importlib.util.module_from_spec(spec)
-# A __pycache__ beside the app would land in the dots and trip the no-hex-literal scan.
-sys.dont_write_bytecode, saved = True, sys.dont_write_bytecode
-spec.loader.exec_module(system)
-sys.dont_write_bytecode = saved
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(f"cc_{name}", APP / f"{name}.py")
+    module = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
+    # A __pycache__ beside the app would land in the dots and trip the no-hex-literal scan.
+    sys.dont_write_bytecode, saved = True, sys.dont_write_bytecode
+    spec.loader.exec_module(module)
+    sys.dont_write_bytecode = saved
+    return module
+
+
+system = load("system")
+lists = load("lists")
 
 
 class SystemParsingTest(unittest.TestCase):
@@ -152,6 +160,63 @@ class SystemParsingTest(unittest.TestCase):
         names = ["power-saver", "balanced", "performance"]
         self.assertEqual(system.next_profile("performance", names), "power-saver")
         self.assertEqual(system.next_profile("unknown", names), "power-saver")
+
+
+class DeviceListTest(unittest.TestCase):
+    NM = "org.freedesktop.NetworkManager"
+
+    def networks(self, *points: tuple[str, int, int], active: int = -1, saved: dict | None = None) -> list:
+        objects = {f"/ap/{i}": {f"{self.NM}.AccessPoint": {"Ssid": list(name.encode()), "Strength": strength,
+                                                           "Flags": 1 if flags else 0, "RsnFlags": flags}}
+                   for i, (name, strength, flags) in enumerate(points)}
+        objects["/dev"] = {f"{self.NM}.Device.Wireless": {
+            "AccessPoints": [f"/ap/{i}" for i in range(len(points))], "ActiveAccessPoint": f"/ap/{active}"}}
+        return lists.networks(objects, lists.wifi_device(objects), saved or {})
+
+    def test_networks_show_once_with_the_joined_one_first(self) -> None:
+        found = self.networks(("Home", 90, 0x100), ("Home", 30, 0x100), ("", 99, 0), ("Cafe", 80, 0), ("Work", 20, 0x100),
+                              active=1, saved={"Work": "/saved/1"})
+        self.assertEqual([(n.ssid, n.strength, n.active) for n in found],
+                         [("Home", 30, True), ("Work", 20, False), ("Cafe", 80, False)])
+
+    def test_order_ignores_small_changes_in_strength(self) -> None:
+        first = [n.ssid for n in self.networks(("A", 55, 0), ("B", 60, 0))]
+        self.assertEqual(first, [n.ssid for n in self.networks(("A", 60, 0), ("B", 55, 0))])
+
+    def test_security_kinds(self) -> None:
+        kinds = [lists.security({"Flags": 1, "RsnFlags": flags}) for flags in (0x500, 0x400, 0x200, 0x800, 0)]
+        self.assertEqual(kinds, ["wpa-psk", "sae", "enterprise", "owe", "wep"])
+        self.assertEqual(lists.security({}), "")
+
+    def test_passwords_go_where_networkmanager_expects_them(self) -> None:
+        secret = {n.security: lists.wifi_settings(n, "12345678") for n in
+                  self.networks(("a", 1, 0x100), ("b", 1, 0x400), ("c", 1, 0))}
+        self.assertEqual(secret["wpa-psk"]["802-11-wireless-security"], {"key-mgmt": "wpa-psk", "psk": "12345678"})
+        self.assertEqual(secret["sae"]["802-11-wireless-security"]["key-mgmt"], "sae")
+        self.assertEqual(secret[""], {})
+        self.assertFalse(lists.password_ok("wpa-psk", "short"))
+        self.assertTrue(lists.password_ok("sae", "short"))
+
+    def test_bluetooth_hides_nameless_strangers(self) -> None:
+        def device(**values) -> dict:
+            return {"org.bluez.Device1": {"Adapter": "/hci0", "Alias": values.get("Name", "AA-BB"), **values}}
+
+        objects = {"/1": device(Name="Phone", Icon="phone"), "/2": device(), "/3": device(Name="Mouse", Paired=True),
+                   "/4": {**device(Name="Buds", Paired=True, Connected=True, Icon="audio-headset"),
+                          "org.bluez.Battery1": {"Percentage": 70}},
+                   "/5": {"org.bluez.Device1": {"Adapter": "/hci1", "Name": "Other", "Alias": "Other"}}}
+        found = lists.bluetooth_devices(objects, "/hci0")
+        self.assertEqual([(d.name, d.kind, d.battery) for d in found],
+                         [("Buds", "headphones", 70), ("Mouse", "bluetooth", None), ("Phone", "phone", None)])
+
+    def test_audio_ports_skip_monitors_and_unplugged_jacks(self) -> None:
+        ports = [{"name": "spk", "description": "Speakers", "type": "Speaker", "availability": "availability unknown"},
+                 {"name": "hp", "description": "Headphones", "type": "Headphones", "availability": "not available"}]
+        found = lists.audio_ports([{"name": "card", "description": "Card", "ports": ports, "active_port": "spk"},
+                                   {"name": "card.monitor", "description": "Monitor of Card", "ports": []},
+                                   {"name": "virtual", "description": "Virtual", "ports": [], "active_port": None}], "card")
+        self.assertEqual([(p.title, p.detail, p.active) for p in found], [("Speakers", "Card", True), ("Virtual", "", False)])
+        self.assertEqual([lists.port_glyph(p.kind, False) for p in found], ["speaker", "speaker"])
 
 
 class PopupPlacementTest(unittest.TestCase):

@@ -46,7 +46,7 @@ def prop(p: Gio.DBusProxy, key: str, default=None):
 
 
 def call(p: Gio.DBusProxy, method: str, args: GLib.Variant | None = None,
-         done: Callable[[GLib.Variant | None], None] | None = None) -> None:
+         done: Callable[[GLib.Variant | None], None] | None = None, timeout: int = 3000) -> None:
     def finish(source, result) -> None:
         try:
             reply = source.call_finish(result)
@@ -55,7 +55,7 @@ def call(p: Gio.DBusProxy, method: str, args: GLib.Variant | None = None,
         if done:
             done(reply)
 
-    p.call(method, args, Gio.DBusCallFlags.NONE, 3000, None, finish)
+    p.call(method, args, Gio.DBusCallFlags.NONE, timeout, None, finish)
 
 
 def set_prop(p: Gio.DBusProxy, key: str, value: GLib.Variant, done: Callable[[bool], None] | None = None) -> None:
@@ -219,6 +219,7 @@ class Audio:
     def __init__(self, hub: Hub) -> None:
         self.hub = hub
         self.queued = False
+        self.followers: list[Callable[[], None]] = []
         self.watch()
         self.read()
 
@@ -250,6 +251,8 @@ class Audio:
         self.queued = False
         run(["wpctl", "get-volume", SINK], lambda out: self.hub.set(volume=system.parse_wpctl(out)))
         run(["wpctl", "get-volume", SOURCE], lambda out: self.hub.set(mic=system.parse_wpctl(out)))
+        for follower in self.followers:
+            follower()
         return False
 
     def set_volume(self, key: str, percent: int) -> None:

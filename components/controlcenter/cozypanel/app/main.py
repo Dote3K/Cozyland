@@ -31,6 +31,7 @@ except (ValueError, ImportError):
     signal_add = GLib.unix_signal_add
 
 from cards import CARDS, Context
+from pages import Page
 
 # Until the main loop installs its handlers, a toggle sent during startup must not kill the process.
 signal.signal(signal.SIGUSR1, signal.SIG_IGN)
@@ -90,13 +91,16 @@ class Panel:
         if not preview:
             from media import Players
             from services import Services
+            from sources import sources
 
             self.services = Services(config["cozy"], Path(config["actions"]), Path(config["state"]),
                                      config["weather_units"])
             self.services.hub.listeners.append(lambda _changed: self.refresh())
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
+        self.sources = sources(self.services) if self.services else {}
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players,
-                           close=self.hide, em=EM)
+                           close=self.hide, em=EM, page=self.open_page)
+        self.pages: dict[str, Page] = {}
         self.timer = 0
         self.ticks = 0
         self.load_css()
@@ -139,7 +143,10 @@ class Panel:
             stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
             for spec in column:
                 stack.append(self.card(spec))
-            row.append(stack)
+            cover = Gtk.Overlay(child=stack)
+            page = Page(self.ctx, cover, stack)
+            self.pages.update({spec["card"]: page for spec in column})
+            row.append(cover)
         self.content.append(row)
         # Short screens scroll instead of pushing the panel past the edge.
         self.scroller = Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -148,6 +155,16 @@ class Panel:
         panel = Gtk.Box(css_classes=["panel", f"style-{config['style']}"], orientation=Gtk.Orientation.VERTICAL)
         panel.append(self.scroller)
         return panel
+
+    def open_page(self, card, key: str) -> None:
+        page, source = self.pages.get(card.name), self.sources.get(key)
+        if page and source:
+            for other in set(self.pages.values()):
+                other.close()
+            page.open(source)
+
+    def leave_page(self) -> bool:
+        return any([page.escape() for page in set(self.pages.values())])
 
     def fit(self, monitor: Gdk.Monitor | None) -> None:
         # The layout asks for a width in em; a small screen gets at most most of its width and height.
@@ -185,7 +202,7 @@ class Panel:
         if key != Gdk.KEY_Escape:
             return False
         # Esc steps back one level: out of a card's own mode first, then the panel closes.
-        if not any(card.escape() for card in self.cards):
+        if not self.leave_page() and not any(card.escape() for card in self.cards):
             self.hide()
         return True
 
@@ -209,6 +226,8 @@ class Panel:
             self.timer = GLib.timeout_add(1000, self.tick)
 
     def hide(self) -> None:
+        for page in set(self.pages.values()):
+            page.close()
         for card in self.cards:
             card.escape()
             card.closed()
@@ -238,6 +257,8 @@ class Panel:
         state = self.state
         for card in self.cards:
             card.update(state)
+        for page in set(self.pages.values()):
+            page.sync()
 
     def redraw_media(self) -> bool:
         for card in self.cards if self.open else ():

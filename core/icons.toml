@@ -115,3 +115,7 @@ weather_storm = "\U000f067e"  # nf-md-weather_lightning_rainy
 humidity = "\U000f058e"  # nf-md-water_percent
 location = "\U000f07d9"  # nf-md-map_marker_outline
 download = "\U000f01da"  # nf-md-download
+speaker = "\U000f04c3"  # nf-md-speaker
+headphones = "\U000f02cb"  # nf-md-headphones
+phone = "\U000f011c"  # nf-md-cellphone
+laptop = "\U000f0322"  # nf-md-laptop

@@ -111,6 +111,74 @@
 	background-color: {{ colors.primary | rgba(0.85) }};
 }
 
+.cozy-controlcenter .more {
+	padding: 0 0.1em;
+	opacity: 0.6;
+}
+
+.cozy-controlcenter .more .icon {
+	font-size: {{ font.size }}pt;
+	min-width: 1em;
+}
+
+.cozy-controlcenter .more:hover,
+.cozy-controlcenter .more:focus {
+	opacity: 1;
+}
+
+.cozy-controlcenter .more.faded {
+	opacity: 0;
+}
+
+.toggle:checked + .more .icon,
+.toggle:checked + .more:hover .icon {
+	color: {{ ui.on_mode_normal }};
+}
+
+.cozy-controlcenter .page {
+	background-color: {{ colors.surface | rgba(0.55) }};
+	padding: 0.75em;
+}
+
+.cozy-controlcenter .page-list {
+	background: transparent;
+}
+
+.cozy-controlcenter .page-list row {
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
+	padding: 0.4em 0.45em;
+	transition: background-color 150ms ease;
+}
+
+.cozy-controlcenter .page-list row:hover,
+.cozy-controlcenter .page-list row:focus {
+	background-color: {{ colors.overlay | rgba(0.45) }};
+}
+
+.cozy-controlcenter .page-list .current .page-title,
+.cozy-controlcenter .page-list .current .page-glyph,
+.cozy-controlcenter .page-mark {
+	color: {{ colors.primary }};
+}
+
+.cozy-controlcenter .page .dim.failed,
+.cozy-controlcenter .page-list .failed .dim {
+	color: {{ colors.error }};
+}
+
+.cozy-controlcenter .accent {
+	background-color: {{ colors.primary }};
+	padding: 0.4em 1.1em;
+}
+
+.cozy-controlcenter .accent:hover {
+	background-color: {{ colors.primary | rgba(0.85) }};
+}
+
+.cozy-controlcenter .accent label {
+	color: {{ ui.on_mode_normal }};
+}
+
 .tile-title {
 	font-weight: bold;
 }
@@ -318,10 +386,12 @@
 	padding: 0.3em 0.45em;
 	min-height: 0;
 	box-shadow: none;
+	outline: none;
 }
 
 .cozy-controlcenter entry:focus-within {
 	border-color: {{ colors.primary }};
+	outline: none;
 }
 
 .cozy-controlcenter .weather-results {
