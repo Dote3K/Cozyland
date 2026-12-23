@@ -17,9 +17,7 @@
 	border-bottom: 1px solid {{ colors.surface }};
 }
 
-.control-center .notification-row .notification-background .notification.critical {
-	border-radius: 0;
-	box-shadow: inset {{ deco.border_size * 2 }}px 0 {{ colors.error }};
+x 0 {{ colors.error }};
 }
 
 .widget-buttons-grid {

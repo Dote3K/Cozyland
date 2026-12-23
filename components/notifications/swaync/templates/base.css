@@ -76,8 +76,10 @@
 	border-top: 1px solid {{ colors.surface }};
 }
 
-.floating-notifications .notification-row .notification-background .notification.critical {
-	box-shadow: inset {{ deco.border_size * 2 }}px 0 {{ colors.error }};
+.notification-row .notification-background .notification.critical .notification-default-action .notification-content .text-box .summary {
+	color: {{ colors.error }};
+}
+px 0 {{ colors.error }};
 }
 {%- if deco.blur and deco.panel_opacity < 1 %}
 
