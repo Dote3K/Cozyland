@@ -1,0 +1,48 @@
+@import url("base.css");
+
+.control-center,
+.floating-notifications scrolledwindow {
+	border: {{ deco.border_size }}px solid {{ colors.primary }};
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+	padding: 0.2em 0.55em;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+	margin: 0.1em 0.45em 0.1em 0;
+}
+
+/* A toast is gone in seconds, so it says nothing about when it came. */
+.floating-notifications .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+	font-size: 0;
+}
+
+.control-center .notification-row .notification-background {
+	padding: 0;
+}
+
+.control-center .notification-row .notification-background .notification,
+.control-center .notification-row .notification-background .notification.critical {
+	background: transparent;
+	border: none;
+	border-top: 1px solid {{ colors.surface }};
+	border-radius: 0;
+}
+
+.control-center .notification-row:focus {
+	background: {{ colors.surface | rgba(0.5) }};
+}
+
+.widget-title {
+	margin: 0.27em 0.55em 0;
+}
+
+.widget-title > label {
+	font-size: {{ font.size + 3 }}px;
+}
+
+.widget-dnd {
+	margin: 0 0.55em 0.27em;
+	font-size: {{ font.size + 2 }}px;
+}
