@@ -1,5 +1,4 @@
 import importlib.util
-import signal
 import sys
 import tempfile
 import unittest
@@ -24,9 +23,11 @@ class NowPlayingTest(unittest.TestCase):
         self.assertEqual(nowplaying.parse("Stopped\x1fSong\x1fBand\x1f"), {})
         self.assertEqual(nowplaying.parse("Playing\x1fSong\x1fBand\x1ffile:///a.png")["art"], "file:///a.png")
 
-    def test_signal_waits_for_the_handler(self) -> None:
-        self.assertTrue(nowplaying.handles("SigCgt:\t0000000300000a00\n", signal.SIGUSR2))
-        self.assertFalse(nowplaying.handles("SigCgt:\t0000000000000200\n", signal.SIGUSR2))
+    def test_hyprlock_is_never_signalled(self) -> None:
+        # One SIGUSR2 before the first frame leaves the lock screen dead, with no way back in but a console.
+        source = (ROOT / "components" / "lock" / "hyprlock" / "nowplaying.py").read_text()
+        self.assertNotIn("send_signal", source)
+        self.assertNotIn("os.kill", source)
 
     def test_labels_empty_out_with_the_music(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

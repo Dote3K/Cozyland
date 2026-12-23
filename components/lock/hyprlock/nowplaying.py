@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Feeds the lock screen the current track for as long as hyprlock runs. It never starts or stops the lock itself,
-# so a failure here costs the music, not the lock.
+# so a failure here costs the music, not the lock. It leaves files for hyprlock to read on its own timers: SIGUSR2
+# would refresh it at once, but one that lands before the first frame leaves the lock screen dead.
 import hashlib
 import os
 import select
-import signal
 import struct
 import subprocess
 import sys
@@ -34,21 +34,12 @@ def parse(line: str) -> dict[str, str]:
     return {"status": status, "title": shorten(title or artist), "artist": shorten(artist if title else ""), "art": art}
 
 
-def handles(status: str, number: int) -> bool:
-    caught = next((line.split()[1] for line in status.splitlines() if line.startswith("SigCgt:")), "0")
-    return bool(int(caught, 16) >> (number - 1) & 1)
-
-
 def find_lock(patience: float = 10) -> int | None:
     end = time.monotonic() + patience
     while time.monotonic() < end:
         found = subprocess.run(["pgrep", "-n", "-x", "-u", str(os.getuid()), "hyprlock"], capture_output=True, text=True).stdout
-        try:
-            # Before hyprlock installs its handler, the signal that refreshes labels would kill it.
-            if found and handles(Path(f"/proc/{int(found)}/status").read_text(), signal.SIGUSR2):
-                return int(found)
-        except OSError:
-            pass
+        if found:
+            return int(found)
         time.sleep(0.1)
     return None
 
@@ -126,12 +117,8 @@ def main() -> None:
             # Several lines can arrive for one track change; only the last one counts.
             track = parse(data.decode(errors="replace").splitlines()[-1])
             write(folder, track, icons, None)
-            signal.pidfd_send_signal(ended, signal.SIGUSR2)
             if track.get("art") and (art := cover(track["art"], folder)):
                 write(folder, track, icons, art)
-                signal.pidfd_send_signal(ended, signal.SIGUSR2)
-    except ProcessLookupError:
-        pass
     finally:
         player.terminate()
         for path in folder.iterdir():
