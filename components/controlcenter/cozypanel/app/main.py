@@ -30,6 +30,9 @@ try:
 except (ValueError, ImportError):
     signal_add = GLib.unix_signal_add
 
+# Needed only to load this process; apps opened from the panel would inherit it, and GTK3 ones crash on it.
+os.environ.pop("LD_PRELOAD", None)
+
 from cards import CARDS, Context
 from pages import Page
 
