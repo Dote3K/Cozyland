@@ -11,14 +11,14 @@ window#waybar {
 #custom-media,
 #status,
 #session {
-	padding: 0 0.6em;
+	padding: 0 0.5em;
 	margin: 0.15em 0;
 	background-color: {{ colors.bg | rgba(0.85 * deco.panel_opacity) }};
 	border-radius: 1.2em;
 }
 
 #custom-distro {
-	padding: 0 1.3em;
+	padding: 0 1em;
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }
@@ -29,42 +29,27 @@ window#waybar {
 
 #clock,
 #custom-media {
-	padding: 0 1.4em;
+	padding: 0 1em;
 }
 
 #custom-media {
 	color: {{ colors.accent }};
 }
 
-/* Rounder shapes eat into their corners, so what they hold sits further in and further apart. */
-#custom-tray-handle,
-.tray-child #tray,
-#tray.network,
-#network,
-#bluetooth,
-#pulseaudio,
-#backlight,
-#battery,
-#custom-controlcenter,
-#custom-notifications,
-#custom-power {
-	padding: 0 1em;
-}
-
 #workspaces {
-	padding: 0 0.35em;
+	padding: 0 0.2em;
 }
 
 #workspaces button {
-	margin: 0.25em 0.12em;
-	padding: 0 0.8em;
+	margin: 0.25em 0.05em;
+	padding: 0 0.55em;
 	color: {{ colors.fg_muted }};
 	border-radius: 1em;
 	transition: color 0.2s ease, background-color 0.2s ease, min-width 0.2s ease;
 }
 
 #workspaces button.active {
-	min-width: 2.6em;
+	min-width: 2.2em;
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }

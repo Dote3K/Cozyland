@@ -11,12 +11,10 @@
 	"margin-left": {{ deco.gaps_out }},
 	"margin-right": {{ deco.gaps_out }},
 	"reload_style_on_change": false,
-	"spacing": {{ (font.size * 1.2) | round | int }},
+	"spacing": {{ (font.size * 1.5) | round | int }},
 	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces", "custom/media"],
 	"modules-center": ["clock"],
 	"modules-right": ["group/status"{% if session %}, "group/session"{% endif %}],
-	"tray": { "spacing": {{ (font.size * 2.7) | round | int }} },
-	"tray#network": { "spacing": {{ (font.size * 2.7) | round | int }} },
 	"group/status": { "orientation": "inherit", "modules": {{ status | tojson }} },
 	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
 	"hyprland/workspaces": {
@@ -25,7 +23,7 @@
 		"on-click": "activate",
 		"sort-by-number": true
 	},
-	"custom/media": { "max-length": 24 },
+	"custom/media": { "max-length": 28 },
 	"clock": {
 		"format": "{{ icons.clock }} {:%H:%M}",
 		"format-alt": "{{ icons.calendar }} {:%a %d %b}",
