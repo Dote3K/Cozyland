@@ -1,0 +1,19 @@
+{
+	"width": 44,
+	"top": [
+		{ "card": "header" },
+		{ "row": [{ "card": "clock", "expand": true }, { "card": "weather", "expand": true }] }
+	],
+	"placement": "edge",
+	"columns": [
+		[
+			{ "card": "calendar" },
+			{ "card": "media", "variant": "row", "expand": true }
+		],
+		[
+			{ "card": "toggles" },
+			{ "card": "sliders", "expand": true },
+			{ "card": "resources", "expand": true }
+		]
+	]
+}

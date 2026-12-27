@@ -1,0 +1,13 @@
+{
+	"width": 28,
+	"placement": "edge",
+	"spacing": 1.3,
+	"columns": [
+		[
+			{ "card": "hero" },
+			{ "card": "toggles", "variant": "line" },
+			{ "card": "sliders", "variant": "pair" },
+			{ "card": "media", "variant": "slim" }
+		]
+	]
+}

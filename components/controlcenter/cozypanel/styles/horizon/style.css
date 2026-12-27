@@ -1,0 +1,99 @@
+@import url("base.css");
+
+/* horizon: the wallpaper runs to the panel's edge and fades into it; everything else keeps one margin. */
+.style-horizon {
+	padding: 0 0 1.4em;
+}
+
+.style-horizon .card {
+	background: transparent;
+	margin: 0 1.4em;
+	padding: 0;
+}
+
+.style-horizon .card-hero {
+	border-radius: {{ [deco.rounding - deco.border_size, 0] | max }}px {{ [deco.rounding - deco.border_size, 0] | max }}px 0 0;
+	margin: 0;
+}
+
+.style-horizon .page {
+	margin: 1.4em 1.4em 0;
+}
+
+.style-horizon .hero-text {
+	padding: 0 1.4em;
+}
+
+.style-horizon .hero-buttons {
+	padding: 0.8em 0.95em;
+}
+
+.cozy-controlcenter .hero-time {
+	font-size: {{ (font.size * 3.6) | round | int }}pt;
+	font-weight: bold;
+	font-family: "{{ font.mono }}";
+}
+
+.cozy-controlcenter .hero-line {
+	color: {{ colors.fg_muted }};
+}
+
+.style-horizon .card-toggles .toggle {
+	background-color: {{ colors.overlay | rgba(0.35) }};
+	padding: 0.55em 0;
+}
+
+.style-horizon .card-toggles .toggle:hover {
+	background-color: {{ colors.overlay | rgba(0.7) }};
+}
+
+.style-horizon .card-toggles .toggle .icon {
+	color: {{ colors.fg_muted }};
+}
+
+.style-horizon .card-toggles .toggle:checked {
+	background-color: {{ colors.primary | rgba(0.2) }};
+}
+
+.style-horizon .card-toggles .toggle:checked:hover {
+	background-color: {{ colors.primary | rgba(0.32) }};
+}
+
+.style-horizon .card-toggles .toggle:checked .icon {
+	color: {{ colors.primary }};
+}
+
+.style-horizon .card-toggles .more {
+	opacity: 0;
+}
+
+.style-horizon .card-toggles flowboxchild:hover .more,
+.style-horizon .card-toggles .more:focus {
+	opacity: 1;
+}
+
+.style-horizon .card-toggles .more .icon {
+	color: {{ colors.fg }};
+}
+
+.style-horizon .slider-row .more {
+	margin: 0;
+	padding: 0;
+	opacity: 1;
+}
+
+.style-horizon .slider-row .more:hover .slider-value {
+	color: {{ colors.primary }};
+}
+
+.style-horizon .card-media .art-placeholder {
+	font-size: {{ font.size + 3 }}pt;
+}
+
+.style-horizon .track-title {
+	font-size: {{ font.size }}pt;
+}
+
+.style-horizon .card-media button:disabled .icon {
+	color: {{ colors.fg_subtle }};
+}

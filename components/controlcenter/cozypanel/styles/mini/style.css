@@ -1,0 +1,16 @@
+@import url("base.css");
+
+/* mini: only what gets pressed, small enough to open and dismiss without reading. */
+.style-mini .card {
+	background: transparent;
+	padding: 0.27em 0.14em;
+}
+
+.style-mini .card-media {
+	padding-top: 0.75em;
+	border-top: 1px solid {{ colors.surface }};
+}
+
+.style-mini .card-media button:disabled .icon {
+	color: {{ colors.fg_subtle }};
+}

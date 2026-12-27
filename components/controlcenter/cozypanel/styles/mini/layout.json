@@ -1,0 +1,11 @@
+{
+	"width": 19,
+	"placement": "button",
+	"columns": [
+		[
+			{ "card": "toggles" },
+			{ "card": "sliders" },
+			{ "card": "media", "variant": "slim" }
+		]
+	]
+}

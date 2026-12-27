@@ -35,6 +35,9 @@ os.environ.pop("LD_PRELOAD", None)
 
 from cards import CARDS, Context
 from pages import Page
+from visuals import Hero
+
+CARDS[Hero.name] = Hero
 
 # Until the main loop installs its handlers, a toggle sent during startup must not kill the process.
 signal.signal(signal.SIGUSR1, signal.SIG_IGN)
@@ -102,7 +105,8 @@ class Panel:
             self.players = Players(lambda: GLib.idle_add(self.redraw_media))
         self.sources = sources(self.services) if self.services else {}
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players,
-                           close=self.hide, em=EM, page=self.open_page)
+                           close=self.hide, em=EM, page=self.open_page,
+                           wallpaper=str(Path(config["state"]) / "wallpaper"))
         self.pages: dict[str, Page] = {}
         self.timer = 0
         self.ticks = 0
@@ -140,7 +144,13 @@ class Panel:
         self.cards = []
         self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
         for spec in layout.get("top", []):
-            self.content.append(self.card(spec))
+            if "row" in spec:
+                band = Gtk.Box(spacing=spacing, homogeneous=True)
+                for part in spec["row"]:
+                    band.append(self.card(part))
+                self.content.append(band)
+            else:
+                self.content.append(self.card(spec))
         row = Gtk.Box(spacing=spacing, homogeneous=True, vexpand=True)
         for column in layout["columns"]:
             stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)

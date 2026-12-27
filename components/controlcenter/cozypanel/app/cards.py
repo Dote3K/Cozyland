@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from gi.repository import Gdk, GLib, GObject, Graphene, Gtk, Pango
+from gi.repository import Gdk, GLib, GObject, Graphene, Gsk, Gtk, Pango
 
 import system
 from media import art, keep_art
@@ -18,6 +18,7 @@ class Context:
     close: Callable[[], None]
     em: float = 13.0
     page: Callable[[object, str], None] = lambda _card, _key: None
+    wallpaper: str = ""
 
     def i(self, name: str) -> str:
         return self.icons.get(name, "")
@@ -360,7 +361,7 @@ class Toggles(Card):
 
     def build(self) -> None:
         tiles = self.variant == "tiles"
-        per_line = 2 if tiles else 4
+        per_line = 2 if tiles else 8 if self.variant == "line" else 4
         self.grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, row_spacing=self.ctx.px(0.7),
                                 column_spacing=self.ctx.px(0.7), max_children_per_line=per_line, min_children_per_line=per_line)
         self.box.set_valign(Gtk.Align.FILL)
@@ -415,6 +416,12 @@ class Toggles(Card):
             glyph.set_label(self.ctx.i(toggle.on_icon if on else toggle.off_icon))
             if detail is not None:
                 detail.set_label((toggle.detail(state) if toggle.detail else "") or ("On" if on else "Off"))
+        if self.variant == "line":
+            # A single row has no second line to leave a gap on, so it divides by what this machine has.
+            count = max(1, sum(state.get(toggle.key) is not None for toggle in TOGGLES))
+            self.grid.set_min_children_per_line(min(count, self.grid.get_min_children_per_line()))
+            self.grid.set_max_children_per_line(count)
+            self.grid.set_min_children_per_line(count)
         self.updating = False
 
 
@@ -425,6 +432,9 @@ class Sliders(Card):
         self.rows = {}
         for key, title, mutable in (("volume", "Volume", True), ("mic", "Microphone", True),
                                     ("brightness", "Brightness", False)):
+            pair = self.variant == "pair"
+            if pair and key == "mic":
+                continue
             row = Gtk.Box(spacing=self.ctx.px(0.75), css_classes=["slider-row"])
             glyph = icon("")
             # Always a button, so every slider starts at the same x; brightness has nothing to toggle.
@@ -439,10 +449,17 @@ class Sliders(Card):
             row.append(scale)
             value = label("", "slider-value", xalign=1.0, ellipsize=False)
             value.set_width_chars(4)
-            row.append(value)
             more = self.more(key, "Choose a device")
+            if pair:
+                # The number opens the devices itself: a chevron on one row only would break the right margin.
+                glyph.set_xalign(0)
+                more.set_child(value)
+                more.set_can_target(mutable)
+                more.set_can_focus(mutable)
+            else:
+                row.append(value)
             row.append(more)
-            if not mutable:
+            if not mutable and not pair:
                 reveal(more, False)
                 more.add_css_class("faded")
             outer = row
@@ -494,17 +511,34 @@ class Sliders(Card):
 class Cover(GObject.Object, Gdk.Paintable):
     # A texture cropped to fill whatever box it gets. Having no size of its own, a wide cover
     # can never push the panel wider the way a Gtk.Picture of it would.
-    def __init__(self, texture: Gdk.Texture) -> None:
+    # `fade` is (position, opacity) stops from top to bottom. An option rather than a subclass: PyGObject installs
+    # a subclass's do_snapshot for the parent class too, which leaves every other cover blank.
+    def __init__(self, texture: Gdk.Texture, fade: tuple[tuple[float, float], ...] = ()) -> None:
         super().__init__()
         self.texture = texture
+        self.fade = fade
 
     def do_snapshot(self, snapshot: Gdk.Snapshot, width: float, height: float) -> None:
+        if self.fade:
+            stops = []
+            for offset, alpha in self.fade:
+                stop = Gsk.ColorStop()
+                stop.offset = offset
+                stop.color = Gdk.RGBA(0, 0, 0, alpha)
+                stops.append(stop)
+            # Masked rather than covered with the panel's color, which would show as a box on frosted panels.
+            snapshot.push_mask(Gsk.MaskMode.ALPHA)
+            snapshot.append_linear_gradient(Graphene.Rect().init(0, 0, width, height), Graphene.Point().init(0, 0),
+                                            Graphene.Point().init(0, height), stops)
+            snapshot.pop()
         tw, th = self.texture.get_width(), self.texture.get_height()
         scale = max(width / tw, height / th)
         w, h = tw * scale, th * scale
         snapshot.push_clip(Graphene.Rect().init(0, 0, width, height))
         snapshot.append_texture(self.texture, Graphene.Rect().init((width - w) / 2, (height - h) / 2, w, h))
         snapshot.pop()
+        if self.fade:
+            snapshot.pop()
 
     def do_get_flags(self) -> Gdk.PaintableFlags:
         return Gdk.PaintableFlags.CONTENTS | Gdk.PaintableFlags.SIZE
@@ -516,10 +550,12 @@ class Media(Card):
     def build(self) -> None:
         i = self.ctx.i
         large = self.variant == "large"
+        # "slim" is one line of text and buttons, the same height with or without something playing.
+        self.slim = self.variant == "slim"
         align = 0.5 if large else 0.0
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=self.ctx.px(0.9),
                             valign=Gtk.Align.CENTER, vexpand=large)
-        size = self.ctx.px(11 if large else 4.8)
+        size = self.ctx.px(11 if large else 2.9 if self.slim else 4.8)
         self.art = Gtk.Stack(css_classes=["art"], overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER if large else Gtk.Align.START,
                              valign=Gtk.Align.CENTER)
         self.art.set_size_request(size, size)
@@ -565,6 +601,14 @@ class Media(Card):
             controls.append(widget)
         info.append(controls)
         self.body.append(info)
+        if self.slim:
+            info.remove(self.timeline)
+            info.remove(controls)
+            info.remove(self.source_button)
+            source.remove(self.source)
+            controls.prepend(self.source_button)
+            controls.set_valign(Gtk.Align.CENTER)
+            self.body.append(controls)
         # The picker covers the player inside the card: a popover could reach past the panel, where a click
         # counts as outside, and as an overlay it is never measured, so the panel cannot grow with it.
         self.pages = Gtk.Overlay(child=self.body)
@@ -654,6 +698,10 @@ class Media(Card):
     def update(self, state: dict) -> None:
         demo = state.get("media_demo")
         player = None if demo else self.player()
+        if not player and not demo and self.slim:
+            self.escape()
+            self.show_idle()
+            return
         if not player and not demo:
             self.pages.set_visible(False)
             self.escape()
@@ -671,8 +719,10 @@ class Media(Card):
             can_seek, can_prev, can_next = player.can_seek, player.can("CanGoPrevious"), player.can("CanGoNext")
             position = None
         self.source.set_label(source)
-        self.source_more.set_visible(count > 1)
+        self.source_more.set_visible(self.slim or count > 1)
         self.source_button.set_can_target(count > 1)
+        if self.slim:
+            reveal(self.source_button, count > 1)
         if self.picking:
             if count > 1 and not demo:
                 self.fill_picker()
@@ -680,7 +730,8 @@ class Media(Card):
                 self.escape()
         self.title.set_label(title or artist)
         self.artist.set_label(artist if title else "")
-        self.artist.set_visible(bool(artist and title))
+        self.artist.set_visible(self.slim or bool(artist and title))
+        self.play.set_sensitive(True)
         self.play.get_child().set_label(self.ctx.i("pause") if playing else self.ctx.i("play"))
         self.prev.set_sensitive(can_prev)
         self.next.set_sensitive(can_next)
@@ -701,6 +752,20 @@ class Media(Card):
             # A slow download must not replace the cover of a track skipped to since.
             art(url, lambda texture: url == self.art_url and self.show_art(texture))
         self.reopened = False
+
+    def show_idle(self) -> None:
+        self.pages.set_visible(True)
+        self.empty.set_visible(False)
+        reveal(self.source_button, False)
+        self.title.set_label("Nothing playing")
+        self.artist.set_label("")
+        self.artist.set_visible(True)
+        self.play.get_child().set_label(self.ctx.i("play"))
+        for button in (self.prev, self.play, self.next):
+            button.set_sensitive(False)
+        self.length = 0
+        self.art_url = None
+        self.show_art(None)
 
     def tick(self) -> None:
         player = self.player()

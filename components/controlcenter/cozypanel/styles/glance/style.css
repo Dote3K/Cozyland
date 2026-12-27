@@ -1,0 +1,11 @@
+@import url("base.css");
+
+/* glance: the time and the sky read first, across the top; everything to press sits underneath. */
+.style-glance .card-header {
+	background: transparent;
+	padding: 0 0.15em;
+}
+
+.style-glance .clock-time {
+	font-size: {{ (font.size * 3.6) | round | int }}pt;
+}
