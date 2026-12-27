@@ -19,7 +19,7 @@ window#waybar {
 }
 
 #custom-distro {
-	padding: 0 1.2em;
+	padding: 0 1.3em;
 	background-color: {{ colors.primary }};
 	border-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
@@ -31,7 +31,7 @@ window#waybar {
 
 #clock,
 #custom-media {
-	padding: 0 1.3em;
+	padding: 0 1.4em;
 }
 
 #custom-media {
@@ -43,8 +43,8 @@ window#waybar {
 }
 
 #taskbar button {
-	margin: 0.25em 0.1em;
-	padding: 0 0.5em;
+	margin: 0.2em 0.12em;
+	padding: 0 0.6em;
 	border-radius: 0.6em 0 0.6em 0;
 	transition: background-color 0.2s ease;
 }
@@ -61,7 +61,7 @@ window#waybar {
 #custom-controlcenter,
 #custom-notifications,
 #custom-power {
-	padding: 0 0.85em;
+	padding: 0 1em;
 }
 
 #taskbar button.active {

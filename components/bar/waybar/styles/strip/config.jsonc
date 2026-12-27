@@ -11,8 +11,8 @@
 	"margin-right": {{ deco.gaps_out }},
 	"reload_style_on_change": false,
 	"spacing": 0,
-	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar"],
-	"modules-center": ["clock", "custom/media"],
+	"modules-left": [{% if "launcher" in roles %}"custom/distro", {% endif %}"wlr/taskbar", "custom/media"],
+	"modules-center": ["clock"],
 	"wlr/taskbar": {
 		"format": "{icon}",
 		"icon-size": {{ (font.size * 1.5) | round | int }},
@@ -21,6 +21,7 @@
 		"on-click": "activate",
 		"on-click-middle": "close"
 	},
+	"custom/media": { "max-length": 28 },
 	"modules-right": {{ right | tojson }},
 	"clock": {
 		"format": "{:%a %d %b  %H:%M}",

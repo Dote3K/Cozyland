@@ -18,7 +18,7 @@ window#waybar {
 }
 
 #custom-distro {
-	padding: 0 1.2em;
+	padding: 0 1.3em;
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }
@@ -29,7 +29,7 @@ window#waybar {
 
 #clock,
 #custom-media {
-	padding: 0 1.3em;
+	padding: 0 1.4em;
 }
 
 #custom-media {
@@ -48,7 +48,7 @@ window#waybar {
 #custom-controlcenter,
 #custom-notifications,
 #custom-power {
-	padding: 0 0.85em;
+	padding: 0 1em;
 }
 
 #workspaces {
@@ -56,15 +56,15 @@ window#waybar {
 }
 
 #workspaces button {
-	margin: 0.35em 0.1em;
-	padding: 0 0.7em;
+	margin: 0.25em 0.12em;
+	padding: 0 0.8em;
 	color: {{ colors.fg_muted }};
 	border-radius: 1em;
 	transition: color 0.2s ease, background-color 0.2s ease, min-width 0.2s ease;
 }
 
 #workspaces button.active {
-	min-width: 2.4em;
+	min-width: 2.6em;
 	background-color: {{ colors.primary }};
 	color: {{ colors.on_primary }};
 }
