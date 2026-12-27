@@ -230,3 +230,21 @@ def choose_player(players: list[tuple[str, bool]], chosen: str | None, chosen_pl
     pool = [name for name, on in players if on] or [name for name, _ in players]
     active = min(pool, key=lambda name: order.get(name, len(order))) if pool else None
     return active, None, False
+
+
+def beside(spot: float, length: float, size: float, gap: int) -> tuple[bool, int]:
+    """Center a panel on `spot` along a screen edge, kept `gap` inside it: (measured from the far end, margin)."""
+    far = spot > length / 2
+    room = length - spot if far else spot
+    return far, max(gap, round(room - size / 2))
+
+
+def bar_spot(cursor: dict, layers: dict, monitor: dict) -> tuple[float, float] | None:
+    """Where on this monitor the cursor is, if it is over the bar."""
+    x, y = cursor["x"], cursor["y"]
+    for level in layers.get(monitor["name"], {}).get("levels", {}).values():
+        for layer in level:
+            if (layer["namespace"] == "waybar" and layer["x"] <= x < layer["x"] + layer["w"]
+                    and layer["y"] <= y < layer["y"] + layer["h"]):
+                return x - monitor["x"], y - monitor["y"]
+    return None

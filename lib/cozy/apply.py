@@ -87,6 +87,13 @@ def bar_placement(p: Plan) -> tuple[str, str]:
     return ("center" if bar.style in table.get("floating", []) else side), side
 
 
+def bar_button(p: Plan) -> str:
+    # Which part of the bar holds the control center button: the "end" of it, or the "center".
+    bar = next((u for u in p.units if u.role == "bar"), None)
+    where = bar.manifest.get("panels", {}).get("button", {}) if bar else {}
+    return where.get(bar.style, where.get("default", "end")) if bar else "center"
+
+
 def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
     return {
         **p.tokens,
@@ -102,6 +109,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
         "roles": {u.role: u.name for u in p.units if u.role},
         "popup": bar_placement(p)[0],
         "bar_side": bar_placement(p)[1],
+        "bar_button": bar_button(p),
         "modules": [u.name for u in p.units if u.kind == "module"],
         "options": unit.options,
         "paths": {

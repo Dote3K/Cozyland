@@ -3,6 +3,7 @@
 	"style": "{{ style }}",
 	"popup": "{{ popup }}",
 	"bar_side": "{{ bar_side }}",
+	"bar_button": "{{ bar_button }}",
 	"font_size": {{ font.size }},
 	"weather_units": "{{ options.weather_units }}",
 	"gap": {{ deco.gaps_out }},

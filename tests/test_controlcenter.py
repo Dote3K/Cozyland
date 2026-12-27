@@ -235,6 +235,29 @@ class PopupPlacementTest(unittest.TestCase):
         config = json.loads((self.build(bar, position) / "cozypanel" / "config.json").read_text())
         return config["popup"], config["bar_side"]
 
+    def test_the_bar_says_where_its_button_is(self) -> None:
+        for bar, where in (("islands", "end"), ("vertical", "end"), ("capsule", "center")):
+            config = json.loads((self.build(bar) / "cozypanel" / "config.json").read_text())
+            self.assertEqual(config["bar_button"], where)
+
+    def test_panel_centers_on_the_button_but_stays_on_screen(self) -> None:
+        self.assertEqual(system.beside(1000, 1536, 300, 8), (True, 386))
+        self.assertEqual(system.beside(1500, 1536, 300, 8), (True, 8))
+        self.assertEqual(system.beside(300, 1536, 300, 8), (False, 150))
+        self.assertEqual(system.beside(20, 1536, 300, 8), (False, 8))
+
+    def test_only_a_cursor_over_the_bar_moves_the_panel(self) -> None:
+        monitor = {"name": "A", "x": 100, "y": 50}
+        layers = {"A": {"levels": {"2": [{"namespace": "waybar", "x": 100, "y": 54, "w": 800, "h": 30}]}}}
+        self.assertEqual(system.bar_spot({"x": 850, "y": 60}, layers, monitor), (750, 10))
+        self.assertIsNone(system.bar_spot({"x": 850, "y": 300}, layers, monitor))
+        self.assertIsNone(system.bar_spot({"x": 850, "y": 60}, layers, {**monitor, "name": "B"}))
+
+    def test_covers_are_not_subclassed(self) -> None:
+        # PyGObject would hand the subclass's do_snapshot to every cover, and none of them would draw.
+        for path in APP.glob("*.py"):
+            self.assertNotIn("(Cover)", "".join(line for line in path.read_text().splitlines() if line.startswith("class ")))
+
     def test_every_popup_registers_a_close_command(self) -> None:
         resolved = (self.build("minimal") / "resolved.lua").read_text()
         for namespace, close in (("rofi", "pkill -x rofi"), ("swaync-control-center", "swaync-client -cp"),

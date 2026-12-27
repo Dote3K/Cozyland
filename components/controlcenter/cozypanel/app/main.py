@@ -33,6 +33,7 @@ except (ValueError, ImportError):
 # Needed only to load this process; apps opened from the panel would inherit it, and GTK3 ones crash on it.
 os.environ.pop("LD_PRELOAD", None)
 
+import system
 from cards import CARDS, Context
 from pages import Page
 from visuals import Hero
@@ -69,8 +70,8 @@ def px(em: float) -> int:
     return round(em * EM)
 
 
-def focused_output() -> str | None:
-    # The panel opens on the monitor in use; Hyprland's socket answers in about a millisecond.
+def hyprland(request: str):
+    # The socket answers in about a millisecond.
     signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
     runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
     if not signature:
@@ -79,11 +80,11 @@ def focused_output() -> str | None:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
             conn.settimeout(0.3)
             conn.connect(f"{runtime}/hypr/{signature}/.socket.sock")
-            conn.sendall(b"j/monitors")
+            conn.sendall(f"j/{request}".encode())
             data = b""
             while chunk := conn.recv(65536):
                 data += chunk
-        return next((m["name"] for m in json.loads(data) if m.get("focused")), None)
+        return json.loads(data)
     except (OSError, ValueError):
         return None
 
@@ -92,6 +93,7 @@ class Panel:
     def __init__(self, app: Gtk.Application) -> None:
         self.app = app
         self.anchors = self.placement()
+        self.spots: dict[str, tuple[float, float]] = {}
         self.services = self.players = None
         self.window = None
         if not preview:
@@ -116,6 +118,11 @@ class Panel:
 
     @staticmethod
     def placement() -> tuple[str, ...]:
+        side = config["bar_side"].upper()
+        if layout.get("placement") == "button":
+            if config["bar_button"] == "center":
+                return (side,)
+            return (side, "BOTTOM" if side in ("LEFT", "RIGHT") else "RIGHT")
         # "edge" layouts drop from the middle of the bar's edge like a drawer; a side bar has no room for a
         # wide board, so those open from the top. Others sit in the corner beside the bar, or the center.
         if layout.get("placement") == "edge":
@@ -188,8 +195,33 @@ class Panel:
             self.scroller.set_max_content_height(int(area.height * 0.86))
         self.content.set_size_request(width, -1)
 
+    def beside_button(self, monitor: Gdk.Monitor) -> None:
+        """Open where the bar was clicked. A shortcut reuses the last place, or the button's usual corner."""
+        name = monitor.get_connector()
+        screen = next((m for m in hyprland("monitors") or [] if m["name"] == name), None)
+        cursor, layers = hyprland("cursorpos"), hyprland("layers")
+        if screen and cursor and layers and (spot := system.bar_spot(cursor, layers, screen)):
+            self.spots[name] = spot
+        anchors, margins = self.anchors, {}
+        if name in self.spots:
+            x, y = self.spots[name]
+            area, side = monitor.get_geometry(), config["bar_side"].upper()
+            along = Gtk.Orientation.VERTICAL if side in ("LEFT", "RIGHT") else Gtk.Orientation.HORIZONTAL
+            _least, size, _b, _n = self.window.get_child().measure(along, -1)
+            if along == Gtk.Orientation.VERTICAL:
+                far, margin = system.beside(y, area.height, min(size, area.height), config["gap"])
+                end = "BOTTOM" if far else "TOP"
+            else:
+                far, margin = system.beside(x, area.width, min(size, area.width), config["gap"])
+                end = "RIGHT" if far else "LEFT"
+            anchors, margins = (side, end), {end: margin}
+        for edge in ("TOP", "BOTTOM", "LEFT", "RIGHT"):
+            LayerShell.set_anchor(self.window, getattr(LayerShell.Edge, edge), edge in anchors)
+            LayerShell.set_margin(self.window, getattr(LayerShell.Edge, edge),
+                                  margins.get(edge, config["gap"]) if edge in anchors else 0)
+
     def monitor(self) -> Gdk.Monitor | None:
-        name = focused_output()
+        name = next((m["name"] for m in hyprland("monitors") or [] if m.get("focused")), None)
         monitors = list(Gdk.Display.get_default().get_monitors())
         return next((m for m in monitors if m.get_connector() == name), monitors[0] if monitors else None)
 
@@ -234,6 +266,8 @@ class Panel:
                 LayerShell.set_monitor(self.window, monitor)
             self.fit(monitor)
         self.redraw()
+        if self.services and monitor and layout.get("placement") == "button" and LayerShell and LayerShell.is_supported():
+            self.beside_button(monitor)
         self.window.present()
         if not self.timer and not preview:
             self.timer = GLib.timeout_add(1000, self.tick)
