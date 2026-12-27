@@ -1,4 +1,4 @@
-{% set right = ["group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["backlight", "pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set right = ["group/tray", "group/pinned", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set right = right + ["custom/power"] %}{% endif %}
 {
@@ -22,11 +22,6 @@
 		"on-click-middle": "close"
 	},
 	"modules-right": {{ right | tojson }},
-	"pulseaudio": {
-		"format": "{icon} {volume}%",
-		"format-muted": "{{ icons.volume_muted }} {volume}%",
-		"tooltip-format": "{desc}"
-	},
 	"clock": {
 		"format": "{:%a %d %b  %H:%M}",
 		"tooltip-format": "<tt>{calendar}</tt>"

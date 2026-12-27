@@ -1,3 +1,4 @@
+{% set covered = (["bluetooth"] if "bluetooth-applet" in modules else []) + ["pulseaudio"] %}
 {
 	"custom/distro": {
 		"format": "{{ icons.distro }}",
@@ -60,7 +61,7 @@
 	},
 	"tray": {
 		"icon-size": {{ (font.size * 1.45) | round | int }},
-		"spacing": {{ (font.size * 0.91) | round | int }}{% if "network" in modules %},
+		"spacing": {{ (font.size * 1.82) | round | int }}{% if "network" in modules %},
 		"ignore-list": ["SystemServices"]{% endif %}
 
 	},
@@ -72,6 +73,11 @@
 		"spacing": {{ (font.size * 1.82) | round | int }},
 		"ignore-list": ["ApplicationStatus", "Communications", "Hardware"]
 	},
+	{# What the control center holds waits in the drawer; the network stays out, as its state matters at a glance. #}
+	"group/pinned": {
+		"orientation": "inherit",
+		"modules": {{ (["tray#network" if "network" in modules else "network"] + ([] if "controlcenter" in roles else covered)) | tojson }}
+	},
 	"group/tray": {
 		"orientation": "horizontal",
 		"drawer": {
@@ -79,7 +85,7 @@
 			"transition-left-to-right": false,
 			"children-class": "tray-child"
 		},
-		"modules": ["custom/tray-handle", "tray"]
+		"modules": {{ (["custom/tray-handle", "tray"] + (covered + ["backlight"] if "controlcenter" in roles else [])) | tojson }}
 	},
 	"network": {
 		"format-wifi": "{icon}",
@@ -197,7 +203,8 @@
 		"tooltip-format": "{used} of {total} used on {path}"
 	},
 	"backlight": {
-		"format": "{{ icons.brightness }} {percent}%",
+		"format": "{{ icons.brightness }}",
+		"tooltip-format": "Brightness  {percent}%",
 		"smooth-scrolling-threshold": 0.9,
 		"on-scroll-up": "{{ cozy }} action brightness.up",
 		"on-scroll-down": "{{ cozy }} action brightness.down"

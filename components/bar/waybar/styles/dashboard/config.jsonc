@@ -1,4 +1,4 @@
-{% set links = ["group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set links = ["group/tray", "group/pinned", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% set session = [] %}
 {% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}
@@ -16,6 +16,9 @@
 	"group/where": { "orientation": "inherit", "modules": [{% if "launcher" in roles %}"custom/distro", {% endif %}"hyprland/workspaces"] },
 	"group/load": { "orientation": "inherit", "modules": ["cpu", "memory", "temperature", "disk"] },
 	"group/controls": { "orientation": "inherit", "modules": ["idle_inhibitor", "backlight", "pulseaudio", "pulseaudio#mic"] },
+	{# Volume and brightness already have their own block here. #}
+	"group/tray": { "modules": {{ (["custom/tray-handle", "tray"] + (["bluetooth"] if "bluetooth-applet" in modules and "controlcenter" in roles else [])) | tojson }} },
+	"backlight": { "format": "{{ icons.brightness }} {percent}%", "tooltip": false },
 	"group/links": { "orientation": "inherit", "modules": {{ links | tojson }} },
 	"group/session": { "orientation": "inherit", "modules": {{ session | tojson }} },
 	"pulseaudio": {

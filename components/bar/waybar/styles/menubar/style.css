@@ -37,6 +37,7 @@ window#waybar {
 #network,
 #bluetooth,
 #pulseaudio,
+#backlight,
 #battery,
 #custom-controlcenter,
 #tray.network,

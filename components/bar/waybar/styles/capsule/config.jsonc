@@ -3,7 +3,7 @@
 {% if "clipboard" in modules %}{% set quick = quick + ["custom/clipboard"] %}{% endif %}
 {% if "screenshot" in modules %}{% set quick = quick + ["custom/screenshot"] %}{% endif %}
 {% if "colorpicker" in modules %}{% set quick = quick + ["custom/colorpicker"] %}{% endif %}
-{% set status = ["group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set status = ["group/tray", "group/pinned", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% set session = [] %}
 {% if "notifications" in roles %}{% set session = session + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set session = session + ["custom/power"] %}{% endif %}

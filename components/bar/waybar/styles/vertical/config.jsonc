@@ -1,4 +1,4 @@
-{% set bottom = ["group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set bottom = ["group/tray", "group/pinned", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% if "notifications" in roles %}{% set bottom = bottom + ["custom/notifications"] %}{% endif %}
 {% if "powermenu" in roles %}{% set bottom = bottom + ["custom/power"] %}{% endif %}
 {
@@ -30,18 +30,13 @@
 		"tooltip": false,
 		"align": 0.5
 	},
+	"tray": { "spacing": {{ (font.size * 1.28) | round | int }} },
 	"tray#network": { "spacing": {{ (font.size * 1.28) | round | int }} },
 	"custom/distro": { "align": 0.5 },
 	"custom/controlcenter": { "align": 0.5 },
 	"custom/notifications": { "align": 0.5 },
 	"custom/power": { "align": 0.5 },
 	"group/tray": {
-		"orientation": "inherit",
-		"drawer": {
-			"transition-duration": 300,
-			"transition-left-to-right": false,
-			"children-class": "tray-child"
-		},
-		"modules": ["custom/tray-handle", "tray"]
+		"orientation": "inherit"
 	}
 }

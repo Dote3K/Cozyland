@@ -1,4 +1,4 @@
-{% set right = ["hyprland/workspaces", "group/tray", "tray#network" if "network" in modules else "network"] + (["bluetooth"] if "bluetooth-applet" in modules else []) + ["pulseaudio", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
+{% set right = ["hyprland/workspaces", "group/tray", "group/pinned", "battery"] + (["custom/controlcenter"] if "controlcenter" in roles else []) %}
 {% if "notifications" in roles %}{% set right = right + ["custom/notifications"] %}{% endif %}
 {% set right = right + ["clock#long"] %}
 {
@@ -11,6 +11,7 @@
 	{# A menu bar: the focused app's name leads, status icons and the full date sit at the right. #}
 	"modules-left": ["custom/distro", "hyprland/window#app"],
 	"modules-right": {{ right | tojson }},
+	"tray": { "spacing": {{ (font.size * 1.47) | round | int }} },
 	"tray#network": { "spacing": {{ (font.size * 1.47) | round | int }} },
 	"custom/distro": {
 		"format": "{{ icons.distro }}",
