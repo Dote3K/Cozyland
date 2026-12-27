@@ -51,6 +51,14 @@ def label(text: str = "", *classes: str, xalign: float = 0.0, ellipsize: bool = 
     return widget
 
 
+def full_text_tooltip(widget: Gtk.Label) -> None:
+    def query(_widget, _x, _y, _keyboard, tooltip: Gtk.Tooltip) -> bool:
+        tooltip.set_text(widget.get_label())
+        return widget.get_layout().is_ellipsized()
+    widget.set_has_tooltip(True)
+    widget.connect("query-tooltip", query)
+
+
 class Coalesce:
     # Turns a drag into one call per interval instead of one per pixel.
     def __init__(self, interval: int, apply: Callable[[int], None]) -> None:
@@ -575,6 +583,8 @@ class Media(Card):
         self.source_button.connect("clicked", lambda *_: self.open_picker())
         self.title = label("", "title", "track-title", xalign=align)
         self.artist = label("", "dim", xalign=align)
+        full_text_tooltip(self.title)
+        full_text_tooltip(self.artist)
         info.append(self.source_button)
         info.append(self.title)
         info.append(self.artist)
@@ -593,7 +603,8 @@ class Media(Card):
         self.timeline.append(self.progress)
         self.timeline.append(times)
         info.append(self.timeline)
-        controls = Gtk.Box(spacing=2, halign=Gtk.Align.CENTER if large else Gtk.Align.START)
+        controls = Gtk.Box(spacing=2, css_classes=["controls"],
+                           halign=Gtk.Align.CENTER if large else Gtk.Align.START)
         self.prev = self.button(i("media_prev"), lambda: self.call("Previous"))
         self.play = self.button(i("play"), lambda: self.call("PlayPause"), "play")
         self.next = self.button(i("media_next"), lambda: self.call("Next"))
@@ -605,8 +616,17 @@ class Media(Card):
             info.remove(self.timeline)
             info.remove(controls)
             info.remove(self.source_button)
+            # The cover picks the player, so the title gets the room a separate button would hold.
             source.remove(self.source)
-            controls.prepend(self.source_button)
+            source.set_halign(Gtk.Align.END)
+            source.set_valign(Gtk.Align.END)
+            source.add_css_class("art-more")
+            self.source_button.set_halign(Gtk.Align.FILL)
+            self.source_button.add_css_class("art-source")
+            self.body.remove(self.art)
+            cover = Gtk.Overlay(child=self.art, valign=Gtk.Align.CENTER)
+            cover.add_overlay(self.source_button)
+            self.body.prepend(cover)
             controls.set_valign(Gtk.Align.CENTER)
             self.body.append(controls)
         # The picker covers the player inside the card: a popover could reach past the panel, where a click

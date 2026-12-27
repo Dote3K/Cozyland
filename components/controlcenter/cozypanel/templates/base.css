@@ -299,6 +299,21 @@
 	min-height: 0;
 }
 
+.cozy-controlcenter .art-source {
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px;
+}
+
+.cozy-controlcenter .art-more {
+	background-color: {{ colors.surface | rgba(0.85) }};
+	border-radius: {{ (deco.rounding * 0.4) | round | int }}px 0;
+	padding: 0 0.1em;
+}
+
+.cozy-controlcenter .art-more .icon {
+	font-size: {{ font.size }}pt;
+	min-width: 1em;
+}
+
 .cozy-controlcenter .fades {
 	transition: opacity 150ms ease-out;
 }

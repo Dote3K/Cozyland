@@ -11,6 +11,15 @@
 	border-top: 1px solid {{ colors.surface }};
 }
 
+.style-mini .track-title {
+	font-size: {{ font.size }}pt;
+}
+
+.style-mini .card-media .controls button {
+	padding-left: 0.2em;
+	padding-right: 0.2em;
+}
+
 .style-mini .card-media button:disabled .icon {
 	color: {{ colors.fg_subtle }};
 }
