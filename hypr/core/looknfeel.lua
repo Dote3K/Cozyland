@@ -39,6 +39,8 @@ hl.config({
 		screen_shader = shader,
 	},
 	animations = { enabled = true },
+	-- X11 apps are otherwise drawn at 1x and stretched, which blurs them on scaled monitors.
+	xwayland = { force_zero_scaling = true },
 	dwindle = { preserve_split = true },
 	misc = {
 		force_default_wallpaper = 0,
