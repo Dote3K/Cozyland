@@ -11,7 +11,7 @@ window#waybar {
 	font-family: "{{ font.ui }}", "{{ font.mono }}";
 }
 
-image {
+widget {
 	color: {{ colors.fg }};
 }
 

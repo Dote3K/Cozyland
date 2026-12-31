@@ -43,8 +43,12 @@ tooltip label {
 }
 
 /* Waybar paints symbolic tray icons before they join the bar, so they inherit nothing. */
-image {
+widget {
 	color: {{ colors.fg_muted }};
+}
+
+box widget {
+	color: inherit;
 }
 
 #custom-distro {
