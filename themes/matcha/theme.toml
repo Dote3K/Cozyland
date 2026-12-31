@@ -2,13 +2,13 @@
 name = "Matcha"
 
 [colors]
-bg = "#f7f4e9"
-bg_alt = "#eeebdb"
-surface = "#e2e2cd"
-overlay = "#b1b898"
-fg = "#2f3b2b"
-fg_muted = "#55624d"
-fg_subtle = "#8b937c"
+bg = "#e8e6d3"
+bg_alt = "#dddcc6"
+surface = "#d1d3b8"
+overlay = "#a5ad8b"
+fg = "#283325"
+fg_muted = "#4a5743"
+fg_subtle = "#727a63"
 primary = "#587d3a"
 on_primary = "#ffffff"
 secondary = "#946238"
@@ -18,9 +18,9 @@ on_error = "#ffffff"
 warning = "#a86d14"
 success = "#3d8250"
 info = "#3f6f94"
-selection = "#d7e2b9"
+selection = "#c9d6a8"
 border_active = "#8aa866"
-border_inactive = "#d5d6bd"
+border_inactive = "#c3c6a8"
 ansi = [
   "#55624d", "#b3423a", "#587d3a", "#a86d14", "#3f6f94", "#8a5580", "#33786a", "#b1b898",
   "#747e69", "#c4574e", "#6b9448", "#bd8127", "#5585ab", "#a16b96", "#468f80", "#c9cdb3",
@@ -31,18 +31,18 @@ border_size = 2
 rounding = 14
 gaps_in = 4
 gaps_out = 10
-active_opacity = 0.96
-inactive_opacity = 0.9
+active_opacity = 0.82
+inactive_opacity = 0.76
 blur = true
 shadow = true
 border_style = "solid"
-blur_size = 6
-blur_passes = 3
+blur_size = 8
+blur_passes = 4
 shadow_range = 18
 shadow_color = "#6b6a4a"
 shadow_opacity = 0.25
 shadow_power = 3
-panel_opacity = 0.92
+panel_opacity = 0.82
 animation = "gentle"
 
 [font]
