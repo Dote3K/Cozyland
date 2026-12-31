@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from cozy import units
+from cozy.apply import _watched
 from cozy.paths import Paths
 
 
@@ -76,6 +77,12 @@ class UnitsTest(unittest.TestCase):
         self.write("components/panel/x/app/other.py", "b")
         self.assertNotEqual(units.source_digest(unit, command), before)
         self.assertEqual(units.source_digest(unit, "blueman-applet"), [])
+
+    def test_a_service_can_watch_another_unit(self) -> None:
+        out = Path("/build/polkit")
+        self.assertEqual(_watched(True, out), out)
+        self.assertEqual(_watched("qt", out), Path("/build/qt"))
+        self.assertFalse(_watched(False, out).exists())
 
 
 if __name__ == "__main__":

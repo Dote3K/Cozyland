@@ -143,6 +143,11 @@ def _validate(target: Path) -> list[str]:
     return errors
 
 
+def _watched(watch: bool | str, out: Path) -> Path:
+    # A name watches another unit's files instead: a Qt app only reads the colors the qt module writes when it starts.
+    return out.parent / watch if isinstance(watch, str) else out if watch else Path("/nonexistent")
+
+
 def render(paths: Paths, p: Plan) -> Path:
     target = build.create(paths.state)
     env = environment()
@@ -178,7 +183,7 @@ def render(paths: Paths, p: Plan) -> Path:
                     service_specs[name] = {
                         "command": command,
                         "reload": spec.get("reload", "restart"),
-                        "watch": out if spec.get("watch", True) else Path("/nonexistent"),
+                        "watch": _watched(spec.get("watch", True), out),
                         "code": units.source_digest(unit.dir, command),
                     }
                 for i, command in enumerate(unit.manifest.get("on_apply", [])):
