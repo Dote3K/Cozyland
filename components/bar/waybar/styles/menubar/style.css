@@ -11,6 +11,10 @@ window#waybar {
 	font-family: "{{ font.ui }}", "{{ font.mono }}";
 }
 
+image {
+	color: {{ colors.fg }};
+}
+
 #custom-distro {
 	padding: 0 0.95em 0 1.09em;
 	color: {{ colors.fg }};
