@@ -47,6 +47,13 @@ svg {
 	background: none !important;
 }
 
+{% if gtk.scheme == "light" %}
+/* Spotify shades the top of its home pages black, which swallows dark text. */
+[data-testid^="home-"] > div:empty:first-child {
+	background: none !important;
+}
+
+{% endif %}
 .main-entityHeader-metaData {
 	--text-subdued: {{ colors.fg_muted }} !important;
 }
