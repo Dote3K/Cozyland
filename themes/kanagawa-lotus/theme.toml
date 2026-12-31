@@ -6,9 +6,9 @@ bg = "#f2ecbc"
 bg_alt = "#e9e2b2"
 surface = "#e0d7a6"
 overlay = "#b8b08a"
-fg = "#3c3c60"
-fg_muted = "#545464"
-fg_subtle = "#8a8980"
+fg = "#2a2a48"
+fg_muted = "#434354"
+fg_subtle = "#656458"
 primary = "#624c83"
 on_primary = "#f2ecbc"
 secondary = "#4d699b"
@@ -23,7 +23,7 @@ border_active = ["#43436c", "#766b90", "#766b90", "#43436c"]
 border_inactive = "#9fb5a0"
 ansi = [
   "#545464", "#c03a4c", "#5c7a3c", "#77713f", "#4d699b", "#b35b79", "#4e7069", "#a6a07c",
-  "#716e61", "#d7474b", "#6e915f", "#836f4a", "#6693bf", "#624c83", "#5e857a", "#c4bc94",
+  "#5b594d", "#d7474b", "#4f6e36", "#6f5b36", "#3f6590", "#624c83", "#456359", "#c4bc94",
 ]
 
 [deco]
