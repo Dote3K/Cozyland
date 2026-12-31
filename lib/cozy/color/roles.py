@@ -35,7 +35,8 @@ def gnome_accent(color: str) -> str:
 
 
 def _readable(color: str, bg: str, minimum: float) -> str:
-    step = 1 if luminance(bg) < 0.5 else -1
+    # Black and white read equally well on a luminance of 0.18, not 0.5.
+    step = 1 if luminance(bg) < 0.18 else -1
     for _ in range(100):
         if contrast(color, bg) >= minimum:
             break
@@ -50,7 +51,11 @@ def _between(a: str, b: str) -> str:
 
 
 def _on(color: str, c: dict[str, Any]) -> str:
-    return max((c["bg_alt"], c["fg"]), key=lambda fg: contrast(fg, color))
+    best = max((c["bg_alt"], c["fg"]), key=lambda fg: contrast(fg, color))
+    if contrast(best, color) >= 4.5:
+        return best
+    pick = max if luminance(color) < 0.18 else min
+    return _readable(pick(c["bg_alt"], c["fg"], key=luminance), color, 4.5)
 
 
 # Code colors shared by every editor-like app (nvim, helix, bat, delta...), so a keyword looks the same everywhere.

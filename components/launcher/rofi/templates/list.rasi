@@ -120,5 +120,5 @@ button {
 
 button selected {
 	background-color: @primary;
-	text-color: @bg;
+	text-color: {{ colors.on_primary }};
 }
