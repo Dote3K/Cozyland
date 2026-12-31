@@ -1,0 +1,56 @@
+[meta]
+name = "Catppuccin Latte"
+
+# Accents are a step darker than the official palette, which is too pale to read on a light background.
+[colors]
+bg = "#eff1f5"
+bg_alt = "#e6e9ef"
+surface = "#dce0e8"
+overlay = "#acb0be"
+fg = "#3b3e55"
+fg_muted = "#5c5f77"
+fg_subtle = "#8c8fa1"
+primary = "#c85a5e"
+on_primary = "#11111b"
+secondary = "#8839ef"
+accent = "#12818a"
+error = "#d20f39"
+on_error = "#ffffff"
+warning = "#b87209"
+success = "#358a22"
+info = "#1e66f5"
+selection = "#f0d3d0"
+border_active = ["#dc8a78", "#8839ef"]
+border_inactive = ["#b4befe", "#acb0be"]
+ansi = [
+  "#5c5f77", "#d20f39", "#358a22", "#b87209", "#1e66f5", "#c4409f", "#12818a", "#acb0be",
+  "#6c6f85", "#d20f39", "#40a02b", "#df8e1d", "#1e66f5", "#ea76cb", "#179299", "#bcc0cc",
+]
+
+[deco]
+border_size = 2
+rounding = 10
+gaps_in = 3
+gaps_out = 8
+active_opacity = 0.95
+inactive_opacity = 0.88
+blur = true
+shadow = false
+border_style = "gradient"
+border_angle = 45
+blur_size = 8
+blur_passes = 4
+panel_opacity = 0.9
+animation = "smooth"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "light"
+theme = "adw-gtk3"
+icons = "Papirus-Light"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
