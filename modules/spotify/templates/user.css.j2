@@ -18,14 +18,10 @@
 	--decorative-subdued: {{ color | mix(colors.bg, 0.2) }};
 }
 {% endmacro %}
-{% set glass = (deco.panel_opacity * 50) | round | int %}
 :root {
-	--backdrop-light: color-mix(in srgb, {{ colors.overlay }} 35%, transparent);
-	--backdrop-lighter: color-mix(in srgb, {{ colors.surface }} {{ glass }}%, transparent);
-	--backdrop: color-mix(in srgb, {{ colors.bg_alt }} {{ glass }}%, transparent);
-	--backdrop-darker: color-mix(in srgb, {{ colors.bg_alt }} {{ glass + 15 }}%, transparent);
-	--backdrop-dark: color-mix(in srgb, {{ colors.bg_alt }} 85%, transparent);
-	--button-border: {{ deco.rounding }}px;
+	--cozy-rounding: {{ deco.rounding }}px;
+	--cozy-rounding-cover: {{ (deco.rounding * 0.75) | round | int }}px;
+	--cozy-rounding-small: {{ (deco.rounding * 0.5) | round | int }}px;
 	--spice-button: {{ colors.primary }} !important;
 	--spice-button-active: {{ colors.primary }} !important;
 	--spice-accent: {{ colors.primary }} !important;
@@ -35,11 +31,6 @@
 	--encore-bodyMono-font-stack: "{{ font.mono }}", monospace !important;
 }
 
-/* A shadow on every icon in a track list drops frames while scrolling. */
-svg {
-	filter: none;
-}
-
 /* Spotify's cover-coloured bands have generated class names; these inline variables are what they share. */
 .main-view-container [style*="--background-base-min-contrast"]:empty,
 .main-view-container [style*="--background-base-20"]:empty,
@@ -47,18 +38,134 @@ svg {
 	background: none !important;
 }
 
-{% if gtk.scheme == "light" %}
-/* Spotify shades the top of its home pages black, which swallows dark text. */
-[data-testid^="home-"] > div:empty:first-child {
+.main-view-container [style*="--background-base:"]:empty {
+	--background-base: {{ colors.bg }} !important;
+	background: {{ colors.bg }} !important;
+}
+
+.main-view-container [style*="--background-base:"]:empty::after {
 	background: none !important;
 }
 
+/* Spotify fades this in with the scroll position and is often late; over the page's own color it can simply stay. */
+.main-view-container [style*="--background-base:"]:empty:has(+ .contentSpacing) {
+	opacity: 1 !important;
+}
+
+.main-topBar-background {
+	background: {{ colors.bg }} !important;
+}
+
+.main-trackList-trackListHeaderStuck.main-trackList-trackListHeader,
+.artist-artistDiscography-topBar.artist-artistDiscography-topBarScrolled,
+.search-searchCategory-SearchCategory,
+.main-yourLibraryX-isScrolled {
+	box-shadow: none;
+}
+
+.main-yourLibraryX-isScrolled {
+	border-bottom: 1px solid {{ colors.overlay }};
+}
+
+.main-yourLibraryX-entryPoints {
+	background-color: {{ colors.bg }};
+}
+
+/* Black in every theme, and wide enough that neighbouring covers add up to a grey band. */
+[class*="list-row__header-side"] div,
+[class*="_image-container_"],
+.cover-art,
+.main-image-image,
+.main-entityHeader-shadow,
+.main-card-imageContainer div,
+.view-homeShortcutsGrid-imageWrapper {
+	box-shadow: none !important;
+}
+
+.main-yourLibraryX-libraryContainer > div,
+.Root__right-sidebar aside > div,
+.Root__right-sidebar aside > div > div {
+	box-shadow: none !important;
+}
+
+.search-searchCategory-contentArea::before {
+	background-image: linear-gradient(90deg, {{ colors.bg }}, transparent) !important;
+}
+
+.search-searchCategory-contentArea::after {
+	background-image: linear-gradient(-90deg, {{ colors.bg }}, transparent) !important;
+}
+
+{% if gtk.scheme == "light" %}
+/* Spotify shades the top of its home pages black, which swallows dark text. */
+.main-view-container div:empty:first-child:has(~ [data-testid^="home-"], ~ * > [data-testid^="home-"]) {
+	background: none !important;
+}
+
+/* The loading image is dark grey; Sleek's blend turns it white on a light page. */
+.main-trackList-placeholder {
+	background-color: transparent;
+	background-blend-mode: normal;
+	opacity: 0.12;
+}
+
+/* Titles printed on a picture or a colored tile are meant to be light. */
+.Root__right-sidebar [style*="linear-gradient"] h2 *,
+.main-view-container a > [style*="background-color"] > span {
+	color: {{ colors.bg }} !important;
+}
+
 {% endif %}
+/* The layer over an artist's photo: fading it into the page keeps the name readable on any picture. */
+.main-view-container [style*="background-image"] + [style*="--background-base:"]:empty {
+	background: linear-gradient(transparent 25%, color-mix(in srgb, {{ colors.bg }} 85%, transparent)) !important;
+}
+
+.main-entityHeader-headerText > span:first-child:not(.main-entityHeader-title) {
+	border: 1px solid {{ colors.fg_subtle }};
+	border-radius: var(--cozy-rounding-small);
+}
+
+.main-nowPlayingBar-container .playback-bar {
+	bottom: calc(100% - 6px);
+}
+
+.main-nowPlayingBar-nowPlayingBar:nth-last-child(2) .playback-bar {
+	bottom: 101px;
+}
+
+.x-progressBar-progressBarBg,
+.x-progressBar-fillColor {
+	border-radius: var(--cozy-rounding-small);
+}
+
+.main-globalNav-searchContainer > button,
+.custom-navlinks-scrollable_container button {
+	border-radius: var(--cozy-rounding) !important;
+}
+
+.Root__right-sidebar [data-testid="cover-art-slot"],
+.main-cardImage-imageWrapper:not(.main-cardImage-circular),
+.main-cardImage-imageWrapper:not(.main-cardImage-circular) img {
+	border-radius: var(--cozy-rounding-cover) !important;
+}
+
+.main-card-imageContainer > div:not(.main-cardImage-imageWrapper) div,
+.main-trackList-trackListRow,
+.main-trackList-rowImage,
+.main-nowPlayingWidget-coverArtContainer,
+.main-nowPlayingWidget-coverArtButton,
+.cover-art,
+.cover-art img {
+	border-radius: var(--cozy-rounding-small) !important;
+}
+
 .main-entityHeader-metaData {
 	--text-subdued: {{ colors.fg_muted }} !important;
 }
 
 [style*="--lyrics-color-background"] {
+	--lyrics-color-background: {{ colors.bg }} !important;
 	--lyrics-color-active: {{ colors.fg }} !important;
 	--lyrics-color-inactive: color-mix(in srgb, {{ colors.fg }} 45%, transparent) !important;
 	--lyrics-color-passed: {{ colors.fg_muted }} !important;
@@ -66,7 +173,7 @@ svg {
 }
 
 .Root__right-sidebar [style*="--lyrics-color-background"] {
-	--lyrics-color-background: var(--backdrop) !important;
+	--lyrics-color-background: {{ colors.surface }} !important;
 }
 
 .ChipInnerComponent-sm-selected,
@@ -91,7 +198,9 @@ svg {
 .Root__nav-bar,
 .Root__right-sidebar,
 .Root__right-sidebar-peek,
-.Root__right-sidebar-overlayWrapper {
+.Root__right-sidebar-peekContent,
+.Root__right-sidebar-overlayWrapper,
+.Root__right-sidebar aside {
 	border-radius: {{ deco.rounding }}px;
 }
 

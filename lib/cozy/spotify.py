@@ -1,5 +1,6 @@
 import configparser
 import getpass
+import json
 import os
 import re
 import shutil
@@ -17,11 +18,13 @@ FIX = "run: cozy spotify fix"
 # Set while `fix` works, so the refresh that every apply runs does not complain about the half-done state.
 BUSY = "COZY_SPOTIFY_FIX"
 
-# Fetched to the user's machine and never shipped: the theme has no license.
-HAZY = "Astromations/Hazy"
-# What cozy's tokens and script hook into; a version without them would lose the theme's colors.
-HAZY_FILES = {"app.css": ("--backdrop:", "--button-border:", "var(--image_url)"), "hazy.js": ("--image_url",)}
-WHITE = re.compile(r"rgba?\(\s*255[\s,]+255[\s,]+255\s*[,/]\s*([\d.]+%?)\s*\)")
+# Fetched rather than shipped, so its fixes for new Spotify versions arrive without waiting for a cozyland release.
+REPO, FOLDER = "spicetify/spicetify-themes", "Sleek"
+# The colors cozy's color.ini fills in; a version without them would lose the theme's colors.
+HOOKS = ("--spice-nav-active", "--spice-main-secondary", "--spice-playback-bar")
+CORNER = re.compile(r"(border-radius:\s*)8px")
+# Sleek turns the first line of a page header into a small badge; on artist pages that line is the artist's name.
+BADGE = ".main-entityHeader-headerText > span:first-child"
 
 
 def _config_file(paths: Paths) -> Path:
@@ -54,48 +57,44 @@ def _get(url: str, accept: str = "*/*") -> str:
         return response.read().decode()
 
 
-def _update_hazy(paths: Paths) -> str | None:
-    folder = paths.state / "hazy"
-    mark = folder / "commit"
-    have = all((folder / name).is_file() for name in HAZY_FILES)
-    current = mark.read_text().strip() if have and mark.is_file() else ""
+def _update_sleek(paths: Paths) -> str | None:
+    folder = paths.state / "sleek"
+    css, mark = folder / "user.css", folder / "commit"
+    current = mark.read_text().strip() if css.is_file() and mark.is_file() else ""
     try:
-        latest = _get(f"https://api.github.com/repos/{HAZY}/commits/HEAD", "application/vnd.github.sha").strip()
+        latest = json.loads(_get(f"https://api.github.com/repos/{REPO}/commits?path={FOLDER}&per_page=1"))[0]["sha"]
         if latest == current:
             return None
-        texts = {name: _get(f"https://raw.githubusercontent.com/{HAZY}/{latest}/{name}") for name in HAZY_FILES}
-    except (OSError, ValueError) as err:
-        problem = f"cannot download the Hazy theme: {err}"
+        text = _get(f"https://raw.githubusercontent.com/{REPO}/{latest}/{FOLDER}/user.css")
+    except (OSError, ValueError, LookupError, TypeError) as err:
+        problem = f"cannot download the Sleek theme: {err}"
     else:
-        lost = [hook for name, hooks in HAZY_FILES.items() for hook in hooks if hook not in texts[name]]
-        problem = f"Hazy {latest[:7]} no longer has {', '.join(lost)}, which cozy's colors need" if lost else ""
+        lost = [hook for hook in HOOKS if hook not in text]
+        problem = f"Sleek {latest[:7]} no longer has {', '.join(lost)}, which cozy's colors need" if lost else ""
     if problem:
-        if not have:
+        if not css.is_file():
             raise CozyError(problem)
         print(f"cozy: warning: {problem}; keeping the current version", file=sys.stderr)
         return None
     folder.mkdir(parents=True, exist_ok=True)
     mark.unlink(missing_ok=True)
-    for name, text in texts.items():
-        (folder / name).write_text(text)
+    css.write_text(text)
     mark.write_text(latest + "\n")
     if not current:
-        return f"downloaded Hazy {latest[:7]}"
-    return f"updated Hazy: https://github.com/{HAZY}/compare/{current[:7]}...{latest[:7]}"
+        return f"downloaded Sleek {latest[:7]}"
+    return f"updated Sleek: https://github.com/{REPO}/compare/{current[:7]}...{latest[:7]}"
 
 
 def compose(paths: Paths) -> None:
-    hazy = paths.state / "hazy"
-    if not all((hazy / name).is_file() for name in HAZY_FILES):
-        raise CozyError(f"the Hazy theme is not downloaded yet; {FIX}")
-    css, script = (hazy / "app.css").read_text(), (hazy / "hazy.js").read_text()
+    sleek = paths.state / "sleek" / "user.css"
+    if not sleek.is_file():
+        raise CozyError(f"the Sleek theme is not downloaded yet; {FIX}")
     ours, theme = paths.build / "spotify", paths.state / "spotify"
     theme.mkdir(parents=True, exist_ok=True)
-    texts = {
-        "color.ini": (ours / "color.ini").read_text(),
-        "user.css": WHITE.sub(r"rgba(var(--spice-rgb-text), \1)", css) + "\n" + (ours / "user.css").read_text(),
-        "theme.js": script + "\n" + (ours / "theme.js").read_text(),
-    }
+    texts = {name: (ours / name).read_text() for name in ("color.ini", "user.css", "theme.js")}
+    css = CORNER.sub(r"\1var(--cozy-rounding)", sleek.read_text())
+    css = css.replace(BADGE, f"{BADGE}:not(.main-entityHeader-title)")
+    texts["user.css"] = css + "\n" + texts["user.css"]
     for name, text in texts.items():
         if not (theme / name).exists() or (theme / name).read_text() != text:
             (theme / name).write_text(text)
@@ -125,7 +124,7 @@ def refresh(paths: Paths) -> None:
 def update(paths: Paths) -> list[str]:
     if problem := status(paths):
         raise CozyError(problem)
-    change = _update_hazy(paths)
+    change = _update_sleek(paths)
     if change is None:
         return []
     compose(paths)
@@ -200,7 +199,7 @@ def fix(paths: Paths) -> list[str]:
         if not (paths.build / "spotify").is_dir():
             raise CozyError("the spotify module could not be turned on; see the warning above")
         changes.append("turned on the spotify module")
-    if change := _update_hazy(paths):
+    if change := _update_sleek(paths):
         changes.append(change)
     compose(paths)
     _configure(paths)

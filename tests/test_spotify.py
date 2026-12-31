@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -9,8 +10,7 @@ from unittest import mock
 from cozy import CozyError, spotify
 from cozy.paths import Paths
 
-HAZY = {"app.css": ":root { --backdrop: 0; --button-border: 0 } a { color: rgba(255, 255, 255, 0.6); background: rgb(0 0 0 / 20%) url(var(--image_url)) }",
-        "hazy.js": "hazy('--image_url')"}
+SLEEK = ":root { " + " ".join(f"{hook}: 0;" for hook in spotify.HOOKS) + " } a { border-radius: 8px !important; padding: 8px } " + spotify.BADGE + " svg {}"
 OURS = "\n".join(f"{key} = {value}" for key, value in spotify.SETTINGS.items())
 
 
@@ -25,7 +25,7 @@ class SpotifyTest(unittest.TestCase):
         self.apps.mkdir(parents=True)
         (root / "prefs").write_text("")
         for folder, files in {self.paths.build / "spotify": {"color.ini": "[cozyland]", "user.css": ":root {}", "theme.js": "ours()"},
-                              self.paths.state / "hazy": HAZY}.items():
+                              self.paths.state / "sleek": {"user.css": SLEEK}}.items():
             folder.mkdir(parents=True)
             for name, text in files.items():
                 (folder / name).write_text(text)
@@ -33,8 +33,8 @@ class SpotifyTest(unittest.TestCase):
         self.ini.parent.mkdir(parents=True)
         self.calls: list[tuple[str, ...]] = []
         self.fails: set[str] = set()
-        self.latest, self.online = "a" * 40, dict(HAZY)
-        (self.paths.state / "hazy" / "commit").write_text(self.latest)
+        self.latest, self.online = "a" * 40, SLEEK
+        (self.paths.state / "sleek" / "commit").write_text(self.latest)
         for patcher in (
             mock.patch.object(spotify, "_spicetify", self._run),
             mock.patch.object(spotify, "_get", self._get),
@@ -50,8 +50,7 @@ class SpotifyTest(unittest.TestCase):
     def _get(self, url: str, accept: str = "") -> str:
         if self.online is None:
             raise OSError("offline")
-        name = url.rsplit("/", 1)[1]
-        return self.latest if name == "HEAD" else self.online[name]
+        return json.dumps([{"sha": self.latest}]) if "/commits?" in url else self.online
 
     def _run(self, *args: str) -> tuple[bool, str]:
         self.calls.append(args)
@@ -83,38 +82,38 @@ class SpotifyTest(unittest.TestCase):
         spotify.refresh(self.paths)
         self.assertEqual(self.calls, [("refresh",)])
 
-    def test_theme_puts_cozy_tokens_after_hazy(self) -> None:
+    def test_theme_puts_cozy_tokens_after_sleek(self) -> None:
         spotify.compose(self.paths)
         theme = self.paths.state / "spotify"
         css = (theme / "user.css").read_text()
-        self.assertIn("color: rgba(var(--spice-rgb-text), 0.6)", css)
-        self.assertIn("rgb(0 0 0 / 20%)", css)
+        self.assertIn("border-radius: var(--cozy-rounding) !important; padding: 8px", css)
+        self.assertIn(f"{spotify.BADGE}:not(.main-entityHeader-title) svg", css)
         self.assertTrue(css.endswith(":root {}"))
-        self.assertEqual((theme / "theme.js").read_text(), HAZY["hazy.js"] + "\nours()")
+        self.assertEqual((theme / "theme.js").read_text(), "ours()")
 
-    def test_update_follows_hazy(self) -> None:
+    def test_update_follows_sleek(self) -> None:
         self._write(OURS)
         self._patched()
         self.assertEqual(spotify.update(self.paths), [])
-        self.latest, self.online["hazy.js"] = "b" * 40, "newer('--image_url')"
+        self.latest, self.online = "b" * 40, SLEEK + " newer {}"
         self.assertIn("aaaaaaa...bbbbbbb", spotify.update(self.paths)[0])
         self.assertEqual(self.calls, [("apply",)])
-        self.assertIn("newer", (self.paths.state / "spotify" / "theme.js").read_text())
+        self.assertIn("newer", (self.paths.state / "spotify" / "user.css").read_text())
         self.assertEqual(spotify.update(self.paths), [])
 
-    def test_hazy_stays_when_offline_or_restructured(self) -> None:
-        hazy = self.paths.state / "hazy"
+    def test_sleek_stays_when_offline_or_restructured(self) -> None:
+        css = self.paths.state / "sleek" / "user.css"
         with contextlib.redirect_stderr(io.StringIO()) as said:
-            self.latest, self.online["app.css"] = "b" * 40, "rewritten"
-            self.assertIsNone(spotify._update_hazy(self.paths))
+            self.latest, self.online = "b" * 40, "rewritten"
+            self.assertIsNone(spotify._update_sleek(self.paths))
             self.online = None
-            self.assertIsNone(spotify._update_hazy(self.paths))
-        self.assertIn("--backdrop", said.getvalue())
+            self.assertIsNone(spotify._update_sleek(self.paths))
+        self.assertIn(spotify.HOOKS[0], said.getvalue())
         self.assertIn("offline", said.getvalue())
-        self.assertEqual((hazy / "app.css").read_text(), HAZY["app.css"])
-        (hazy / "app.css").unlink()
+        self.assertEqual(css.read_text(), SLEEK)
+        css.unlink()
         with self.assertRaisesRegex(CozyError, "offline"):
-            spotify._update_hazy(self.paths)
+            spotify._update_sleek(self.paths)
         with self.assertRaisesRegex(CozyError, "cozy spotify fix"):
             spotify.compose(self.paths)
 
