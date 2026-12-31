@@ -3,7 +3,7 @@ import QtQuick
 Item {
     Background {
         anchors.fill: parent
-        dim: 0.35
+        dim: {{ 0.5 if gtk.scheme == "light" else 0.35 }}
     }
 
     Clock {

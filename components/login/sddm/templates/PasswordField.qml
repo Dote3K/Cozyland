@@ -38,7 +38,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
             visible: input.text === ""
             text: textConstants.password
-            color: "{{ colors.fg_subtle | hex }}"
+            color: "{{ (colors.fg_muted if gtk.scheme == "light" else colors.fg_subtle) | hex }}"
             font: input.font
         }
     }

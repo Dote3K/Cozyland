@@ -19,7 +19,7 @@ Column {
     Text {
         x: clock.align === Text.AlignLeft ? 0 : (clock.width - width) / 2
         text: Qt.formatDate(clock.now, "dddd, d MMMM")
-        color: "{{ colors.fg_muted | hex }}"
+        color: "{{ (colors.fg if gtk.scheme == "light" else colors.fg_muted) | hex }}"
         font.family: "{{ font.ui }}"
         font.pixelSize: greeter.em * clock.size * 0.22
     }
