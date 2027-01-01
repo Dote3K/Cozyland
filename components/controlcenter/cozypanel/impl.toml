@@ -6,8 +6,9 @@ default_style = "minimal"
 weather_units = { default = "metric", choices = ["metric", "imperial"] }
 
 # gtk4-layer-shell must be loaded before libwayland-client, which Python cannot arrange on its own.
+# The signals wait until the panel can take them: unhandled, a press right after a restart would kill it.
 [[services]]
-command = "env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so PYTHONDONTWRITEBYTECODE=1 python3 {{ paths.unit_src }}/app/main.py {{ paths.unit }}"
+command = "env --block-signal=USR1 --block-signal=USR2 LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so PYTHONDONTWRITEBYTECODE=1 python3 {{ paths.unit_src }}/app/main.py {{ paths.unit }}"
 
 # Signals instead of a client program: systemctl reaches the panel without starting an interpreter.
 [actions]

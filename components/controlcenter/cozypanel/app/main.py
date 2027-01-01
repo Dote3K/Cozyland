@@ -9,6 +9,9 @@ import sys
 import time
 from pathlib import Path
 
+# A press while this still starts would kill it; held back, it opens the panel as soon as there is one.
+signal.pthread_sigmask(signal.SIG_BLOCK, (signal.SIGUSR1, signal.SIGUSR2))
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -40,9 +43,6 @@ from visuals import Hero
 
 CARDS[Hero.name] = Hero
 
-# Until the main loop installs its handlers, a toggle sent during startup must not kill the process.
-signal.signal(signal.SIGUSR1, signal.SIG_IGN)
-signal.signal(signal.SIGUSR2, signal.SIG_IGN)
 unit = Path(sys.argv[1])
 preview = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "--preview" else None
 config = json.loads((unit / "config.json").read_text())
@@ -111,6 +111,7 @@ class Panel:
                            wallpaper=str(Path(config["state"]) / "wallpaper"))
         self.pages: dict[str, Page] = {}
         self.timer = 0
+        self.closed_at = 0.0
         self.ticks = 0
         self.load_css()
         self.window = self.make_window()
@@ -252,7 +253,17 @@ class Panel:
         return True
 
     def toggle(self) -> bool:
-        self.hide() if self.window.get_visible() else self.show()
+        if self.open:
+            self.hide()
+        elif time.monotonic() - self.closed_at > 0.3:
+            self.show()
+        return True
+
+    def close_from_outside(self) -> bool:
+        # A click on the bar's button counts as outside too, and its own toggle follows: that must not open it again.
+        if self.open:
+            self.closed_at = time.monotonic()
+            self.hide()
         return True
 
     def show(self) -> None:
@@ -338,7 +349,8 @@ def activate(app: Gtk.Application) -> None:
         GLib.timeout_add(1500, snapshot, panel)
     else:
         signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR1, panel.toggle)
-        signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR2, lambda: (panel.hide(), True)[1])
+        signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR2, panel.close_from_outside)
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, (signal.SIGUSR1, signal.SIGUSR2))
 
 
 def main() -> int:

@@ -253,6 +253,12 @@ class PopupPlacementTest(unittest.TestCase):
         self.assertIsNone(system.bar_spot({"x": 850, "y": 300}, layers, monitor))
         self.assertIsNone(system.bar_spot({"x": 850, "y": 60}, layers, {**monitor, "name": "B"}))
 
+    def test_an_early_press_cannot_kill_the_panel(self) -> None:
+        self.assertIn("--block-signal=USR1 --block-signal=USR2", (APP.parent / "impl.toml").read_text())
+        main = (APP / "main.py").read_text()
+        self.assertLess(main.index("SIG_BLOCK"), main.index("import gi"))
+        self.assertLess(main.index("signal.SIGUSR2, panel.close_from_outside"), main.index("SIG_UNBLOCK"))
+
     def test_covers_are_not_subclassed(self) -> None:
         # PyGObject would hand the subclass's do_snapshot to every cover, and none of them would draw.
         for path in APP.glob("*.py"):
