@@ -112,9 +112,10 @@ hl.animation({ leaf = "layers", enabled = true, speed = 3.8, bezier = "cozyOut" 
 for leaf, spec in pairs(presets[d.animation] or presets.smooth) do
 	hl.animation({ leaf = leaf, enabled = true, speed = spec.speed, bezier = spec.bezier, spring = spec.spring, style = spec.style })
 end
-if d.border_style == "animated" then
-	hl.animation({ leaf = "borderangle", enabled = true, speed = 60, bezier = "cozyLinear", style = "loop" })
-end
+-- Only windows opened while this leaf is on can loop, so the other themes run one turn too short to see.
+-- Otherwise a switch to a turning border would leave every open window still.
+local turning = d.border_style == "animated"
+hl.animation({ leaf = "borderangle", enabled = true, speed = turning and 100 or 0.1, bezier = "cozyLinear", style = turning and "loop" or "once" })
 
 -- Frost what is behind translucent bars and panels; the alpha floor keeps clear margins unblurred.
 -- GTK4 surfaces (control center, swaync, swayosd) ask for blur themselves through CSS backdrop-filter.

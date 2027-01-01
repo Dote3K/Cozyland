@@ -11,5 +11,7 @@ if Cozy.mode("gaming") then
 		},
 		general = { gaps_in = 0, gaps_out = 0, allow_tearing = true },
 	})
+	-- Without animations a looping border starts over on every frame.
+	hl.animation({ leaf = "borderangle", enabled = false })
 	hl.window_rule({ name = "cozy-gaming-tearing", match = { fullscreen = true }, immediate = true })
 end
