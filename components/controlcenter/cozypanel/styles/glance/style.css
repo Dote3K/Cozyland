@@ -1,11 +1,74 @@
 @import url("base.css");
 
-/* glance: the time and the sky read first, across the top; everything to press sits underneath. */
-.style-glance .card-header {
-	background: transparent;
-	padding: 0 0.15em;
+.backdrop {
+	background-color: {{ colors.bg }};
+	border-radius: {{ deco.rounding }}px;
 }
 
-.style-glance .clock-time {
-	font-size: {{ (font.size * 3.6) | round | int }}pt;
+.style-glance {
+	background-color: {{ colors.bg | rgba(0.74) }};
+	backdrop-filter: none;
+	padding: 1.3em 1.5em;
+}
+
+.style-glance .card,
+.style-glance .page {
+	background: none;
+	padding: 0;
+}
+
+.style-glance .corner-main {
+	font-size: {{ font.size + 4 }}pt;
+	font-weight: bold;
+	font-feature-settings: "tnum";
+}
+
+.style-glance .corner-note,
+.style-glance .dim,
+.style-glance .time,
+.style-glance .slider-value {
+	color: {{ colors.fg | rgba(0.75) }};
+}
+
+.style-glance .slider-row .more {
+	margin: 0;
+	padding: 0;
+	opacity: 1;
+}
+
+.style-glance .track-title {
+	font-size: {{ font.size + 3 }}pt;
+}
+
+.style-glance .player-name {
+	color: {{ colors.fg | rgba(0.75) }};
+	font-weight: normal;
+}
+
+.style-glance scale trough {
+	background-color: {{ colors.fg | rgba(0.2) }};
+}
+
+.style-glance scale highlight {
+	background-color: {{ colors.fg }};
+}
+
+.style-glance .play .icon {
+	color: {{ colors.fg }};
+	font-size: {{ (font.size * 2) | round | int }}pt;
+}
+
+.style-glance .toggle,
+.style-glance .toggle:hover {
+	background-color: {{ colors.fg | rgba(0.1) }};
+	min-height: 2.3em;
+	padding: 0;
+}
+
+.style-glance .toggle:checked {
+	background-color: {{ colors.fg }};
+}
+
+.style-glance .toggle:checked .icon {
+	color: {{ colors.bg }};
 }

@@ -40,7 +40,7 @@ import system
 from cards import CARDS, Context, Media
 from pages import Page
 from tiles import TILES
-from visuals import Hero
+from visuals import Backdrop, Hero
 
 CARDS.update({Hero.name: Hero, **TILES})
 
@@ -111,6 +111,10 @@ class Panel:
         self.ctx = Context(icons=config["icons"], services=self.services, players=self.players,
                            close=self.hide, em=EM, page=self.open_page,
                            wallpaper=str(Path(config["state"]) / "wallpaper"))
+        self.backdrop = None
+        if layout.get("backdrop"):
+            self.backdrop = Backdrop(self.ctx.wallpaper)
+            self.ctx.backdrop = self.backdrop.show
         self.pages: dict[str, Page] = {}
         self.timer = 0
         self.closed_at = 0.0
@@ -180,10 +184,10 @@ class Panel:
         self.fit(None)
         panel = Gtk.Box(css_classes=["panel", f"style-{config['style']}"], orientation=Gtk.Orientation.VERTICAL)
         panel.append(self.scroller)
-        if not layout.get("glass"):
+        if not layout.get("glass") and not self.backdrop:
             return panel
         # GTK works out the blurred shape again for every frame drawn inside it, so what moves is kept outside.
-        frame = Gtk.Overlay(child=Gtk.Box(css_classes=["glass"]))
+        frame = Gtk.Overlay(child=self.backdrop or Gtk.Box(css_classes=["glass"]))
         frame.add_overlay(panel)
         frame.set_measure_overlay(panel, True)
         return frame

@@ -176,6 +176,47 @@ class Album(Media):
             self.art.set_visible_child_name("empty")
 
 
+class Stage(Album):
+    """The cover as large as the panel allows, its colours spread over everything behind it."""
+    name = "stage"
+
+    def build(self) -> None:
+        super().build()
+        size = self.ctx.px(15)
+        self.art.set_size_request(size, size)
+        self.ctx.backdrop(None)
+
+    def show_art(self, texture: Gdk.Texture | None) -> None:
+        super().show_art(texture)
+        self.ctx.backdrop(texture)
+
+
+class Corners(Card):
+    """The time in one corner and the weather in the other."""
+    name = "corners"
+
+    def build(self) -> None:
+        row = Gtk.Box()
+        self.time = label("", "corner-main")
+        self.date = label("", "corner-note")
+        self.temp = label("", "corner-main", xalign=1)
+        self.summary = label("", "corner-note", xalign=1)
+        for pair in ((self.time, self.date), (self.temp, self.summary)):
+            side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            for widget in pair:
+                side.append(widget)
+            row.append(side)
+        self.box.append(row)
+
+    def update(self, state: dict) -> None:
+        now = state.get("now") or time.localtime()
+        self.time.set_label(time.strftime("%H:%M", now))
+        self.date.set_label(time.strftime("%a, %-d %b", now))
+        data = state.get("weather")
+        self.temp.set_label(data["temp"] if data else "")
+        self.summary.set_label(data["summary"] if data else "")
+
+
 class Keys(Toggles):
     """The first six toggles this computer has, one tile each."""
     name = "keys"
@@ -304,4 +345,4 @@ class Dock(Shortcuts):
         self.box.append(row)
 
 
-TILES = {card.name: card for card in (Now, Sky, Pillars, Bars, Album, Keys, Vitals, Month, Battery, Dock)}
+TILES = {card.name: card for card in (Now, Sky, Pillars, Bars, Album, Stage, Corners, Keys, Vitals, Month, Battery, Dock)}

@@ -11,6 +11,37 @@ from cards import Card, Cover, icon, label
 FADE = ((0, 0.8), (0.4, 0.7), (1, 0))
 
 
+class Backdrop(Gtk.Stack):
+    """A cover, or the wallpaper without one, blurred over the whole panel."""
+    SIZE = 24
+
+    def __init__(self, wallpaper: str) -> None:
+        super().__init__(css_classes=["backdrop"], overflow=Gtk.Overflow.HIDDEN, transition_duration=400,
+                         transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.wallpaper = wallpaper
+        self.pictures = [Gtk.Picture(can_shrink=True) for _ in range(2)]
+        for picture in self.pictures:
+            self.add_child(picture)
+        self.shown: object = None
+
+    def show(self, cover: Gdk.Texture | None) -> None:
+        source = cover or os.path.realpath(self.wallpaper)
+        if source == self.shown:
+            return
+        self.shown = source
+        try:
+            pixels = (Gdk.pixbuf_get_from_texture(cover) if cover else
+                      GdkPixbuf.Pixbuf.new_from_file_at_scale(source, self.SIZE * 4, -1, True))
+        except GLib.Error:
+            return
+        # Shrunk to a few pixels and stretched again, which blurs once instead of on every frame.
+        for size in (self.SIZE // 3, self.SIZE, self.SIZE * 4):
+            pixels = pixels.scale_simple(size, size, GdkPixbuf.InterpType.BILINEAR)
+        self.pictures.reverse()
+        self.pictures[0].set_paintable(Cover(Gdk.Texture.new_for_pixbuf(pixels)))
+        self.set_visible_child(self.pictures[0])
+
+
 class Hero(Card):
     name = "hero"
 

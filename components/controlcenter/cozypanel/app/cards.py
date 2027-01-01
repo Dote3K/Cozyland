@@ -19,6 +19,7 @@ class Context:
     em: float = 13.0
     page: Callable[[object, str], None] = lambda _card, _key: None
     wallpaper: str = ""
+    backdrop: Callable[[Gdk.Texture | None], None] = lambda _cover: None
 
     def i(self, name: str) -> str:
         return self.icons.get(name, "")

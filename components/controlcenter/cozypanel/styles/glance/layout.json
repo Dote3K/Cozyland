@@ -1,19 +1,14 @@
 {
-	"width": 44,
-	"top": [
-		{ "card": "header" },
-		{ "row": [{ "card": "clock", "expand": true }, { "card": "weather", "expand": true }] }
-	],
+	"width": 21,
+	"spacing": 1.1,
 	"placement": "edge",
+	"backdrop": true,
 	"columns": [
 		[
-			{ "card": "calendar" },
-			{ "card": "media", "variant": "row", "expand": true }
-		],
-		[
-			{ "card": "toggles" },
-			{ "card": "sliders", "expand": true },
-			{ "card": "resources", "expand": true }
+			{ "card": "corners" },
+			{ "card": "stage", "variant": "large" },
+			{ "card": "sliders", "variant": "pair" },
+			{ "card": "toggles", "variant": "line" }
 		]
 	]
 }
