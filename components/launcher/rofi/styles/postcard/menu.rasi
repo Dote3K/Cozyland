@@ -1,0 +1,2 @@
+/* Menus have no picture of their own, so they keep only the sheet. */
+@import "{{ paths.unit }}/glass.rasi"

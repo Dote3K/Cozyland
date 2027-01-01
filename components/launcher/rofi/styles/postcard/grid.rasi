@@ -1,0 +1,51 @@
+@import "{{ paths.unit }}/glass.rasi"
+
+/* One row of large pictures on a band across the whole screen. */
+window {
+	location: center;
+	anchor: center;
+	width: 100%;
+	border: 1px 0;
+	border-radius: 0;
+	padding: 1.6em 2.5em 2em 2.5em;
+}
+
+mainbox {
+	spacing: 1.2em;
+}
+
+inputbar {
+	margin: 0 32%;
+	background-color: {{ colors.fg | rgba(0.08) }};
+	border-radius: {{ deco.rounding }}px;
+}
+
+listview {
+	columns: 5;
+	lines: 1;
+	spacing: 1em;
+	flow: horizontal;
+	fixed-columns: true;
+}
+
+element {
+	orientation: vertical;
+	padding: 0.7em;
+	spacing: 0.6em;
+	border-radius: {{ (deco.rounding * 1.6) | round | int }}px;
+}
+
+element selected.normal {
+	background-color: {{ colors.primary | rgba(0.3) }};
+	text-color: @fg;
+}
+
+element-icon {
+	size: 17em;
+	margin: -3.3em 0;
+	horizontal-align: 0.5;
+}
+
+element-text {
+	horizontal-align: 0.5;
+}

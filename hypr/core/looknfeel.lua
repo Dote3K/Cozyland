@@ -116,10 +116,11 @@ if d.border_style == "animated" then
 	hl.animation({ leaf = "borderangle", enabled = true, speed = 60, bezier = "cozyLinear", style = "loop" })
 end
 
--- Translucent themes frost what is behind their bars and panels; the alpha floor keeps clear margins unblurred.
-if d.blur and d.panel_opacity < 1 then
-	-- GTK4 surfaces (control center, swaync, swayosd) ask for blur themselves through CSS backdrop-filter.
-	for _, namespace in ipairs({ "waybar", "rofi" }) do
+-- Frost what is behind translucent bars and panels; the alpha floor keeps clear margins unblurred.
+-- GTK4 surfaces (control center, swaync, swayosd) ask for blur themselves through CSS backdrop-filter.
+if d.blur then
+	-- Some launcher styles are translucent in every theme, so rofi does not wait for a translucent one.
+	for _, namespace in ipairs(d.panel_opacity < 1 and { "waybar", "rofi" } or { "rofi" }) do
 		hl.layer_rule({ name = "cozy-frost-" .. namespace, match = { namespace = "^" .. namespace .. "$" }, blur = true, ignore_alpha = 0.2 })
 	end
 end

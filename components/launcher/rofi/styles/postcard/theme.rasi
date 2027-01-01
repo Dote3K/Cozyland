@@ -1,0 +1,57 @@
+@import "{{ paths.unit }}/glass.rasi"
+
+/* The wallpaper, sharp and edge to edge, beside a list floating on the same wallpaper out of focus. */
+window {
+	width: 54em;
+	height: 29em;
+	padding: 0;
+}
+
+mainbox {
+	orientation: horizontal;
+	spacing: 0;
+	children: [ imagebox, listbox ];
+}
+
+imagebox {
+	expand: false;
+	width: 27em;
+	padding: 1.2em;
+	border-radius: {{ ((deco.rounding * 1.6) | round | int) ~ "px 0 0 " ~ ((deco.rounding * 1.6) | round | int) ~ "px" }};
+	background-image: url("{{ paths.state }}/wallpaper", height);
+	children: [ space, tabs ];
+}
+
+space {
+	expand: true;
+}
+
+tabs {
+	orientation: horizontal;
+	expand: false;
+	children: [ mode-switcher, space ];
+}
+
+mode-switcher {
+	expand: false;
+	spacing: 0.5em;
+}
+
+button {
+	expand: false;
+	padding: 0.55em 0.75em;
+	background-color: {{ colors.bg | rgba(0.78) }};
+	text-color: @fg;
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
+}
+
+listbox {
+	padding: 1.2em;
+	spacing: 0.8em;
+	children: [ inputbar, message, listview ];
+}
+
+listview {
+	lines: 9;
+	spacing: 0.15em;
+}

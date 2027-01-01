@@ -1,0 +1,49 @@
+@import "{{ paths.unit }}/glass.rasi"
+
+/* Three large pictures to a row, close to the size the real thing is judged at. */
+window {
+	location: center;
+	anchor: center;
+	width: 66em;
+	padding: 1.4em;
+}
+
+mainbox {
+	spacing: 1em;
+}
+
+inputbar {
+	background-color: {{ colors.fg | rgba(0.08) }};
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
+	padding: 0.6em 1em;
+}
+
+listview {
+	columns: 3;
+	lines: 2;
+	spacing: 0.8em;
+	flow: horizontal;
+	fixed-columns: true;
+}
+
+element {
+	orientation: vertical;
+	padding: 0.7em;
+	spacing: 0.6em;
+	border-radius: {{ (deco.rounding * 1.3) | round | int }}px;
+}
+
+element selected.normal {
+	background-color: {{ colors.primary | rgba(0.3) }};
+	text-color: @fg;
+}
+
+element-icon {
+	size: 18em;
+	margin: -3.5em 0;
+	horizontal-align: 0.5;
+}
+
+element-text {
+	horizontal-align: 0.5;
+}

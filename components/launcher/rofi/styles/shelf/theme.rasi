@@ -1,0 +1,65 @@
+@import "{{ paths.unit }}/glass.rasi"
+
+/* A strip of the wallpaper with the search and the tabs resting on it, and two columns of apps below. */
+window {
+	width: 46em;
+	padding: 0;
+}
+
+mainbox {
+	spacing: 0;
+	children: [ banner, listbox ];
+}
+
+banner {
+	orientation: horizontal;
+	expand: false;
+	padding: 4.2em 1.4em 1.4em 1.4em;
+	spacing: 0.7em;
+	border-radius: {{ ((deco.rounding * 1.6) | round | int) ~ "px " ~ ((deco.rounding * 1.6) | round | int) ~ "px 0 0" }};
+	background-image: url("{{ paths.state }}/wallpaper", width);
+	children: [ inputbar, mode-switcher ];
+}
+
+inputbar {
+	expand: true;
+	padding: 0.65em 1em;
+	background-color: {{ colors.bg | rgba(0.82) }};
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
+}
+
+mode-switcher {
+	expand: false;
+	spacing: 0.5em;
+}
+
+button {
+	expand: false;
+	padding: 0.45em 0.75em;
+	background-color: {{ colors.bg | rgba(0.82) }};
+	text-color: @fg;
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
+}
+
+listbox {
+	padding: 1em 1.2em 1.2em 1.2em;
+	spacing: 0.6em;
+	children: [ message, listview ];
+}
+
+listview {
+	columns: 2;
+	lines: 5;
+	spacing: 0.3em;
+	flow: horizontal;
+	fixed-columns: true;
+}
+
+element {
+	padding: 0.6em 0.9em;
+	spacing: 0.8em;
+}
+
+element-icon {
+	size: 1.9em;
+}

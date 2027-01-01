@@ -1,0 +1,49 @@
+/* Sheets that let the wallpaper through: no inner boxes, one solid row for the selection. */
+@import "{{ paths.unit }}/list.rasi"
+
+{% set sheet = colors.bg | rgba(0.56 if deco.blur else deco.panel_opacity) %}
+window {
+	background-color: {{ sheet }};
+	border: 1px;
+	border-color: {{ colors.fg | rgba(0.16) }};
+	border-radius: {{ (deco.rounding * 1.6) | round | int }}px;
+	padding: 1em;
+}
+
+inputbar {
+	background-color: transparent;
+}
+
+message,
+button {
+	background-color: {{ colors.fg | rgba(0.08) }};
+}
+
+entry {
+	placeholder-color: @muted;
+}
+
+element {
+	padding: 0.5em 0.8em;
+	border-radius: {{ deco.rounding }}px;
+}
+
+element normal.normal,
+element alternate.normal {
+	text-color: @fg;
+}
+
+/* The row's own tint is enough; inheriting a translucent one would paint it twice. */
+element-icon,
+element-text {
+	background-color: transparent;
+}
+
+element selected.normal {
+	background-color: @primary;
+	text-color: {{ colors.on_primary }};
+}
+
+scrollbar {
+	background-color: {{ colors.fg | rgba(0.12) }};
+}

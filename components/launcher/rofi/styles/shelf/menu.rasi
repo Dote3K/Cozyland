@@ -1,0 +1,31 @@
+@import "{{ paths.unit }}/glass.rasi"
+
+/* The strip stays, without the tabs, which mean nothing for a list. */
+window {
+	padding: 0;
+}
+
+mainbox {
+	spacing: 0;
+	children: [ banner, listbox ];
+}
+
+banner {
+	expand: false;
+	padding: 2.2em 1em 1em 1em;
+	border-radius: {{ ((deco.rounding * 1.6) | round | int) ~ "px " ~ ((deco.rounding * 1.6) | round | int) ~ "px 0 0" }};
+	background-image: url("{{ paths.state }}/wallpaper", width);
+	children: [ inputbar ];
+}
+
+inputbar {
+	padding: 0.6em 1em;
+	background-color: {{ colors.bg | rgba(0.82) }};
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
+}
+
+listbox {
+	padding: 0.8em 1em 1em 1em;
+	spacing: 0.6em;
+	children: [ message, listview ];
+}
