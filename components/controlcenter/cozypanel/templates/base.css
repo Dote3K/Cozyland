@@ -115,6 +115,14 @@
 	padding: 0;
 }
 
+/* The toolkit theme lights the cell around a button as well as the button. */
+.cozy-controlcenter flowboxchild,
+.cozy-controlcenter flowboxchild:hover,
+.cozy-controlcenter flowboxchild:active {
+	background: none;
+	box-shadow: none;
+}
+
 /* The glyph, not its padding, lines up with the icons and edges of the cards below. */
 .cozy-controlcenter .slider-icon {
 	padding: 0.3em 0;
@@ -476,11 +484,11 @@
 }
 
 .cozy-controlcenter calendar > grid > label.day-name {
-	color: {{ colors.fg_subtle }};
+	color: {{ colors.fg_muted }};
 }
 
 .cozy-controlcenter calendar > grid > label.other-month {
-	color: {{ colors.fg_subtle | rgba(0.5) }};
+	color: {{ colors.fg | rgba(0.35) }};
 }
 
 .cozy-controlcenter calendar > grid > label.today {

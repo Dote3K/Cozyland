@@ -61,7 +61,7 @@ class Hero(Card):
         self.load()
         now = state.get("now") or time.localtime()
         self.time.set_label(time.strftime("%H:%M", now))
-        self.date.set_label(time.strftime("%A, %d %B", now))
+        self.date.set_label(time.strftime("%A, %-d %B", now))
         data = state.get("weather")
         self.glyph.set_label(self.ctx.i(f"weather_{data['kind']}") if data else "")
         self.weather.set_label(data["temp"] if data else "")

@@ -192,7 +192,7 @@ class Clock(Card):
     def update(self, state: dict) -> None:
         now = state.get("now") or time.localtime()
         self.time.set_label(time.strftime("%H:%M", now))
-        self.date.set_label(time.strftime("%A, %d %B", now))
+        self.date.set_label(time.strftime("%A, %-d %B", now))
 
 
 class Calendar(Card):
@@ -257,8 +257,8 @@ class Weather(Card):
         self.hint = label("", "dim", xalign=0.5)
         search.append(self.hint)
         # Like the player picker, the search lies over the card unmeasured, so results never make it taller.
-        self.search_view = Gtk.ScrolledWindow(child=search, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                              css_classes=["fades", "faded"], can_target=False)
+        self.search_view = Gtk.ScrolledWindow(child=search, hscrollbar_policy=Gtk.PolicyType.NEVER, css_classes=["fades"])
+        reveal(self.search_view, False)
         overlay.add_overlay(self.search_view)
         overlay.set_clip_overlay(self.search_view, True)
         self.found: list[dict] = []
@@ -558,8 +558,9 @@ class Media(Card):
     def build(self) -> None:
         i = self.ctx.i
         large = self.variant == "large"
-        # "slim" is one line of text and buttons, the same height with or without something playing.
+        # "slim" is one line of text and buttons. Like the large one it keeps its height when nothing is playing.
         self.slim = self.variant == "slim"
+        self.idles = self.slim or large
         align = 0.5 if large else 0.0
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if large else Gtk.Orientation.HORIZONTAL, spacing=self.ctx.px(0.9),
                             valign=Gtk.Align.CENTER, vexpand=large)
@@ -599,7 +600,7 @@ class Media(Card):
         self.total.set_hexpand(True)
         times.append(self.elapsed)
         times.append(self.total)
-        self.timeline = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["timeline"])
+        self.timeline = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["timeline", "fades"])
         self.timeline.append(self.progress)
         self.timeline.append(times)
         info.append(self.timeline)
@@ -635,8 +636,8 @@ class Media(Card):
         self.body.add_css_class("fades")
         self.picker = Gtk.ListBox(css_classes=["player-picker"], selection_mode=Gtk.SelectionMode.NONE)
         self.picker.connect("row-activated", lambda _list, row: self.pick(row))
-        self.picker_view = Gtk.ScrolledWindow(child=self.picker, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                              css_classes=["fades", "faded"], can_target=False)
+        self.picker_view = Gtk.ScrolledWindow(child=self.picker, hscrollbar_policy=Gtk.PolicyType.NEVER, css_classes=["fades"])
+        reveal(self.picker_view, False)
         self.pages.add_overlay(self.picker_view)
         self.pages.set_clip_overlay(self.picker_view, True)
         self.picking = False
@@ -718,7 +719,7 @@ class Media(Card):
     def update(self, state: dict) -> None:
         demo = state.get("media_demo")
         player = None if demo else self.player()
-        if not player and not demo and self.slim:
+        if not player and not demo and self.idles:
             self.escape()
             self.show_idle()
             return
@@ -741,8 +742,8 @@ class Media(Card):
         self.source.set_label(source)
         self.source_more.set_visible(self.slim or count > 1)
         self.source_button.set_can_target(count > 1)
-        if self.slim:
-            reveal(self.source_button, count > 1)
+        if self.idles:
+            reveal(self.source_button, count > 1 or not self.slim)
         if self.picking:
             if count > 1 and not demo:
                 self.fill_picker()
@@ -750,13 +751,16 @@ class Media(Card):
                 self.escape()
         self.title.set_label(title or artist)
         self.artist.set_label(artist if title else "")
-        self.artist.set_visible(self.slim or bool(artist and title))
+        self.artist.set_visible(not self.slim and self.idles or bool(artist and title))
         self.play.set_sensitive(True)
         self.play.get_child().set_label(self.ctx.i("pause") if playing else self.ctx.i("play"))
         self.prev.set_sensitive(can_prev)
         self.next.set_sensitive(can_next)
         self.length = length
-        self.timeline.set_visible(length > 0)
+        if self.idles:
+            reveal(self.timeline, length > 0)
+        else:
+            self.timeline.set_visible(length > 0)
         self.progress.set_sensitive(can_seek)
         if length:
             self.progress.set_range(0, length)
@@ -777,9 +781,11 @@ class Media(Card):
         self.pages.set_visible(True)
         self.empty.set_visible(False)
         reveal(self.source_button, False)
+        reveal(self.timeline, False)
         self.title.set_label("Nothing playing")
         self.artist.set_label("")
-        self.artist.set_visible(True)
+        # The cover alone holds a slim card's height, so its one line can stand in the middle.
+        self.artist.set_visible(not self.slim)
         self.play.get_child().set_label(self.ctx.i("play"))
         for button in (self.prev, self.play, self.next):
             button.set_sensitive(False)
