@@ -36,7 +36,7 @@
 	background: transparent;
 }
 
-.control-center .notification-row:focus .notification-background .notification {
+.control-center:not(:hover) .notification-row:focus .notification-background .notification {
 	background: {{ colors.bg_alt | rgba(0.98) }};
 }
 

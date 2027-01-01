@@ -17,8 +17,21 @@
 }
 {%- endif %}
 
+:root {
+	--noti-bg-hover: {{ colors.fg | rgba(0.1) }};
+	--noti-close-bg: {{ colors.fg | rgba(0.12) }};
+	--noti-close-bg-hover: {{ colors.fg | rgba(0.22) }};
+}
+
+/* Padding or a border here would add to the fixed height and let the whole sheet scroll. */
 .control-center {
-	padding: 0.5em;
+	border: none;
+	outline: 1px solid {{ colors.fg | rgba(0.14) }};
+	outline-offset: -1px;
+}
+
+.widget-notifications {
+	margin: 0 0.5em 0.5em 0.5em;
 }
 
 .notification-row .notification-background .notification .notification-default-action {
@@ -49,19 +62,18 @@
 	background: transparent;
 }
 
-.control-center .notification-row:focus .notification-background .notification,
-.control-center .notification-row .notification-background:hover .notification {
-	background: {{ colors.fg | rgba(0.12) }};
+.control-center:not(:hover) .notification-row:focus .notification-background .notification {
+	background: {{ colors.fg | rgba(0.1) }};
 }
 
 .widget-title {
 	margin: 0;
-	padding: 0.6em 0.6em 0.2em 0.9em;
+	padding: 1em 1em 0.2em 1.3em;
 }
 
 .widget-dnd {
 	margin: 0;
-	padding: 0.2em 0.6em 0.7em 0.9em;
+	padding: 0.2em 1em 0.8em 1.3em;
 }
 
 .widget-title > label {

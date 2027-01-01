@@ -1,8 +1,18 @@
 @import url("base.css");
 
-.control-center,
 .floating-notifications scrolledwindow {
 	border: {{ deco.border_size }}px solid {{ colors.primary }};
+}
+
+/* A border would add to the fixed height and let the whole centre scroll by that much. */
+.control-center {
+	border: none;
+	outline: {{ deco.border_size }}px solid {{ colors.primary }};
+	outline-offset: -{{ deco.border_size }}px;
+}
+
+.widget-notifications {
+	margin-top: 0.4em;
 }
 
 .notification-row .notification-background .notification .notification-default-action {
@@ -37,6 +47,10 @@
 }
 
 .control-center .notification-row:focus {
+	background: transparent;
+}
+
+.control-center:not(:hover) .notification-row:focus {
 	background: {{ colors.surface | rgba(0.5) }};
 }
 

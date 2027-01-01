@@ -25,6 +25,18 @@
 	font-family: "{{ font.mono }}";
 }
 
+/* A row cut off at the edge already says there is more. */
+scrolledwindow > overshoot,
+scrolledwindow > undershoot {
+	background: none;
+	border: none;
+	box-shadow: none;
+}
+
+scrolledwindow > scrollbar {
+	opacity: 0;
+}
+
 .close-button,
 .widget-title > button {
 	border-radius: var(--border-radius);
