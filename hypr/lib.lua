@@ -33,7 +33,7 @@ function Cozy.launch(command)
 end
 
 function Cozy.start_service(name, command)
-	hl.exec_cmd(("uwsm app -s b -t service -u cozy-%s.service -- %s"):format(name, command))
+	hl.exec_cmd(("uwsm app -s b -t service -p Restart=on-failure -u cozy-%s.service -- %s"):format(name, command))
 end
 
 function Cozy.run(action)

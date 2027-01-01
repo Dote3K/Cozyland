@@ -31,7 +31,7 @@ def is_active(name: str) -> bool:
 
 
 def start(name: str, command: str) -> None:
-    subprocess.run(f"uwsm app -s b -t service -u {unit_name(name)} -- {command}", shell=True, capture_output=True)
+    subprocess.run(f"uwsm app -s b -t service -p Restart=on-failure -u {unit_name(name)} -- {command}", shell=True, capture_output=True)
 
 
 def reload(name: str, spec: dict[str, Any]) -> None:
@@ -55,7 +55,9 @@ def sync(old: dict[str, dict[str, Any]], new: dict[str, dict[str, Any]]) -> list
             changes.append(f"started {name}")
         elif old.get(name, {}).get("digest") != spec["digest"]:
             if old.get(name, {}).get("command") != spec["command"]:
-                _systemctl("restart", unit_name(name))
+                # A restart would run the old command again: the unit keeps the one it was made with.
+                _systemctl("stop", unit_name(name))
+                start(name, spec["command"])
             else:
                 reload(name, spec)
             changes.append(f"reloaded {name}")
