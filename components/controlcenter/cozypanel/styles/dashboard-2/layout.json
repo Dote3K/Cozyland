@@ -1,0 +1,17 @@
+{
+	"width": 55.75,
+	"spacing": 0.75,
+	"placement": "edge",
+	"glass": true,
+	"grid": [
+		{ "card": "sky", "at": [0, 0, 4, 2] },
+		{ "card": "now", "at": [4, 0, 3, 2] },
+		{ "card": "album", "variant": "large", "at": [7, 0, 3, 4] },
+		{ "card": "month", "at": [0, 2, 3, 3] },
+		{ "card": "vitals", "at": [3, 2, 1, 3] },
+		{ "card": "pillars", "at": [4, 2, 3, 3] },
+		{ "card": "keys", "at": [7, 4, 3, 2] },
+		{ "card": "battery", "at": [0, 5, 3, 1] },
+		{ "card": "dock", "at": [3, 5, 4, 1] }
+	]
+}

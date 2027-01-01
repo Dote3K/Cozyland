@@ -501,3 +501,113 @@
 	background-color: {{ colors.primary }};
 	color: {{ ui.on_mode_normal }};
 }
+
+.cozy-controlcenter .now-time {
+	font-size: {{ (font.size * 3.6) | round | int }}pt;
+	font-weight: 700;
+	font-feature-settings: "tnum";
+	line-height: 1;
+}
+
+.cozy-controlcenter .now-date {
+	color: {{ colors.fg_muted }};
+}
+
+.cozy-controlcenter .now-row {
+	margin-top: 0.7em;
+}
+
+.cozy-controlcenter .sky-where {
+	margin: -0.1em 0 0 -0.45em;
+	padding: 0.1em 0.45em;
+}
+
+.cozy-controlcenter .sky-place {
+	font-weight: 600;
+}
+
+.cozy-controlcenter .sky-temp {
+	font-size: {{ (font.size * 2.4) | round | int }}pt;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.cozy-controlcenter .sky-glyph {
+	color: {{ colors.primary }};
+	font-size: {{ (font.size * 1.8) | round | int }}pt;
+	min-width: 0;
+	margin: -0.25em 0;
+}
+
+.cozy-controlcenter .sky-line,
+.cozy-controlcenter .sky-hour {
+	font-size: {{ font.size - 2 }}pt;
+}
+
+.cozy-controlcenter .sky-soft {
+	color: {{ colors.fg_muted }};
+}
+
+.cozy-controlcenter .curve {
+	color: {{ colors.primary }};
+	margin: 0.2em 0 0;
+}
+
+.cozy-controlcenter .month-title {
+	font-weight: 600;
+	padding-left: 0.5em;
+}
+
+.cozy-controlcenter .pillar scale {
+	padding: 0;
+}
+
+.cozy-controlcenter .pillar scale trough {
+	background: none;
+	border-radius: 0;
+	/* Wider than the pillar, which clips it, so the fill always reaches both sides. */
+	min-width: 20em;
+	margin: 0 -7.5em;
+}
+
+.cozy-controlcenter .pillar scale highlight {
+	border-radius: 0;
+	min-width: 20em;
+}
+
+.cozy-controlcenter .pillar scale slider {
+	background: none;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+}
+
+.cozy-controlcenter .pillar button,
+.cozy-controlcenter .pillar button:hover {
+	background: none;
+}
+
+.cozy-controlcenter .pillar-icon {
+	font-size: {{ (font.size * 1.6) | round | int }}pt;
+}
+
+.cozy-controlcenter .pillar button:hover .icon {
+	color: {{ colors.fg }};
+}
+
+.cozy-controlcenter .pillar-value {
+	font-weight: 600;
+	font-feature-settings: "tnum";
+}
+
+.cozy-controlcenter .pillar .lit label {
+	color: {{ ui.on_mode_normal }};
+}
+
+.cozy-controlcenter .pillar-knob {
+	margin-bottom: 0.5em;
+}
+
+.cozy-controlcenter .pillar-more {
+	margin-top: 0.5em;
+}

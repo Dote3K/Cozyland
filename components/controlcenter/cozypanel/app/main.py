@@ -37,11 +37,12 @@ except (ValueError, ImportError):
 os.environ.pop("LD_PRELOAD", None)
 
 import system
-from cards import CARDS, Context
+from cards import CARDS, Context, Media
 from pages import Page
+from tiles import TILES
 from visuals import Hero
 
-CARDS[Hero.name] = Hero
+CARDS.update({Hero.name: Hero, **TILES})
 
 unit = Path(sys.argv[1])
 preview = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "--preview" else None
@@ -58,7 +59,8 @@ DEMO = {
     "disk": 41, "battery": (86, "", "battery_full"), "now": time.strptime("2026-12-13 21:30", "%Y-%m-%d %H:%M"),
     "media_demo": ("Evening Drive", "Lofi Collective", True, 240_000_000, 92_000_000, "Music", "", 2),
     "weather": {"kind": "partly_night", "temp": "18°", "feels": "17°", "high": "23°", "low": "15°", "humidity": "72%",
-                "summary": "Partly cloudy", "place": "Cozytown"}, "weather_place": "Cozytown",
+                "summary": "Partly cloudy", "place": "Cozytown",
+                "hours": [(f"{(21 + n) % 24:02d}", t) for n, t in enumerate((18, 18, 17, 17, 16, 15, 15, 16, 17, 19, 21, 22, 23))]}, "weather_place": "Cozytown",
 }
 # SDDM's generic face (256px) when present, so previews show how a real avatar sizes.
 FACE = Path("/usr/share/sddm/faces/.face.icon")
@@ -159,8 +161,10 @@ class Panel:
                 self.content.append(band)
             else:
                 self.content.append(self.card(spec))
+        if "grid" in layout:
+            self.content.append(self.tiles(spacing))
         row = Gtk.Box(spacing=spacing, homogeneous=True, vexpand=True)
-        for column in layout["columns"]:
+        for column in layout.get("columns", []):
             stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
             for spec in column:
                 stack.append(self.card(spec))
@@ -168,14 +172,34 @@ class Panel:
             page = Page(self.ctx, cover, stack)
             self.pages.update({spec["card"]: page for spec in column})
             row.append(cover)
-        self.content.append(row)
+        if "columns" in layout:
+            self.content.append(row)
         # Short screens scroll instead of pushing the panel past the edge.
         self.scroller = Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                            propagate_natural_height=True, propagate_natural_width=True)
         self.fit(None)
         panel = Gtk.Box(css_classes=["panel", f"style-{config['style']}"], orientation=Gtk.Orientation.VERTICAL)
         panel.append(self.scroller)
-        return panel
+        if not layout.get("glass"):
+            return panel
+        # GTK works out the blurred shape again for every frame drawn inside it, so what moves is kept outside.
+        frame = Gtk.Overlay(child=Gtk.Box(css_classes=["glass"]))
+        frame.add_overlay(panel)
+        frame.set_measure_overlay(panel, True)
+        return frame
+
+    def tiles(self, spacing: int) -> Gtk.Widget:
+        """Square tiles of one size: `at` is a card's column, row, width and height in tiles."""
+        grid = Gtk.Grid(row_homogeneous=True, column_homogeneous=True, row_spacing=spacing, column_spacing=spacing)
+        for spec in layout["grid"]:
+            grid.attach(self.card(spec), *spec["at"])
+        across, down = (max(spec["at"][i] + spec["at"][i + 2] for spec in layout["grid"]) for i in (0, 1))
+        tile = (px(layout["width"]) - (across - 1) * spacing) / across
+        grid.set_size_request(-1, round(down * tile + (down - 1) * spacing))
+        cover = Gtk.Overlay(child=grid)
+        page = Page(self.ctx, cover, grid)
+        self.pages.update({spec["card"]: page for spec in layout["grid"]})
+        return cover
 
     def open_page(self, card, key: str) -> None:
         page, source = self.pages.get(card.name), self.sources.get(key)
@@ -320,7 +344,7 @@ class Panel:
 
     def redraw_media(self) -> bool:
         for card in self.cards if self.open else ():
-            if card.name == "media":
+            if isinstance(card, Media):
                 card.update(self.state)
         return False
 

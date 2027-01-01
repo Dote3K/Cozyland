@@ -196,7 +196,10 @@ def weather(data: dict, place: str) -> dict | None:
     kind = next((name for name, codes in WEATHER_KINDS.items() if code in codes), "cloudy")
     if kind in ("clear", "partly") and not now.get("is_day", 1):
         kind += "_night"
-    return {"kind": kind, **{k: f"{v}°" for k, v in values.items()}, "humidity": f"{humidity}%",
+    hourly = data.get("hourly") or {}
+    hours = [(when[11:13], round(value)) for when, value in zip(hourly.get("time", []), hourly.get("temperature_2m", []))
+             if value is not None]
+    return {"kind": kind, "hours": hours, **{k: f"{v}°" for k, v in values.items()}, "humidity": f"{humidity}%",
             "summary": WEATHER_TEXT.get(code, ""), "place": place}
 
 

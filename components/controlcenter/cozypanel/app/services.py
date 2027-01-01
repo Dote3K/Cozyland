@@ -467,7 +467,7 @@ class Weather:
             return
         query = {
             "latitude": self.location["latitude"], "longitude": self.location["longitude"], "timezone": "auto",
-            "forecast_days": 1, "daily": "temperature_2m_max,temperature_2m_min",
+            "forecast_days": 1, "forecast_hours": 13, "hourly": "temperature_2m", "daily": "temperature_2m_max,temperature_2m_min",
             "current": "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day",
         }
         if self.units == "imperial":

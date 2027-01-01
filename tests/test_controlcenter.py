@@ -131,6 +131,13 @@ class SystemParsingTest(unittest.TestCase):
         self.assertEqual(system.weather(data, "Hanoi")["kind"], "pouring")
         self.assertIsNone(system.weather({}, "Hanoi"))
 
+    def test_weather_hours_are_optional(self) -> None:
+        data = {"current": {"temperature_2m": 18, "apparent_temperature": 18, "relative_humidity_2m": 70, "weather_code": 0},
+                "daily": {"temperature_2m_max": [23], "temperature_2m_min": [15]}}
+        self.assertEqual(system.weather(data, "")["hours"], [])
+        data["hourly"] = {"time": ["2026-12-13T21:00", "2026-12-13T22:00"], "temperature_2m": [17.6, None]}
+        self.assertEqual(system.weather(data, "")["hours"], [("21", 18)])
+
     def test_place_labels(self) -> None:
         found = system.places({"results": [
             {"name": "Hanoi", "admin1": "Hanoi", "country": "Vietnam", "latitude": 21.02, "longitude": 105.84},
@@ -252,6 +259,20 @@ class PopupPlacementTest(unittest.TestCase):
         self.assertEqual(system.bar_spot({"x": 850, "y": 60}, layers, monitor), (750, 10))
         self.assertIsNone(system.bar_spot({"x": 850, "y": 300}, layers, monitor))
         self.assertIsNone(system.bar_spot({"x": 850, "y": 60}, layers, {**monitor, "name": "B"}))
+
+    def test_tile_grids_fill_their_rectangle_once(self) -> None:
+        source = "".join((APP / f"{name}.py").read_text() for name in ("cards", "tiles"))
+        for path in (APP.parent / "styles").glob("*/layout.json"):
+            layout = json.loads(path.read_text())
+            taken = []
+            for spec in layout.get("grid", []):
+                x, y, w, h = spec["at"]
+                taken += [(i, j) for i in range(x, x + w) for j in range(y, y + h)]
+                self.assertIn(f'name = "{spec["card"]}"', source, path.parent.name)
+            self.assertEqual(len(taken), len(set(taken)), path.parent.name)
+            if taken:
+                across, down = (max(cell[i] for cell in taken) + 1 for i in (0, 1))
+                self.assertEqual(len(taken), across * down, path.parent.name)
 
     def test_an_early_press_cannot_kill_the_panel(self) -> None:
         self.assertIn("--block-signal=USR1 --block-signal=USR2", (APP.parent / "impl.toml").read_text())

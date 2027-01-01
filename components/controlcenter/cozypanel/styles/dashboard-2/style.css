@@ -1,0 +1,180 @@
+@import url("base.css");
+
+{% set round = (deco.rounding * 0.8) | round | int %}
+{% set tile = colors.fg | rgba(0.08) %}
+.glass {
+	background-color: {{ colors.bg | rgba(0.7 if deco.blur and deco.panel_opacity < 1 else deco.panel_opacity) }};
+	border: {{ deco.border_size }}px solid {{ ui.border_active }};
+	border-radius: {{ deco.rounding }}px;
+{%- if deco.blur and deco.panel_opacity < 1 %}
+	backdrop-filter: blur(20px);
+{% endif %}
+}
+
+.style-dashboard-2 {
+	background: none;
+	border-color: transparent;
+	backdrop-filter: none;
+	padding: 0.9em;
+}
+
+.style-dashboard-2 .card,
+.style-dashboard-2 .pillar,
+.style-dashboard-2 .toggle {
+	background-color: {{ tile }};
+	border-radius: {{ round }}px;
+}
+
+.style-dashboard-2 .card {
+	padding: 0.8em;
+}
+
+.style-dashboard-2 .card-pillars,
+.style-dashboard-2 .card-keys {
+	background: none;
+	border-radius: 0;
+	padding: 0;
+}
+
+.style-dashboard-2 .page {
+	margin: 0 15em;
+	padding: 1em;
+	transition: opacity 180ms ease-out, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.style-dashboard-2 .page.faded {
+	transform: scale(0.96);
+}
+
+/* clock */
+.style-dashboard-2 .avatar {
+	border: none;
+	border-radius: {{ round }}px;
+}
+
+.style-dashboard-2 .square {
+	background-color: {{ colors.fg | rgba(0.1) }};
+	border-radius: {{ round }}px;
+	padding: 0;
+}
+
+.style-dashboard-2 .square:hover {
+	background-color: {{ colors.fg | rgba(0.2) }};
+}
+
+/* weather */
+.style-dashboard-2 .card-sky {
+	padding: 0.8em 1.1em;
+}
+
+/* music */
+.style-dashboard-2 .art {
+	background-color: {{ tile }};
+	border-radius: {{ round }}px;
+}
+
+.style-dashboard-2 .card-album scale trough {
+	background-color: {{ colors.fg | rgba(0.16) }};
+}
+
+/* toggles */
+.style-dashboard-2 .toggle {
+	padding: 0;
+	transition: background-color 220ms ease, transform 160ms ease;
+}
+
+.style-dashboard-2 .toggle:active {
+	transform: scale(0.95);
+}
+
+.style-dashboard-2 .toggle:hover {
+	background-color: {{ colors.fg | rgba(0.16) }};
+}
+
+.style-dashboard-2 .toggle:checked {
+	background-color: {{ colors.primary }};
+}
+
+.style-dashboard-2 .toggle .icon {
+	transition: color 220ms ease;
+	font-size: {{ (font.size * 1.6) | round | int }}pt;
+}
+
+.style-dashboard-2 .card-keys .more {
+	margin: 0 0.3em 0.3em 0;
+}
+
+/* rings */
+.style-dashboard-2 .card-vitals {
+	padding: 0.8em 0;
+}
+
+.style-dashboard-2 .ring {
+	color: {{ colors.primary }};
+}
+
+.style-dashboard-2 .ring.high {
+	color: {{ colors.error }};
+}
+
+.style-dashboard-2 .ring-value {
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size - 2 }}pt;
+	font-feature-settings: "tnum";
+}
+
+/* calendar */
+.style-dashboard-2 .card-month {
+	padding: 0.8em 0.6em;
+}
+
+.style-dashboard-2 calendar > grid > label.day-name {
+	font-size: {{ font.size - 3 }}pt;
+}
+
+.style-dashboard-2 calendar > grid > label {
+	min-width: 0;
+	min-height: 1.5em;
+	padding: 0;
+}
+
+/* battery */
+.style-dashboard-2 .card-battery {
+	padding: 0 1.1em;
+}
+
+.style-dashboard-2 .battery-icon {
+	color: {{ colors.primary }};
+	font-size: {{ (font.size * 1.6) | round | int }}pt;
+	min-width: 0;
+}
+
+.style-dashboard-2 .battery-icon.low {
+	color: {{ colors.error }};
+}
+
+.style-dashboard-2 .battery-level {
+	font-size: {{ font.size + 2 }}pt;
+	font-weight: 600;
+}
+
+.style-dashboard-2 .battery-note {
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size - 2 }}pt;
+}
+
+/* dock */
+.style-dashboard-2 .card-dock {
+	padding: 0 0.5em;
+}
+
+.style-dashboard-2 .dock-item,
+.style-dashboard-2 .dock-item:hover {
+	background: none;
+	padding: 0;
+	transition: none;
+}
+
+.style-dashboard-2 .dock-item .icon {
+	font-size: {{ (font.size * 1.5) | round | int }}pt;
+}

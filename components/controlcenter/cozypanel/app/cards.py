@@ -137,13 +137,7 @@ class Header(Card):
 
     def build(self) -> None:
         row = Gtk.Box(spacing=self.ctx.px(0.9))
-        self.avatar = Gtk.Stack(css_classes=["avatar"], overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
-        # A fixed pixel size: a Picture would ask for the image's own size (256px for SDDM's faces).
-        self.picture = Gtk.Image(pixel_size=self.ctx.px(3))
-        self.avatar.set_size_request(self.ctx.px(3), self.ctx.px(3))
-        self.avatar.add_named(icon(self.ctx.i("account"), "avatar-icon"), "icon")
-        self.avatar.add_named(self.picture, "picture")
-        row.append(self.avatar)
+        row.append(self.make_avatar(3))
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, valign=Gtk.Align.CENTER, hexpand=True)
         self.user = label("", "user-name")
         self.uptime = label("", "user-detail")
@@ -151,12 +145,25 @@ class Header(Card):
         text.append(self.uptime)
         row.append(text)
         buttons = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
-        for glyph, action, tip in (("lock", "session.lock", "Lock"), ("settings", "menu.settings", "Settings"),
-                                   ("shutdown", "powermenu.open", "Power")):
-            buttons.append(self.button(self.ctx.i(glyph), lambda a=action: self.open(a), "header-button", tooltip=tip))
+        for button in self.make_buttons("header-button"):
+            buttons.append(button)
         row.append(buttons)
         self.box.append(row)
         self.shown_avatar = None
+
+    def make_avatar(self, size: float) -> Gtk.Stack:
+        self.avatar = Gtk.Stack(css_classes=["avatar"], overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+        # A fixed pixel size: a Picture would ask for the image's own size (256px for SDDM's faces).
+        self.picture = Gtk.Image(pixel_size=self.ctx.px(size))
+        self.avatar.set_size_request(self.ctx.px(size), self.ctx.px(size))
+        self.avatar.add_named(icon(self.ctx.i("account"), "avatar-icon"), "icon")
+        self.avatar.add_named(self.picture, "picture")
+        return self.avatar
+
+    def make_buttons(self, *classes: str) -> list[Gtk.Button]:
+        return [self.button(self.ctx.i(glyph), lambda a=action: self.open(a), *classes, tooltip=tip)
+                for glyph, action, tip in (("lock", "session.lock", "Lock"), ("settings", "menu.settings", "Settings"),
+                                           ("shutdown", "powermenu.open", "Power"))]
 
     def open(self, action: str) -> None:
         self.ctx.close()
@@ -166,6 +173,9 @@ class Header(Card):
     def update(self, state: dict) -> None:
         self.user.set_label(state.get("user", ""))
         self.uptime.set_label(state.get("uptime", ""))
+        self.show_avatar(state)
+
+    def show_avatar(self, state: dict) -> None:
         avatar = state.get("avatar")
         if avatar == self.shown_avatar:
             return
@@ -226,20 +236,7 @@ class Weather(Card):
         self.stack = Gtk.Stack(css_classes=["fades"])
         self.box.append(self.stack)
 
-        now = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        top = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER)
-        self.glyph = icon("", "weather-icon")
-        top.append(self.glyph)
-        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.temp = label("", "weather-temp", ellipsize=False)
-        self.summary = label("", "dim", ellipsize=False)
-        text.append(self.temp)
-        text.append(self.summary)
-        top.append(text)
-        now.append(top)
-        self.details = label("", "dim", "weather-details", xalign=0.5)
-        now.append(self.details)
-        self.stack.add_named(now, "now")
+        self.stack.add_named(self.now_view(), "now")
 
         self.message = label("", "dim", xalign=0.5)
         self.message.set_wrap(True)
@@ -264,6 +261,29 @@ class Weather(Card):
         self.found: list[dict] = []
         self.searching = False
         self.last: dict = {}
+
+    def now_view(self) -> Gtk.Widget:
+        now = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        top = Gtk.Box(spacing=self.ctx.px(0.75), halign=Gtk.Align.CENTER)
+        self.glyph = icon("", "weather-icon")
+        top.append(self.glyph)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.temp = label("", "weather-temp", ellipsize=False)
+        self.summary = label("", "dim", ellipsize=False)
+        text.append(self.temp)
+        text.append(self.summary)
+        top.append(text)
+        now.append(top)
+        self.details = label("", "dim", "weather-details", xalign=0.5)
+        now.append(self.details)
+        return now
+
+    def show_now(self, data: dict) -> None:
+        self.glyph.set_label(self.ctx.i(f"weather_{data['kind']}"))
+        self.temp.set_label(data["temp"])
+        self.summary.set_label(data["summary"])
+        self.details.set_label(f"{data['high']} / {data['low']}   {self.ctx.i('humidity')} {data['humidity']}"
+                               f"   {self.ctx.i('location')} {data['place']}")
 
     def open_search(self) -> None:
         self.searching = True
@@ -320,11 +340,7 @@ class Weather(Card):
             return
         data = state.get("weather")
         if data:
-            self.glyph.set_label(self.ctx.i(f"weather_{data['kind']}"))
-            self.temp.set_label(data["temp"])
-            self.summary.set_label(data["summary"])
-            self.details.set_label(f"{data['high']} / {data['low']}   {self.ctx.i('humidity')} {data['humidity']}"
-                                   f"   {self.ctx.i('location')} {data['place']}")
+            self.show_now(data)
             self.stack.set_visible_child_name("now")
         elif state.get("weather_place"):
             self.message.set_label(f"Loading weather for {state['weather_place']}…")
@@ -378,34 +394,37 @@ class Toggles(Card):
         self.rows = {}
         self.updating = False
         for toggle in TOGGLES:
-            button = Gtk.ToggleButton(css_classes=["toggle"], tooltip_text=toggle.title)
-            glyph = icon(self.ctx.i(toggle.off_icon))
-            detail = None
-            if tiles:
-                box = Gtk.Box(spacing=self.ctx.px(0.75))
-                box.append(glyph)
-                text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
-                text.append(label(toggle.title, "tile-title"))
-                detail = label("", "tile-detail")
-                text.append(detail)
-                box.append(text)
-                button.set_child(box)
-            else:
-                button.set_child(glyph)
-            button.connect("toggled", self.toggled, toggle)
-            cell = button
-            if toggle.more:
-                # Laid over the toggle, not beside it, so every toggle keeps the same width.
-                cell = Gtk.Overlay(child=button)
-                more = self.more(toggle.key, toggle.more)
-                more.set_halign(Gtk.Align.END)
-                more.set_valign(Gtk.Align.CENTER if tiles else Gtk.Align.END)
-                cell.add_overlay(more)
-                press = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-                press.connect("pressed", lambda *_, k=toggle.key: self.ctx.page(self, k))
-                cell.add_controller(press)
-            self.grid.append(cell)
-            self.rows[toggle.key] = (button, glyph, detail, cell)
+            self.grid.append(self.make(toggle, tiles))
+
+    def make(self, toggle: Toggle, tiles: bool = False) -> Gtk.Widget:
+        button = Gtk.ToggleButton(css_classes=["toggle"], tooltip_text=toggle.title)
+        glyph = icon(self.ctx.i(toggle.off_icon))
+        detail = None
+        if tiles:
+            box = Gtk.Box(spacing=self.ctx.px(0.75))
+            box.append(glyph)
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
+            text.append(label(toggle.title, "tile-title"))
+            detail = label("", "tile-detail")
+            text.append(detail)
+            box.append(text)
+            button.set_child(box)
+        else:
+            button.set_child(glyph)
+        button.connect("toggled", self.toggled, toggle)
+        cell = button
+        if toggle.more:
+            # Laid over the toggle, not beside it, so every toggle keeps the same width.
+            cell = Gtk.Overlay(child=button)
+            more = self.more(toggle.key, toggle.more)
+            more.set_halign(Gtk.Align.END)
+            more.set_valign(Gtk.Align.CENTER if tiles else Gtk.Align.END)
+            cell.add_overlay(more)
+            press = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+            press.connect("pressed", lambda *_, k=toggle.key: self.ctx.page(self, k))
+            cell.add_controller(press)
+        self.rows[toggle.key] = (button, glyph, detail, cell)
+        return cell
 
     def toggled(self, button: Gtk.ToggleButton, toggle: Toggle) -> None:
         if not self.updating and self.services:
@@ -413,7 +432,7 @@ class Toggles(Card):
 
     def update(self, state: dict) -> None:
         self.updating = True
-        for toggle in TOGGLES:
+        for toggle in (t for t in TOGGLES if t.key in self.rows):
             button, glyph, detail, cell = self.rows[toggle.key]
             present = state.get(toggle.key) is not None
             cell.get_parent().set_visible(present)
