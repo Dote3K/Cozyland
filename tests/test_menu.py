@@ -1,11 +1,14 @@
 import json
+import shutil
+import subprocess
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from cozy.menu import UP, Menu
+from cozy import stills
+from cozy.menu import UP, Item, Menu
 from cozy.paths import Paths
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,11 +22,42 @@ class WallpaperMenuTest(unittest.TestCase):
             for theme, count, offered in (("tokyonight", 1, True), ("tokyonight", 2, False), ("my-own", 1, False)):
                 images = [root / f"{n}.png" for n in range(count)]
                 with (patch("cozy.menu.load_actions", return_value={}), patch("cozy.menu.wallpaper.images", return_value=images),
-                      patch("cozy.menu.stills.still", side_effect=lambda path, _cache: path),
+                      patch("cozy.menu.stills.thumb", side_effect=lambda path, _cache: path),
                       patch("cozy.menu.load_user_config") as config):
                     config.return_value.theme = theme
                     labels = [item.label for item in Menu(paths).wallpapers()]
                 self.assertEqual("Download more" in labels, offered, (theme, count))
+
+
+class PagingTest(unittest.TestCase):
+    def command(self, count: int, grid: bool) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "grid.rasi").write_text("listview {\n\tcolumns: 3;\n\tlines: 2;\n}\n")
+            paths = Paths(dots=ROOT, config=root, state=root, cache=root, hypr_config=root)
+            actions = {"launcher.dmenu": "rofi -dmenu", "launcher.grid": f"rofi -dmenu -theme {root}/grid.rasi"}
+            with patch("cozy.menu.load_actions", return_value=actions), patch("cozy.menu.subprocess.run") as run:
+                run.return_value.returncode = 1
+                Menu(paths).choose([Item(str(n)) for n in range(count)], "", grid=grid)
+                return run.call_args[0][0][2]
+
+    def test_arrows_come_with_the_second_page(self) -> None:
+        for count, grid, paged in ((6, True, False), (7, True, True), (12, False, False), (13, False, True)):
+            self.assertEqual("pager" in self.command(count, grid), paged, (count, grid))
+
+
+class ThumbTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+    def test_any_shape_becomes_a_small_wide_picture_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "tall.png"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=900x1200", "-frames:v", "1", str(source)], check=True)
+            made = stills.thumb(source, Path(tmp) / "cache")
+            shape = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(made)],
+                                   capture_output=True, text=True).stdout.strip()
+            self.assertEqual(shape, "640,360")
+            before = made.stat().st_mtime_ns
+            self.assertEqual(stills.thumb(source, Path(tmp) / "cache").stat().st_mtime_ns, before)
 
 
 class SettingsMenuTest(unittest.TestCase):

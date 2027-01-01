@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tomllib
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,7 +21,16 @@ def notes_preview_lines() -> int:
     from .notes import PREVIEW_LINES
 
     return PREVIEW_LINES
+LINES = 12
 EMOJI = Path("/usr/share/rofi-emoji/all_emojis.txt")
+
+
+def _grid_page(command: str) -> int:
+    theme = re.search(r"-theme (\S+)", command)
+    if not theme or not Path(theme[1]).is_file():
+        return LINES
+    sizes = dict(re.findall(r"^\s*(columns|lines):\s*(\d+);", Path(theme[1]).read_text(), re.M))
+    return int(sizes.get("columns", 1)) * int(sizes.get("lines", LINES))
 
 
 @dataclass
@@ -75,7 +85,9 @@ class Menu:
         if matching:
             command += f" -matching {matching}"
         command += "" if custom else " -no-custom"
-        command += "" if grid else f" -l {min(len(rows), 12) if custom else max(1, min(len(rows), 12))}"
+        command += "" if grid else f" -l {min(len(rows), LINES) if custom else max(1, min(len(rows), LINES))}"
+        if len(rows) > (_grid_page(self.actions[key]) if grid else LINES):
+            command += " -theme-str 'inputbar { children: [ prompt, entry, pager ]; } listview { scrollbar: true; }'"
         if placeholder:
             command += f" -theme-str 'entry {{ placeholder: \"{placeholder}\"; }}'"
         separator = "\x1e" if lines > 1 else "\n"
@@ -137,13 +149,18 @@ class Menu:
 
     def wallpapers(self) -> list[Item]:
         theme = load_user_config(self.paths.user_config).theme
-        items = []
-        for path in wallpaper.images(theme):
+        images = wallpaper.images(theme)
+
+        def preview(path: Path) -> Path | None:
             try:
-                preview = stills.still(path, self.paths.cache)
+                return stills.thumb(path, self.paths.cache)
             except CozyError:
-                continue
-            items.append(Item(path.stem, image=str(preview), run=self.cozy_cmd("wallpaper", str(path))))
+                return None
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            previews = list(pool.map(preview, images))
+        items = [Item(path.stem, image=str(image), run=self.cozy_cmd("wallpaper", str(path)))
+                 for path, image in zip(images, previews) if image]
         if len(items) < 2 and (self.paths.dots / "themes" / theme).is_dir():
             items.append(Item("Download more", self.i("download"), self.fetch_wallpapers))
         return items

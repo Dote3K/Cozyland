@@ -5,7 +5,7 @@
 window {
 	location: center;
 	anchor: center;
-	width: 49em;
+	width: 57em;
 }
 
 listview {
@@ -28,8 +28,10 @@ element selected.normal {
 	border-color: @primary;
 }
 
+/* Rofi gives an icon a square slot; previews are 16:9, so the empty part above and below is taken back. */
 element-icon {
-	size: 10em;
+	size: 12em;
+	margin: -2.3em 0;
 	horizontal-align: 0.5;
 }
 

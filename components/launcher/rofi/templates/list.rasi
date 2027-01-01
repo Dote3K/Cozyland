@@ -51,6 +51,45 @@ entry {
 	cursor: text;
 }
 
+/* cozy menu turns these on when a list runs past its first page. */
+pager {
+	orientation: horizontal;
+	expand: false;
+	spacing: 0.3em;
+	children: [ button-previous, button-next ];
+}
+
+button-previous,
+button-next {
+	expand: false;
+	padding: 0.1em 0.7em;
+	background-color: transparent;
+	text-color: @muted;
+	vertical-align: 0.5;
+	font: "{{ font.mono }} Propo {{ font.size + 2 }}";
+}
+
+button-previous {
+	content: "{{ icons.chevron_left }}";
+	action: "kb-page-prev";
+}
+
+button-next {
+	content: "{{ icons.chevron_right }}";
+	action: "kb-page-next";
+}
+
+scrollbar {
+	width: 0.3em;
+	padding: 0;
+	margin: 0 0 0 0.4em;
+	handle-width: 0.3em;
+	handle-color: @primary;
+	handle-rounded-corners: {{ "true" if deco.rounding else "false" }};
+	background-color: @surface;
+	border-radius: {{ "0.15em" if deco.rounding else 0 }};
+}
+
 message {
 	padding: 0.4em 0.6em;
 	background-color: @surface;
