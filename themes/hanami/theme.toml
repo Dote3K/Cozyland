@@ -1,0 +1,53 @@
+[meta]
+name = "Hanami"
+
+[colors]
+bg = "#18232f"
+bg_alt = "#121b25"
+surface = "#253443"
+overlay = "#465a6d"
+fg = "#f1f4fb"
+fg_muted = "#c3d2e2"
+fg_subtle = "#7e93a8"
+primary = "#86cdf5"
+secondary = "#f4b6d0"
+accent = "#b4d9a0"
+error = "#f58f8f"
+warning = "#f0d28e"
+success = "#9fd6a4"
+info = "#8be0e4"
+selection = "#33506a"
+border_active = ["#86cdf5", "#f4b6d0", "#b4d9a0"]
+border_inactive = "#36495b"
+ansi = [
+  "#253443", "#f58f8f", "#a9d79b", "#f0d28e", "#86cdf5", "#f4b6d0", "#8be0e4", "#d5e0ec",
+  "#6b8096", "#f9a8a8", "#c0e3b0", "#f6dfab", "#a6dbf9", "#f9cbde", "#a9eaec", "#f1f4fb",
+]
+
+[deco]
+border_size = 2
+rounding = 0
+gaps_in = 4
+gaps_out = 8
+active_opacity = 0.78
+inactive_opacity = 0.7
+blur = true
+shadow = false
+border_style = "animated"
+border_angle = 45
+blur_size = 8
+blur_passes = 4
+panel_opacity = 0.8
+animation = "smooth"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
