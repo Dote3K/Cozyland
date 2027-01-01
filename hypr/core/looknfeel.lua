@@ -112,10 +112,38 @@ hl.animation({ leaf = "layers", enabled = true, speed = 3.8, bezier = "cozyOut" 
 for leaf, spec in pairs(presets[d.animation] or presets.smooth) do
 	hl.animation({ leaf = leaf, enabled = true, speed = spec.speed, bezier = spec.bezier, spring = spec.spring, style = spec.style })
 end
--- Only windows opened while this leaf is on can loop, so the other themes run one turn too short to see.
--- Otherwise a switch to a turning border would leave every open window still.
-local turning = d.border_style == "animated"
-hl.animation({ leaf = "borderangle", enabled = true, speed = turning and 100 or 0.1, bezier = "cozyLinear", style = turning and "loop" or "once" })
+-- Only windows opened while this leaf is on can loop, so a still border runs one turn too short to see.
+-- Otherwise a switch to a turning one would leave every open window still.
+local function turn_border(on)
+	hl.animation({ leaf = "borderangle", enabled = true, speed = on and 100 or 0.1, bezier = "cozyLinear", style = on and "loop" or "once" })
+end
+
+-- A turning border redraws the screen without pause, so it rests on battery,
+-- and while animations are off, when it would start over on every frame.
+local function may_turn()
+	return hl.get_config("animations.enabled") and not Cozy.on_battery()
+end
+
+if d.border_style == "animated" then
+	local turning = may_turn()
+	turn_border(turning)
+	local function watch()
+		hl.timer(function()
+			if may_turn() ~= turning then
+				turning = not turning
+				turn_border(turning)
+			end
+		end, { timeout = 5000, type = "repeat" })
+	end
+	-- Hyprland crashes on a timer made before it runs, which is at login and under --verify-config.
+	if #hl.get_monitors() > 0 then
+		watch()
+	else
+		hl.on("hyprland.start", watch)
+	end
+else
+	turn_border(false)
+end
 
 -- Frost what is behind translucent bars and panels; the alpha floor keeps clear margins unblurred.
 -- GTK4 surfaces (control center, swaync, swayosd) ask for blur themselves through CSS backdrop-filter.

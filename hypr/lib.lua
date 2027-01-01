@@ -53,3 +53,17 @@ end
 function Cozy.mode(name)
 	return Cozy.modes[name] == true
 end
+
+function Cozy.on_battery()
+	for _, name in ipairs({ "BAT0", "BAT1", "BATT" }) do
+		local file = io.open("/sys/class/power_supply/" .. name .. "/status")
+		if file then
+			local status = file:read("l")
+			file:close()
+			if status == "Discharging" then
+				return true
+			end
+		end
+	end
+	return false
+end
