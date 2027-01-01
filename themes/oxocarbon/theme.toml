@@ -1,0 +1,53 @@
+[meta]
+name = "Oxocarbon"
+
+[colors]
+bg = "#161616"
+bg_alt = "#0e0e0e"
+surface = "#262626"
+overlay = "#525252"
+fg = "#f2f4f8"
+fg_muted = "#c1c7cd"
+fg_subtle = "#787878"
+primary = "#ff7eb6"
+secondary = "#78a9ff"
+accent = "#3ddbd9"
+error = "#fa4d56"
+warning = "#f1c21b"
+success = "#42be65"
+info = "#33b1ff"
+selection = "#393939"
+border_active = ["#ff7eb6", "#be95ff", "#78a9ff"]
+border_inactive = "#393939"
+ansi = [
+  "#262626", "#fa4d56", "#42be65", "#f1c21b", "#78a9ff", "#be95ff", "#3ddbd9", "#dde1e6",
+  "#6f6f6f", "#ff7eb6", "#42be65", "#f1c21b", "#82cfff", "#be95ff", "#08bdba", "#f2f4f8",
+]
+
+[deco]
+border_size = 2
+rounding = 0
+gaps_in = 4
+gaps_out = 8
+active_opacity = 0.74
+inactive_opacity = 0.66
+blur = true
+shadow = false
+border_style = "gradient"
+border_angle = 45
+blur_size = 8
+blur_passes = 3
+panel_opacity = 0.82
+animation = "smooth"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
