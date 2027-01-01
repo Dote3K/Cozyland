@@ -1,25 +1,33 @@
 @import url("base.css");
 
-/* mini: only what gets pressed, small enough to open and dismiss without reading. */
 .style-mini .card {
-	background: transparent;
-	padding: 0.27em 0.14em;
+	background: none;
+	padding: 0;
+}
+
+.style-mini .page {
+	background: none;
+}
+
+.style-mini .pillar,
+.style-mini .toggle {
+	background-color: {{ colors.overlay | rgba(0.45) }};
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
+}
+
+.style-mini .toggle {
+	min-height: 2.9em;
+	padding: 0;
 }
 
 .style-mini .card-media {
-	padding-top: 0.75em;
-	border-top: 1px solid {{ colors.surface }};
+	padding-bottom: 0.3em;
+}
+
+.style-mini .controls {
+	margin-right: -0.6em;
 }
 
 .style-mini .track-title {
 	font-size: {{ font.size }}pt;
-}
-
-.style-mini .card-media .controls button {
-	padding-left: 0.2em;
-	padding-right: 0.2em;
-}
-
-.style-mini .card-media button:disabled .icon {
-	color: {{ colors.fg_subtle }};
 }

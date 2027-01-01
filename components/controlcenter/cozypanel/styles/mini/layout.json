@@ -1,11 +1,12 @@
 {
-	"width": 21,
+	"width": 22,
+	"spacing": 0.6,
 	"placement": "button",
 	"columns": [
 		[
-			{ "card": "toggles" },
-			{ "card": "sliders" },
-			{ "card": "media", "variant": "slim" }
+			{ "card": "media", "variant": "slim" },
+			{ "card": "bars" },
+			{ "card": "toggles", "variant": "line" }
 		]
 	]
 }

@@ -149,6 +149,11 @@ class Pillars(Sliders):
             self.rows[key] = (scale, value, glyph, pillar, send)
 
 
+class Bars(Pillars):
+    name = "bars"
+    lying = True
+
+
 class Album(Media):
     name = "album"
 
@@ -299,4 +304,4 @@ class Dock(Shortcuts):
         self.box.append(row)
 
 
-TILES = {card.name: card for card in (Now, Sky, Pillars, Album, Keys, Vitals, Month, Battery, Dock)}
+TILES = {card.name: card for card in (Now, Sky, Pillars, Bars, Album, Keys, Vitals, Month, Battery, Dock)}

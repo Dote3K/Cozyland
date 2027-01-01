@@ -160,6 +160,16 @@
 	color: {{ ui.on_mode_normal }};
 }
 
+/* In a single row a mark on every toggle would crowd the icons. */
+.cozy-controlcenter .variant-line .more {
+	opacity: 0;
+}
+
+.cozy-controlcenter .variant-line flowboxchild:hover .more,
+.cozy-controlcenter .variant-line .more:focus {
+	opacity: 1;
+}
+
 .cozy-controlcenter .page {
 	background-color: {{ colors.surface | rgba(0.55) }};
 	padding: 0.75em;
@@ -610,4 +620,26 @@
 
 .cozy-controlcenter .pillar-more {
 	margin-top: 0.5em;
+}
+
+.cozy-controlcenter .card-bars .pillar {
+	min-height: 2.9em;
+}
+
+.cozy-controlcenter .card-bars scale trough,
+.cozy-controlcenter .card-bars scale highlight {
+	min-width: 0;
+	min-height: 4em;
+}
+
+.cozy-controlcenter .card-bars scale trough {
+	margin: -0.55em 0;
+}
+
+.cozy-controlcenter .card-bars .pillar-knob {
+	margin: 0 0 0 0.35em;
+}
+
+.cozy-controlcenter .card-bars .pillar-more {
+	margin: 0 0.35em 0 0;
 }

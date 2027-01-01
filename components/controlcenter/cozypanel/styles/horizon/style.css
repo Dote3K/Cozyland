@@ -63,15 +63,6 @@
 	color: {{ colors.primary }};
 }
 
-.style-horizon .card-toggles .more {
-	opacity: 0;
-}
-
-.style-horizon .card-toggles flowboxchild:hover .more,
-.style-horizon .card-toggles .more:focus {
-	opacity: 1;
-}
-
 .style-horizon .card-toggles .more .icon {
 	color: {{ colors.fg }};
 }
