@@ -1,0 +1,53 @@
+[meta]
+name = "Nord"
+
+[colors]
+bg = "#2e3440"
+bg_alt = "#272c36"
+surface = "#3b4252"
+overlay = "#4c566a"
+fg = "#eceff4"
+fg_muted = "#d8dee9"
+fg_subtle = "#7b88a1"
+primary = "#88c0d0"
+secondary = "#81a1c1"
+accent = "#8fbcbb"
+error = "#bf616a"
+on_error = "#0f1216"
+warning = "#ebcb8b"
+success = "#a3be8c"
+info = "#5e81ac"
+selection = "#434c5e"
+border_active = "#88c0d0"
+border_inactive = "#434c5e"
+ansi = [
+  "#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+  "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
+]
+
+[deco]
+border_size = 2
+rounding = 5
+gaps_in = 5
+gaps_out = 10
+active_opacity = 1.0
+inactive_opacity = 1.0
+blur = false
+shadow = true
+border_style = "solid"
+shadow_range = 20
+shadow_opacity = 0.45
+shadow_color = "#1c2028"
+animation = "gentle"
+
+[font]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+size = 11
+
+[gtk]
+scheme = "dark"
+theme = "adw-gtk3-dark"
+icons = "Papirus-Dark"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 24
