@@ -1,0 +1,80 @@
+@import url("base.css");
+
+{% set sheet = colors.bg | rgba(0.56 if deco.blur else deco.panel_opacity) %}
+{% set round = (deco.rounding * 1.8) | round | int %}
+.control-center,
+.floating-notifications scrolledwindow {
+	background: {{ sheet }};
+	border: 1px solid {{ colors.fg | rgba(0.14) }};
+	border-radius: {{ round }}px;
+}
+
+{%- if deco.blur and deco.panel_opacity >= 1 %}
+
+.control-center,
+.floating-notifications scrolledwindow {
+	backdrop-filter: blur(20px);
+}
+{%- endif %}
+
+.control-center {
+	padding: 0.5em;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+	padding: 0.8em 1em;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+	margin: 0.1em 0.9em 0.1em 0;
+	border-radius: {{ "50%" if deco.rounding else 0 }};
+}
+
+.floating-notifications :not(:first-child) > .notification-row .notification-background .notification {
+	border-top: none;
+}
+
+.control-center .notification-row .notification-background {
+	padding: 0.15em 0;
+}
+
+.control-center .notification-row .notification-background .notification,
+.control-center .notification-row .notification-background .notification.critical {
+	background: {{ colors.fg | rgba(0.06) }};
+	border: none;
+	border-radius: {{ deco.rounding }}px;
+}
+
+.control-center .notification-row:focus {
+	background: transparent;
+}
+
+.control-center .notification-row:focus .notification-background .notification,
+.control-center .notification-row .notification-background:hover .notification {
+	background: {{ colors.fg | rgba(0.12) }};
+}
+
+.widget-title {
+	margin: 0;
+	padding: 0.6em 0.6em 0.2em 0.9em;
+}
+
+.widget-dnd {
+	margin: 0;
+	padding: 0.2em 0.6em 0.7em 0.9em;
+}
+
+.widget-title > label {
+	font-size: {{ font.size + 7 }}px;
+	font-weight: bold;
+}
+
+.widget-title > button {
+	background: {{ colors.fg | rgba(0.08) }};
+	border: none;
+}
+
+.widget-dnd label {
+	color: {{ colors.fg_muted }};
+	font-size: {{ font.size + 2 }}px;
+}
