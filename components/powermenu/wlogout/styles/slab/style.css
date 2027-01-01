@@ -1,0 +1,52 @@
+* {
+	background-image: none;
+	box-shadow: none;
+	font-family: "{{ font.mono }}";
+	font-size: {{ font.size }}pt;
+}
+
+window {
+	background-color: {{ colors.bg | rgba(0.2 if deco.blur else 0.6) }};
+}
+
+/* One sheet cut into six, where the choice under the pointer stands taller than the rest. */
+button {
+	color: {{ colors.fg }};
+	background-color: {{ colors.bg | rgba(0.55 if deco.blur else 0.95) }};
+	background-repeat: no-repeat;
+	background-position: center 42%;
+	background-size: 42%;
+	border: none;
+	border-radius: 0;
+	margin: 2em 0;
+	padding: 0;
+	min-width: 7em;
+	transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+{% set round = (deco.rounding * 2.4) | round | int %}
+#lock {
+	border-radius: {{ round }}px 0 0 {{ round }}px;
+}
+
+#shutdown {
+	border-radius: 0 {{ round }}px {{ round }}px 0;
+}
+
+button:focus {
+	background-color: {{ colors.bg | mix(colors.primary, 0.3) | rgba(0.7 if deco.blur else 0.95) }};
+	outline-style: none;
+}
+
+button:hover {
+	background-color: {{ colors.bg | mix(colors.primary, 0.45) | rgba(0.78 if deco.blur else 0.95) }};
+	background-size: 54%;
+	border-radius: {{ round }}px;
+	margin: 0;
+}
+
+{% for name in ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"] %}
+#{{ name }} {
+	background-image: url("{{ paths.unit }}/icons/{{ name }}.svg");
+}
+{% endfor %}

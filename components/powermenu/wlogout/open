@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # wlogout stretches buttons to fill the space inside its margins, so margins decide the button size:
-# each style's geometry file gives "size gap per_row"; size 0 lets the grid fill most of the screen.
+# each style's geometry file gives "size gap per_row [height]"; size 0 lets the grid fill most of the screen.
 set -euo pipefail
 pkill -x wlogout && exit 0
 unit="$1"
-read -r size gap per_row < "$unit/geometry"
+read -r size gap per_row tall < "$unit/geometry"
 per_row="${per_row:-6}"
+tall="${tall:-$size}"
 buttons=6
 rows=$(((buttons + per_row - 1) / per_row))
 read -r width height < <(hyprctl -j monitors | jq -r '.[] | select(.focused) | "\(.width / .scale | floor) \(.height / .scale | floor)"')
@@ -14,7 +15,7 @@ if [ "$size" -eq 0 ]; then
 	vertical=$((height * 16 / 100))
 else
 	side=$(((width - per_row * size - (per_row - 1) * gap) / 2))
-	vertical=$(((height - rows * size - (rows - 1) * gap) / 2))
+	vertical=$(((height - rows * tall - (rows - 1) * gap) / 2))
 fi
 exec wlogout --protocol layer-shell -b "$per_row" -c "$gap" -r "$gap" \
 	-L "$side" -R "$side" -T "$vertical" -B "$vertical" \

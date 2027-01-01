@@ -1,0 +1,1 @@
+{{ options.size or (font.size * 12.5) | round | int }} 0 6 {{ (options.size or font.size * 12.5) | round | int * 2 }}
