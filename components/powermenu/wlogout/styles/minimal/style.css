@@ -20,16 +20,17 @@ button {
 	padding: 0;
 	min-width: {{ options.size or (font.size * 10.9) | round | int }}px;
 	min-height: {{ options.size or (font.size * 10.9) | round | int }}px;
+	outline: {{ [deco.border_size, 2] | max }}px solid {{ colors.primary }};
+	outline-offset: -{{ [deco.border_size, 2] | max }}px;
+	-gtk-outline-radius: {{ deco.rounding }}px;
 	transition: all 0.2s ease;
 }
 
-button:focus,
 button:hover {
 	color: {{ colors.primary }};
 	background-color: {{ colors.surface }};
 	border-color: {{ colors.primary }};
 	background-size: 50%;
-	outline-style: none;
 }
 
 {% for name in ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"] %}

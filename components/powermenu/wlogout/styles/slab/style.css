@@ -9,22 +9,28 @@ window {
 	background-color: {{ colors.bg | rgba(0.2 if deco.blur else 0.6) }};
 }
 
+{% set grow = (font.size * 2.6) | round | int %}
+{# A rounder corner than the tile grows would cut notches into the sheet beside it. #}
+{% set round = [(deco.rounding * 2.4) | round | int, grow] | min %}
 /* One sheet cut into six, where the choice under the pointer stands taller than the rest. */
 button {
 	color: {{ colors.fg }};
 	background-color: {{ colors.bg | rgba(0.55 if deco.blur else 0.95) }};
 	background-repeat: no-repeat;
+	background-origin: content-box;
 	background-position: center 42%;
 	background-size: 42%;
 	border: none;
 	border-radius: 0;
-	margin: 2em 0;
+	margin: {{ grow }}px 0;
 	padding: 0;
 	min-width: 7em;
-	transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+	outline: 2px solid {{ colors.primary }};
+	outline-offset: -{{ (font.size * 0.9) | round | int }}px;
+	-gtk-outline-radius: {{ [round - font.size, 0] | max | round | int }}px;
+	transition: all 0.2s ease-out;
 }
 
-{% set round = (deco.rounding * 2.4) | round | int %}
 #lock {
 	border-radius: {{ round }}px 0 0 {{ round }}px;
 }
@@ -33,16 +39,14 @@ button {
 	border-radius: 0 {{ round }}px {{ round }}px 0;
 }
 
-button:focus {
-	background-color: {{ colors.bg | mix(colors.primary, 0.3) | rgba(0.7 if deco.blur else 0.95) }};
-	outline-style: none;
-}
-
-button:hover {
+/* What the margin gives up the padding takes, so the icon and its name hold still while the tile grows. */
+button:hover,
+#lock:hover,
+#shutdown:hover {
 	background-color: {{ colors.bg | mix(colors.primary, 0.45) | rgba(0.78 if deco.blur else 0.95) }};
-	background-size: 54%;
 	border-radius: {{ round }}px;
 	margin: 0;
+	padding: {{ grow }}px 0;
 }
 
 {% for name in ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"] %}

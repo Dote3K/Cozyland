@@ -21,16 +21,17 @@ button {
 	padding: 0;
 	/* Wider than any label, or the grid gives the longer names wider columns. */
 	min-width: 7em;
+	outline: {{ [deco.border_size, 2] | max }}px solid {{ colors.primary }};
+	outline-offset: -{{ [deco.border_size, 2] | max }}px;
+	-gtk-outline-radius: {{ deco.rounding }}px;
 	transition: all 0.2s ease;
 }
 
-button:focus,
 button:hover {
 	color: {{ colors.primary }};
 	background-color: {{ colors.surface }};
 	border-color: {{ colors.primary }};
 	background-size: 33%;
-	outline-style: none;
 }
 
 {% for name in ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"] %}
