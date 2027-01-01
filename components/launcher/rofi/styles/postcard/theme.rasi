@@ -29,7 +29,7 @@ space {
 tabs {
 	orientation: horizontal;
 	expand: false;
-	children: [ mode-switcher, space ];
+	children: [ space, mode-switcher, space ];
 }
 
 mode-switcher {
@@ -39,7 +39,8 @@ mode-switcher {
 
 button {
 	expand: false;
-	padding: 0.55em 0.75em;
+	width: 2.35em;
+	padding: 0.5em 0;
 	background-color: {{ colors.bg | rgba(0.78) }};
 	text-color: @fg;
 	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
@@ -48,7 +49,7 @@ button {
 listbox {
 	padding: 1.2em;
 	spacing: 0.8em;
-	children: [ inputbar, message, listview ];
+	children: [ searchrow, message, listview ];
 }
 
 listview {

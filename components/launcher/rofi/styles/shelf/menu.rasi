@@ -15,7 +15,7 @@ banner {
 	padding: 2.2em 1em 1em 1em;
 	border-radius: {{ ((deco.rounding * 1.6) | round | int) ~ "px " ~ ((deco.rounding * 1.6) | round | int) ~ "px 0 0" }};
 	background-image: url("{{ paths.state }}/wallpaper", width);
-	children: [ inputbar ];
+	children: [ searchrow ];
 }
 
 inputbar {
@@ -28,4 +28,11 @@ listbox {
 	padding: 0.8em 1em 1em 1em;
 	spacing: 0.6em;
 	children: [ message, listview ];
+}
+
+button-previous,
+button-next {
+	width: 2.2em;
+	background-color: {{ colors.bg | rgba(0.82) }};
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
 }

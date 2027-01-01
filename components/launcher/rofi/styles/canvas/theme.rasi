@@ -31,7 +31,7 @@ imagebox {
 
 listbox {
 	spacing: 0.6em;
-	children: [ inputbar, message, listview, mode-switcher ];
+	children: [ searchrow, message, listview, mode-switcher ];
 }
 
 mode-switcher {

@@ -13,7 +13,7 @@ window {
 
 mainbox {
 	spacing: 1.8em;
-	children: [ inputbar, message, listview, mode-switcher ];
+	children: [ searchrow, message, listview, mode-switcher ];
 }
 
 mode-switcher {
@@ -22,7 +22,7 @@ mode-switcher {
 	spacing: 0.5em;
 }
 
-inputbar {
+searchrow {
 	margin: 0 32%;
 }
 

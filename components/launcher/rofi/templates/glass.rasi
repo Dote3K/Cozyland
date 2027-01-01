@@ -15,7 +15,9 @@ inputbar {
 }
 
 message,
-button {
+button,
+button-previous,
+button-next {
 	background-color: {{ colors.fg | rgba(0.08) }};
 }
 
@@ -42,8 +44,4 @@ element-text {
 element selected.normal {
 	background-color: @primary;
 	text-color: {{ colors.on_primary }};
-}
-
-scrollbar {
-	background-color: {{ colors.fg | rgba(0.12) }};
 }

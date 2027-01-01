@@ -20,7 +20,7 @@ imagebox {
 	expand: false;
 	padding: 6.5em 0.7em 0.7em 0.7em;
 	background-image: url("{{ paths.state }}/wallpaper", width);
-	children: [ inputbar ];
+	children: [ searchrow ];
 }
 
 inputbar {

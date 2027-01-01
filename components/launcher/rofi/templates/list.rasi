@@ -28,10 +28,18 @@ window {
 
 mainbox {
 	spacing: 0.6em;
-	children: [ inputbar, message, listview ];
+	children: [ searchrow, message, listview ];
+}
+
+searchrow {
+	orientation: horizontal;
+	expand: false;
+	spacing: 0.5em;
+	children: [ inputbar ];
 }
 
 inputbar {
+	expand: true;
 	padding: 0.5em 0.6em;
 	spacing: 0.6em;
 	background-color: @surface;
@@ -51,22 +59,18 @@ entry {
 	cursor: text;
 }
 
-/* cozy menu turns these on when a list runs past its first page. */
-pager {
-	orientation: horizontal;
-	expand: false;
-	spacing: 0.3em;
-	children: [ button-previous, button-next ];
-}
-
+/* cozy menu adds these beside the search when a list runs past its first page. */
 button-previous,
 button-next {
 	expand: false;
-	padding: 0.1em 0.7em;
-	background-color: transparent;
-	text-color: @muted;
+	width: 2em;
+	background-color: @surface;
+	text-color: @fg;
+	horizontal-align: 0.5;
 	vertical-align: 0.5;
-	font: "{{ font.mono }} Propo {{ font.size + 2 }}";
+	cursor: pointer;
+	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
+	font: "{{ font.mono }} Propo {{ (font.size * 1.9) | round | int }}";
 }
 
 button-previous {
@@ -77,17 +81,6 @@ button-previous {
 button-next {
 	content: "{{ icons.chevron_right }}";
 	action: "kb-page-next";
-}
-
-scrollbar {
-	width: 0.3em;
-	padding: 0;
-	margin: 0 0 0 0.4em;
-	handle-width: 0.3em;
-	handle-color: @primary;
-	handle-rounded-corners: {{ "true" if deco.rounding else "false" }};
-	background-color: @surface;
-	border-radius: {{ "0.15em" if deco.rounding else 0 }};
 }
 
 message {
@@ -148,13 +141,14 @@ element-text {
 
 /* Mode tabs, shown by styles that add a mode-switcher. */
 button {
-	padding: 0.6em 0;
+	padding: 0.5em 0;
 	background-color: @surface;
 	text-color: @muted;
 	horizontal-align: 0.5;
+	vertical-align: 0.5;
 	cursor: pointer;
 	border-radius: {{ (deco.rounding * 0.6) | round | int }}px;
-	font: "{{ font.mono }} {{ font.size + 4 }}";
+	font: "{{ font.mono }} Propo {{ font.size + 4 }}";
 }
 
 button selected {

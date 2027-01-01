@@ -43,7 +43,7 @@ class PagingTest(unittest.TestCase):
 
     def test_arrows_come_with_the_second_page(self) -> None:
         for count, grid, paged in ((6, True, False), (7, True, True), (12, False, False), (13, False, True)):
-            self.assertEqual("pager" in self.command(count, grid), paged, (count, grid))
+            self.assertEqual("button-next" in self.command(count, grid), paged, (count, grid))
 
 
 class ThumbTest(unittest.TestCase):

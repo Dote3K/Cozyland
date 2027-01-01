@@ -4,9 +4,13 @@
 mainbox {
 	padding: 0.7em;
 	spacing: 0.6em;
-	children: [ inputbar, message, listview ];
+	children: [ searchrow, message, listview ];
 }
 
 inputbar {
 	background-color: @surface;
+}
+
+listview {
+	lines: 20;
 }

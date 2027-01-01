@@ -3,3 +3,8 @@
 listview {
 	lines: 8;
 }
+
+button-previous,
+button-next {
+	width: 3.2em;
+}

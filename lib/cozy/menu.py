@@ -25,12 +25,12 @@ LINES = 12
 EMOJI = Path("/usr/share/rofi-emoji/all_emojis.txt")
 
 
-def _grid_page(command: str) -> int:
+def _page(command: str, default: int) -> int:
     theme = re.search(r"-theme (\S+)", command)
     if not theme or not Path(theme[1]).is_file():
-        return LINES
+        return default
     sizes = dict(re.findall(r"^\s*(columns|lines):\s*(\d+);", Path(theme[1]).read_text(), re.M))
-    return int(sizes.get("columns", 1)) * int(sizes.get("lines", LINES))
+    return int(sizes.get("columns", 1)) * int(sizes.get("lines", default))
 
 
 @dataclass
@@ -86,8 +86,9 @@ class Menu:
             command += f" -matching {matching}"
         command += "" if custom else " -no-custom"
         command += "" if grid else f" -l {min(len(rows), LINES) if custom else max(1, min(len(rows), LINES))}"
-        if len(rows) > (_grid_page(self.actions[key]) if grid else LINES):
-            command += " -theme-str 'inputbar { children: [ prompt, entry, pager ]; } listview { scrollbar: true; }'"
+        page = _page(self.actions[key], LINES)
+        if len(rows) > (page if grid else max(page, LINES)):
+            command += " -theme-str 'searchrow { children: [ inputbar, button-previous, button-next ]; }'"
         if placeholder:
             command += f" -theme-str 'entry {{ placeholder: \"{placeholder}\"; }}'"
         separator = "\x1e" if lines > 1 else "\n"

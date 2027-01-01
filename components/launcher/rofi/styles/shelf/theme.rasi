@@ -22,7 +22,6 @@ banner {
 }
 
 inputbar {
-	expand: true;
 	padding: 0.65em 1em;
 	background-color: {{ colors.bg | rgba(0.82) }};
 	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
@@ -35,7 +34,8 @@ mode-switcher {
 
 button {
 	expand: false;
-	padding: 0.45em 0.75em;
+	width: 2.3em;
+	padding: 0.45em 0;
 	background-color: {{ colors.bg | rgba(0.82) }};
 	text-color: @fg;
 	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;

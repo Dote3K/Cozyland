@@ -14,8 +14,11 @@ mainbox {
 	spacing: 1.2em;
 }
 
+searchrow {
+	margin: 0 30%;
+}
+
 inputbar {
-	margin: 0 32%;
 	background-color: {{ colors.fg | rgba(0.08) }};
 	border-radius: {{ deco.rounding }}px;
 }

@@ -47,3 +47,10 @@ element-icon {
 element-text {
 	horizontal-align: 0.5;
 }
+
+button-previous,
+button-next {
+	width: 2.2em;
+	background-color: {{ colors.fg | rgba(0.08) }};
+	border-radius: {{ (deco.rounding * 2.4) | round | int }}px;
+}
