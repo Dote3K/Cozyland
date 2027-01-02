@@ -79,5 +79,7 @@ bat
 zoxide
 yazi
 git-delta
+fastfetch
+librsvg
 # Video wallpapers; GIFs play through awww.
 mpvpaper

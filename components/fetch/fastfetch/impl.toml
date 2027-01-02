@@ -1,0 +1,7 @@
+packages = ["fastfetch", "librsvg"]
+default_style = "minimal"
+on_apply = ["{{ paths.unit_src }}/draw-logo {{ paths.unit }}"]
+
+[[link]]
+file = "{{ paths.config_home }}/fastfetch/config.jsonc"
+source = "{{ paths.unit }}/config.jsonc"

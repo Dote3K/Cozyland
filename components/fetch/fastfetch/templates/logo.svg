@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="178 177 256 256">
+  <defs>
+    <linearGradient id="theme" gradientUnits="userSpaceOnUse" x1="205" y1="200" x2="402" y2="398">
+      <stop offset="0" stop-color="{{ colors.primary }}"/>
+      <stop offset="1" stop-color="{{ colors.secondary }}"/>
+    </linearGradient>
+    <clipPath id="flower">
+{% for turn in range(0, 360, 72) %}
+      <path transform="rotate({{ turn }} 303.4 299.32)" d="M304.83 292.7 C280.8 284.07 251.49 277.39 229.13 280.43 C213.3 267.43 209.34 255.41 209.43 242.01 C209.5 231.37 212.65 219.96 215.91 210.46 L232.42 216.79 L230.18 199.1 C252.75 197.69 272.13 197.76 286.75 214.97 C301.89 233.49 304.75 264.9 304.83 292.7 Z"/>
+{% endfor %}
+    </clipPath>
+  </defs>
+  <rect x="178" y="177" width="256" height="256" fill="url(#theme)" clip-path="url(#flower)"/>
+</svg>

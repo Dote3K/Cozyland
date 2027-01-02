@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# kitty only draws PNG files.
+exec rsvg-convert --height 384 "$1/logo.svg" --output "$1/logo.png"
