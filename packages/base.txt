@@ -1,4 +1,4 @@
-# Installed by install.sh and checked by `cozy doctor`. Official repos only.
+# Installed by install.sh and checked by `cozy doctor`. aur.txt covers the names a distro's repositories lack.
 hyprland
 uwsm
 sddm
@@ -8,6 +8,7 @@ qt6-multimedia-ffmpeg
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 qt6-wayland
+qt6-declarative
 python
 python-jinja
 python-tomlkit
@@ -17,6 +18,8 @@ wlogout
 thunar
 btop
 wireplumber
+pipewire-pulse
+pipewire-alsa
 brightnessctl
 playerctl
 xdg-user-dirs
@@ -32,7 +35,9 @@ swayosd
 hyprpolkitagent
 pavucontrol
 network-manager-applet
+networkmanager
 blueman
+bluez
 bluez-utils
 udiskie
 gvfs
@@ -64,6 +69,7 @@ ffmpeg
 pacman-contrib
 nwg-displays
 power-profiles-daemon
+upower
 # Neovim with LazyVim: the picker, git UI and treesitter parsers need these.
 neovim
 git

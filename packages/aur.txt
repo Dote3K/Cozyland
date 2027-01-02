@@ -1,0 +1,10 @@
+# Where to get a package that the system's own repositories lack: name, then its AUR package.
+# CachyOS has all of these in its repositories; plain Arch does not.
+bibata-cursor-theme bibata-cursor-theme-bin
+wlogout wlogout
+mpvpaper mpvpaper
+zen-browser-bin zen-browser-bin
+brave-bin brave-bin
+localsend localsend-bin
+spotify spotify
+spicetify-cli spicetify-cli
