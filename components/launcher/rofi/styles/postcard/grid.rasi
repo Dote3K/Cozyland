@@ -33,8 +33,8 @@ listview {
 
 element {
 	orientation: vertical;
-	padding: 0.7em;
-	spacing: 0.6em;
+	padding: -2.6em 0.7em 0.7em 0.7em;
+	spacing: -2.7em;
 	border-radius: {{ (deco.rounding * 1.6) | round | int }}px;
 }
 
@@ -45,7 +45,6 @@ element selected.normal {
 
 element-icon {
 	size: 17em;
-	margin: -3.3em 0;
 	horizontal-align: 0.5;
 }
 

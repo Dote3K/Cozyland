@@ -16,10 +16,12 @@ listview {
 	fixed-columns: true;
 }
 
+/* Rofi gives an icon a square slot; previews are 16:9, so the empty part above and below is taken back here.
+   A negative margin on the icon itself would make rofi load the picture smaller and stretch it. */
 element {
 	orientation: vertical;
-	padding: 0.4em;
-	spacing: 0.4em;
+	padding: -1.9em 0.4em 0.4em 0.4em;
+	spacing: -1.9em;
 	border: {{ deco.border_size }}px;
 	border-color: transparent;
 }
@@ -28,10 +30,8 @@ element selected.normal {
 	border-color: @primary;
 }
 
-/* Rofi gives an icon a square slot; previews are 16:9, so the empty part above and below is taken back. */
 element-icon {
 	size: 12em;
-	margin: -2.3em 0;
 	horizontal-align: 0.5;
 }
 
