@@ -118,6 +118,7 @@ def _context(paths: Paths, p: Plan, unit: units.Unit) -> dict[str, Any]:
             "dots": str(paths.dots),
             "unit_src": str(unit.dir),
             "config": str(paths.config),
+            "home": str(Path.home()),
             "config_home": str(paths.config.parent),
             "data_home": os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share"),
             "state": str(paths.state),
@@ -201,11 +202,20 @@ def render(paths: Paths, p: Plan) -> Path:
                     spec = dict(spec)
                     spec["line"] = render_string(env, spec["line"], context, f"{unit.label} inject")
                     spec["file"] = render_string(env, spec["file"], context, f"{unit.label} inject")
+                    if "profiles" in spec:
+                        spec["profiles"] = render_string(env, spec["profiles"], context, f"{unit.label} inject")
                     injects.append(spec)
                 # For apps that cannot include another file: the whole file becomes a link into the build.
                 for spec in unit.manifest.get("link", []):
                     injects.append({key: render_string(env, str(spec[key]), context, f"{unit.label} link")
                                     for key in ("file", "source")} | {"link": True})
+                # For apps that watch the file itself: a link never changes, so they would miss a new build.
+                for spec in unit.manifest.get("copy", []):
+                    injects.append({key: render_string(env, str(spec[key]), context, f"{unit.label} copy")
+                                    for key in ("file", "source")} | {"copy": True})
+                for spec in unit.manifest.get("settings", []):
+                    injects.append({"file": render_string(env, spec["file"], context, f"{unit.label} settings"),
+                                    "settings": spec["values"]})
             except RenderError as err:
                 raise CozyError(f"{unit.label}: {err}") from err
             if (unit.dir / "hypr.lua").exists():

@@ -152,6 +152,8 @@ def drop_uninstalled(units: list[Unit], warnings: list[str], check=missing_packa
     kept = []
     for unit in units:
         lacking = [p for p in unit.packages if p in missing]
+        if lacking and unit.manifest.get("optional"):
+            continue
         if lacking:
             how = "install from the AUR:" if unit.manifest.get("aur") else "install: sudo pacman -S"
             warnings.append(f"{unit.label} disabled, {how} {' '.join(lacking)}")
