@@ -1,0 +1,16 @@
+{%- set sizes = [16, 22, 24, 32, 48, 64, 96] -%}
+[Icon Theme]
+Name=cozyland
+Comment=Papirus with folders in the theme's color
+Inherits={{ gtk.icons }},hicolor
+Directories={% for size in sizes %}{{ size }}x{{ size }}/places{{ "" if loop.last else "," }}{% endfor %}
+
+{% for size in sizes %}
+[{{ size }}x{{ size }}/places]
+Context=Places
+Size={{ size }}
+Type={{ "Scalable" if loop.last else "Fixed" }}
+MinSize={{ size }}
+MaxSize={{ 512 if loop.last else size }}
+
+{% endfor %}

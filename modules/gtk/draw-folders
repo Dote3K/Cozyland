@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+import re
+import sys
+from pathlib import Path
+
+PAPIRUS = Path("/usr/share/icons/Papirus")
+
+
+def fills(name: str) -> list[str]:
+    return re.findall(r"fill:(#[0-9a-f]{6})", (PAPIRUS / "48x48" / "places" / name).read_text())
+
+
+def scale(color: str, factor: float) -> str:
+    return "#" + "".join(f"{round(int(color[i:i + 2], 16) * factor):02x}" for i in (1, 3, 5))
+
+
+def main() -> None:
+    target, primary = Path(sys.argv[1]), sys.argv[2]
+    back, _, front = fills("folder-blue.svg")[:3]
+    symbol = fills("folder-blue-documents.svg")[-1]
+    # Papirus draws the back of a folder and its symbol as darker steps of the front.
+    swaps = {front: primary, back: scale(primary, 0.78), symbol: scale(primary, 0.35)}
+    for source in PAPIRUS.glob("[0-9][0-9]x[0-9][0-9]/places"):
+        folder = target / source.parent.name / "places"
+        folder.mkdir(parents=True, exist_ok=True)
+        for icon in source.iterdir():
+            drawn = icon.resolve().name
+            if "blue" in icon.name or not drawn.startswith(("folder-blue", "user-blue")):
+                continue
+            if not (folder / drawn).exists():
+                svg = (source / drawn).read_text()
+                for old, new in swaps.items():
+                    svg = svg.replace(old, new)
+                (folder / drawn).write_text(svg)
+            (folder / icon.name).symlink_to(drawn)
+
+
+main()

@@ -5,8 +5,13 @@ on_apply = [
 	"gsettings set org.gnome.desktop.interface color-scheme 'prefer-{{ gtk.scheme }}'",
 	# Read through xdg-desktop-portal by browsers and libadwaita apps that never load cozy's gtk.css.
 	"gsettings set org.gnome.desktop.interface accent-color '{{ colors.primary | accent_name }}'",
+	# Open GTK3 windows reload a theme only when its name changes.
 	"gsettings set org.gnome.desktop.interface gtk-theme '{{ gtk.theme }}'",
+	"gsettings set org.gnome.desktop.interface gtk-theme cozyland",
+	# Drawing in between gives open apps time to notice the first change.
 	"gsettings set org.gnome.desktop.interface icon-theme '{{ gtk.icons }}'",
+	"{{ paths.unit_src }}/draw-folders {{ paths.unit }}/icons '{{ colors.primary }}'",
+	"gsettings set org.gnome.desktop.interface icon-theme cozyland",
 	"gsettings set org.gnome.desktop.interface cursor-theme '{{ gtk.cursor }}'",
 	"gsettings set org.gnome.desktop.interface cursor-size {{ gtk.cursor_size }}",
 	"gsettings set org.gnome.desktop.interface font-name '{{ font.ui }} {{ font.size }}'",
@@ -18,13 +23,16 @@ on_apply = [
 XCURSOR_THEME = "{{ gtk.cursor }}"
 XCURSOR_SIZE = "{{ gtk.cursor_size }}"
 
-# GTK reads one user stylesheet per version; cozy imports its themed file at the top of each.
+[[link]]
+file = "{{ paths.data_home }}/themes/cozyland"
+source = "{{ paths.unit }}/gtk-theme"
+
+[[link]]
+file = "{{ paths.data_home }}/icons/cozyland"
+source = "{{ paths.unit }}/icons"
+
+# libadwaita ignores the GTK theme and only reads the user's stylesheet.
 [[inject]]
 file = "{{ paths.config_home }}/gtk-4.0/gtk.css"
 line = '@import url("file://{{ paths.unit }}/gtk4.css");'
-comment = "/* {} */"
-
-[[inject]]
-file = "{{ paths.config_home }}/gtk-3.0/gtk.css"
-line = '@import url("file://{{ paths.unit }}/gtk3.css");'
 comment = "/* {} */"
