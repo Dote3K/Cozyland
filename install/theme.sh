@@ -19,9 +19,10 @@ closing() {
 		warn "run $repo/install.sh again to retry"
 	fi
 	say "All done! Press SUPER + / to see the keybinds"
-	command -v zen-browser >/dev/null && say "Zen: open it once, run 'cozy apply', then restart it"
-	command -v spicetify >/dev/null && say "Spotify: log in once, then run 'cozy spotify fix'"
 	$install_packages || return 0
+	! picked tailscale || say "Tailscale: run 'sudo tailscale up --operator=$USER' to log in"
+	! picked github-cli || say "GitHub CLI: run 'gh auth login' to log in"
+	! picked networkmanager-openvpn || say "OpenVPN: run 'nmcli connection import type openvpn file FILE.ovpn' to add a connection"
 	say "reboot, then pick \"Hyprland (uwsm-managed)\" on the login screen"
 	if ! $assume_yes; then
 		read -r -p ":: Reboot now? [y/N] " reply

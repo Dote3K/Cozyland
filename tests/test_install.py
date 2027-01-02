@@ -1,4 +1,5 @@
 import fcntl
+import json
 import os
 import pty
 import re
@@ -107,6 +108,20 @@ class InstallTest(unittest.TestCase):
             stub.write_text(original.replace('case "$1" in', f'case "$1" in\n-Si) echo "Version         : {version}" ;;'))
             output = self._install("--yes", "--dry-run").stdout
             self.assertEqual(f"needs Hyprland 0.57, your repos only have {version}" in output, warned, output)
+
+    def test_app_settings_fill_in_only_what_is_missing(self) -> None:
+        config = self.root / "config"
+        config.mkdir()
+        (config / "mimeapps.list").write_text("[Default Applications]\ntext/html=mine.desktop\n")
+        (config / "chromium").mkdir()
+        (self.root / "bin" / "xdg-mime").write_text('#!/bin/bash\necho "$*" >> "$LOG"\n')
+        (self.root / "bin" / "xdg-mime").chmod(0o755)
+        self._system(f'source "$repo/install/apps.sh"; config_home={config}; gtk_colors chromium; gtk_colors net.imput.helium; '
+                     'open_with kitty.desktop text/html x-scheme-handler/http; open_with absent.desktop text/html')
+        self.assertEqual(list((config / "chromium").iterdir()), [])
+        preferences = config / "net.imput.helium" / "Default" / "Preferences"
+        self.assertEqual(json.loads(preferences.read_text())["extensions"]["theme"]["system_theme"], 1)
+        self.assertEqual((self.root / "log").read_text(), "default kitty.desktop x-scheme-handler/http\n")
 
     def test_helpers_get_their_own_flags(self) -> None:
         self.assertIn("--provides=no", self._system("helper_flags paru"))

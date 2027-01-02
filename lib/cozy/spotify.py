@@ -185,9 +185,12 @@ def fix(paths: Paths) -> list[str]:
         _spicetify("config")
     apps = _apps(paths)
     if apps is None:
-        raise CozyError("spicetify cannot find Spotify; install it, start it once, then run this again")
-    if not Path(_setting(paths, "prefs_path")).is_file():
-        raise CozyError("Spotify has no settings yet; start it once, then run this again")
+        raise CozyError("spicetify cannot find Spotify; install it, then run this again")
+    prefs = Path(_setting(paths, "prefs_path") or paths.config.parent / "spotify" / "prefs")
+    if not prefs.is_file():
+        # spicetify only needs the file to be there, and Spotify fills it in on its first start.
+        prefs.parent.mkdir(parents=True, exist_ok=True)
+        prefs.touch()
     changes = []
     if _take_ownership(apps.parent):
         changes.append(f"you now own {apps.parent}")

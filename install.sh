@@ -72,7 +72,7 @@ if [[ ! -f "$repo/packages/base.txt" ]]; then
 	exec bash "$repo/install.sh" "${args[@]}"
 fi
 
-for part in common check hardware packages aur services config theme choices tui wizard; do
+for part in common check hardware packages aur apps services config theme choices tui wizard; do
 	# shellcheck source=/dev/null
 	source "$repo/install/$part.sh"
 done
@@ -118,7 +118,11 @@ if $install_packages; then
 	aur_step
 fi
 config_step
-! $install_packages || services_step
+if $install_packages; then
+	services_step
+	app_settings_step
+fi
 theme_step
+! $install_packages || spotify_step
 changing=false
 closing
