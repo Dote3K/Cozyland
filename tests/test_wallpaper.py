@@ -98,6 +98,19 @@ class SourceTest(unittest.TestCase):
         self.assertEqual([p.name for p in fetched], ["a.png"])
         self.assertEqual(download.call_args.args[0]["download_url"], "u/a")
 
+    def test_prepare_gives_the_login_screen_the_default_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = Paths(dots=DOTS, config=root, state=root, cache=root, hypr_config=root)
+            for name in ("a.png", "default-b.png"):
+                (root / name).touch()
+            with mock.patch.object(wallpaper, "theme_dir", return_value=root):
+                wallpaper.prepare(paths)
+                self.assertEqual((root / "wallpaper").resolve().name, "default-b.png")
+                wallpaper._link_current(paths, root / "a.png")
+                wallpaper.prepare(paths)
+            self.assertEqual((root / "wallpaper").resolve().name, "a.png")
+
     def test_restore_fetches_only_the_default_first(self) -> None:
         listing = [{"name": "alley.jpg", "type": "file", "download_url": "u/a", "sha": "x"},
                    {"name": "default-bookshelf.jpg", "type": "file", "download_url": "u/b", "sha": "y"}]

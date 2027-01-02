@@ -57,6 +57,7 @@ def cmd_wallpaper(paths: Paths, args: argparse.Namespace) -> int:
         name, _ = wallpaper.current_theme(paths)
         for path in wallpaper.fetch(name):
             print(f"cozy: downloaded {path}")
+        wallpaper.prepare(paths)
         print(f"cozy: wallpapers for {name} are in {wallpaper.theme_dir(name)}")
         return 0
     if args.what == "restore":

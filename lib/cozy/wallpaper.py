@@ -160,20 +160,28 @@ def current_theme(paths: Paths) -> tuple[str, dict[str, Any]]:
     return name, load_theme(paths, name)
 
 
+def _first(theme_name: str) -> Path | None:
+    available = images(theme_name)
+    return next((p for p in available if is_default(p.name)), available[0] if available else None)
+
+
+def prepare(paths: Paths) -> None:
+    # Before the first login nothing has set a wallpaper, yet the login screen already shows one.
+    image = _first(current_theme(paths)[0])
+    if image and not (paths.state / "wallpaper").exists():
+        _link_current(paths, image)
+
+
 def restore(paths: Paths) -> Path:
     name, _ = current_theme(paths)
     saved = state.load(paths).get("wallpaper", {}).get(name)
     if saved and Path(saved).exists():
         image = Path(saved)
     else:
-        available = images(name)
-        if not any(is_default(p.name) for p in available) and (paths.dots / "themes" / name).is_dir():
+        if not any(is_default(p.name) for p in images(name)) and (paths.dots / "themes" / name).is_dir():
             fetch(name, only_default=True)
-            available = images(name)
-        picks = [p for p in available if is_default(p.name)] or available
-        if picks:
-            image = picks[0]
-        else:
+        image = _first(name)
+        if image is None:
             raise CozyError(f"theme {name} has no wallpapers; put images in {theme_dir(name)}")
     show(paths, name, image)
     return image

@@ -61,7 +61,7 @@ def setup(paths: Paths, assume_yes: bool = False) -> list[str]:
             print(f"cozy: keeping {manager}; switch later with: sudo systemctl enable --force sddm.service")
     done = []
     if steps:
-        if not sys.stdin.isatty():
+        if not sys.stdin.isatty() and subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode != 0:
             raise CozyError("the login screen needs sudo once; run in a terminal: cozy sddm setup")
         print("cozy: setting up the login screen needs root once; cozy runs this with sudo (enter your password):")
         for step in steps:
