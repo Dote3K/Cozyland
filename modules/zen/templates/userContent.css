@@ -1,0 +1,40 @@
+@-moz-document url-prefix("about:") {
+	:root {
+		--cozy-bg: -moz-dialog;
+		--cozy-fg: -moz-dialogtext;
+		--cozy-primary: SelectedItem;
+		--cozy-on-primary: SelectedItemText;
+		--cozy-surface: color-mix(in srgb, var(--cozy-fg) 9%, var(--cozy-bg));
+		--cozy-overlay: color-mix(in srgb, var(--cozy-fg) 22%, var(--cozy-bg));
+
+		--zen-primary-color: var(--cozy-primary) !important;
+		--zen-colors-primary: var(--cozy-surface) !important;
+		--zen-colors-secondary: var(--cozy-surface) !important;
+		--zen-colors-tertiary: var(--cozy-bg) !important;
+		--zen-colors-border: var(--cozy-overlay) !important;
+		--zen-settings-background: var(--cozy-bg) !important;
+		--zen-preferences-button-background: var(--cozy-surface) !important;
+		--in-content-page-background: var(--cozy-bg) !important;
+		--in-content-page-color: var(--cozy-fg) !important;
+		--background-color-canvas: var(--cozy-bg) !important;
+		--background-color-box: color-mix(in srgb, var(--cozy-fg) 5%, var(--cozy-bg)) !important;
+		--text-color: var(--cozy-fg) !important;
+		--color-accent-primary: var(--cozy-primary) !important;
+		--color-accent-primary-hover: color-mix(in srgb, var(--cozy-primary) 85%, var(--cozy-fg)) !important;
+		--color-accent-primary-active: color-mix(in srgb, var(--cozy-primary) 75%, var(--cozy-fg)) !important;
+		--color-accent-primary-selected: var(--cozy-primary) !important;
+		--button-text-color-primary: var(--cozy-on-primary) !important;
+		--button-background-color: var(--cozy-surface) !important;
+	}
+
+	*|button,
+	moz-button,
+	dialog::part(dialog-button) {
+		--button-background-color-primary: var(--cozy-primary) !important;
+		--button-background-color-primary-hover: color-mix(in srgb, var(--cozy-primary) 88%, var(--cozy-fg)) !important;
+		--button-background-color-primary-active: color-mix(in srgb, var(--cozy-primary) 76%, var(--cozy-fg)) !important;
+		--button-text-color-primary: var(--cozy-on-primary) !important;
+		--button-text-color-primary-hover: var(--cozy-on-primary) !important;
+		--button-text-color-primary-active: var(--cozy-on-primary) !important;
+	}
+}

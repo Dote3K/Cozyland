@@ -1,0 +1,20 @@
+default = true
+
+[[inject]]
+profiles = "{{ paths.config_home }}/zen/*/prefs.js"
+file = "chrome/userChrome.css"
+line = '@import url("file://{{ paths.unit }}/userChrome.css");'
+comment = "/* {} */"
+
+[[inject]]
+profiles = "{{ paths.config_home }}/zen/*/prefs.js"
+file = "chrome/userContent.css"
+line = '@import url("file://{{ paths.unit }}/userContent.css");'
+comment = "/* {} */"
+
+# Without this Zen never reads either stylesheet.
+[[inject]]
+profiles = "{{ paths.config_home }}/zen/*/prefs.js"
+file = "user.js"
+line = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+comment = "// {}"

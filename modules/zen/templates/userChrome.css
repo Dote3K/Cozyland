@@ -1,0 +1,106 @@
+/* System colors come from cozy's GTK theme, so open windows follow a theme change; this file is only read at startup. */
+/* InactiveCaption is the GTK headerbar; -moz-headerbar turns transparent in a focused window. */
+:root {
+	--cozy-bg: -moz-dialog;
+	--cozy-bg-alt: InactiveCaption;
+	--cozy-fg: -moz-dialogtext;
+	--cozy-primary: SelectedItem;
+	--cozy-on-primary: SelectedItemText;
+	--cozy-surface: color-mix(in srgb, var(--cozy-fg) 9%, var(--cozy-bg));
+	--cozy-overlay: color-mix(in srgb, var(--cozy-fg) 22%, var(--cozy-bg));
+
+	--zen-primary-color: var(--cozy-primary) !important;
+	--zen-themed-toolbar-bg-transparent: var(--cozy-bg-alt) !important;
+	--zen-colors-primary: var(--cozy-surface) !important;
+	--zen-colors-secondary: var(--cozy-surface) !important;
+	--zen-colors-tertiary: var(--cozy-bg-alt) !important;
+	--zen-colors-hover-bg: var(--cozy-surface) !important;
+	--zen-colors-primary-foreground: var(--cozy-fg) !important;
+	--zen-colors-border: var(--cozy-overlay) !important;
+	--zen-colors-border-contrast: var(--cozy-overlay) !important;
+	--zen-colors-input-bg: var(--cozy-surface) !important;
+	--zen-urlbar-background: var(--cozy-bg) !important;
+	--zen-dialog-background: var(--cozy-bg) !important;
+	--zen-in-content-dialog-background: var(--cozy-bg) !important;
+	--zen-settings-background: var(--cozy-bg) !important;
+	--zen-browser-content-background: var(--cozy-bg) !important;
+	--zen-toolbar-element-bg: var(--cozy-surface) !important;
+	--zen-toolbar-element-bg-hover: var(--cozy-surface) !important;
+	--zen-input-border-color: var(--cozy-overlay) !important;
+	--zen-compact-mode-toolbar-background: var(--cozy-bg-alt) !important;
+	--zen-compact-mode-toolbar-acrylic-background: var(--cozy-bg-alt) !important;
+	--zen-little-window-container-background: var(--cozy-bg-alt) !important;
+	--zen-little-window-open-background: var(--cozy-surface) !important;
+	--zen-little-window-open-color: var(--cozy-fg) !important;
+	--zen-little-window-open-space-color: var(--cozy-primary) !important;
+	--zen-little-window-open-shortcut-background: var(--cozy-bg) !important;
+	--zen-accent-button-background: var(--cozy-primary) !important;
+	--zen-accent-button-color: var(--cozy-on-primary) !important;
+	--zen-border-radius: {{ deco.rounding }}px !important;
+{% for size in [4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20] %}
+	--zen-border-radius-{{ size }}: {{ [size, deco.rounding] | min }}px !important;
+{% endfor %}
+
+	--toolbox-textcolor: var(--cozy-fg) !important;
+	--toolbar-color: var(--cozy-fg) !important;
+	--toolbar-field-color: var(--cozy-fg) !important;
+	--toolbar-field-background-color: var(--cozy-surface) !important;
+	--toolbar-field-focus-color: var(--cozy-fg) !important;
+	--toolbar-field-focus-background-color: var(--cozy-bg) !important;
+	--tab-selected-textcolor: var(--cozy-fg) !important;
+	--tab-selected-bgcolor: var(--cozy-surface) !important;
+	--tabpanel-background-color: var(--cozy-bg) !important;
+	--arrowpanel-background: var(--cozy-bg-alt) !important;
+	--arrowpanel-color: var(--cozy-fg) !important;
+	--arrowpanel-border-color: var(--cozy-overlay) !important;
+	--panel-separator-color: var(--cozy-surface) !important;
+	--urlbarView-highlight-background: var(--cozy-surface) !important;
+	--urlbarView-highlight-color: var(--cozy-fg) !important;
+}
+
+/* Zen sets these again below the root. */
+:root,
+#browser,
+#urlbar,
+#navigator-toolbox,
+#tabbrowser-tabs,
+.zen-browser-generic-background {
+	--zen-main-browser-background: var(--cozy-bg-alt) !important;
+	--zen-main-browser-background-old: var(--cozy-bg-alt) !important;
+	--zen-main-browser-background-toolbar: var(--cozy-bg-alt) !important;
+	--zen-main-browser-background-toolbar-old: var(--cozy-bg-alt) !important;
+	--zen-native-inner-radius: {{ deco.rounding }}px !important;
+	--border-radius-small: {{ [4, deco.rounding] | min }}px !important;
+	--border-radius-medium: {{ [10, deco.rounding] | min }}px !important;
+	--border-radius-large: {{ [16, deco.rounding] | min }}px !important;
+	--tab-border-radius: {{ [8, deco.rounding] | min }}px !important;
+	--toolbarbutton-border-radius: {{ [6, deco.rounding] | min }}px !important;
+	--urlbar-icon-border-radius: {{ [6, deco.rounding] | min }}px !important;
+	--urlbar-inner-border-radius: {{ [8, deco.rounding] | min }}px !important;
+	--arrowpanel-border-radius: {{ [12, deco.rounding] | min }}px !important;
+	--panel-border-radius: {{ [12, deco.rounding] | min }}px !important;
+}
+
+.urlbar-background {
+	--zen-urlbar-background-base: var(--cozy-bg-alt) !important;
+	--zen-urlbar-background-transparent: var(--cozy-bg-alt) !important;
+}
+
+#tabbrowser-tabpanels browser[type="content"] {
+	background-color: var(--cozy-bg) !important;
+}
+
+.zen-toast {
+	color: var(--cozy-on-primary) !important;
+}
+
+*|button,
+moz-button,
+dialog::part(dialog-button) {
+	--button-background-color-primary: var(--cozy-primary) !important;
+	--button-background-color-primary-hover: color-mix(in srgb, var(--cozy-primary) 88%, var(--cozy-fg)) !important;
+	--button-background-color-primary-active: color-mix(in srgb, var(--cozy-primary) 76%, var(--cozy-fg)) !important;
+	--button-text-color-primary: var(--cozy-on-primary) !important;
+	--button-text-color-primary-hover: var(--cozy-on-primary) !important;
+	--button-text-color-primary-active: var(--cozy-on-primary) !important;
+}
