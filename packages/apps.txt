@@ -1,21 +1,26 @@
 # Applications offered by install.sh: group | packages | label | note | on by default
 # The first package names the entry for --apps.
+# spicetify-cli needs libatomic to build, which its AUR package does not say.
 Browsers | firefox | Firefox | | yes
 Browsers | zen-browser-bin | Zen Browser | uses the cozyland theme | no
+Browsers | helium-browser-bin | Helium | Chromium without Google services | no
 Browsers | chromium | Chromium | | no
 Browsers | brave-bin | Brave | | no
-Editors | code | VS Code | Code - OSS, uses the cozyland theme | no
-Editors | zed | Zed | uses the cozyland theme | no
+Development | code | VS Code | Code - OSS, uses the cozyland theme | no
+Development | zed | Zed | uses the cozyland theme | no
+Development | github-cli | GitHub CLI | the gh command | no
 Media | mpv | mpv | video player | yes
 Media | loupe | Loupe | image viewer | yes
 Media | obs-studio | OBS Studio | screen recording and streaming | no
-Media | spotify spicetify-cli | Spotify | uses the cozyland theme (via Spicetify) | no
+Media | spotify spicetify-cli libatomic | Spotify | uses the cozyland theme (via Spicetify) | no
 Files | file-roller thunar-archive-plugin | File Roller | archive manager, works from Thunar's menu | yes
 Files | papers | Papers | PDF viewer | yes
 Files | libreoffice-fresh | LibreOffice | | no
 Files | localsend | LocalSend | share files between devices on the same network | no
 Chat | discord | Discord | | no
 Chat | telegram-desktop | Telegram | | no
+Network | tailscale | Tailscale | VPN between your own devices | no
+Network | networkmanager-openvpn | OpenVPN | connects through the network menu | no
 Graphics | gimp | GIMP | | no
 Graphics | inkscape | Inkscape | | no
 Games | steam | Steam | turns on the multilib repo | no

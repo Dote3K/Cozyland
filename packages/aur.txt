@@ -5,6 +5,7 @@ wlogout wlogout
 mpvpaper mpvpaper
 zen-browser-bin zen-browser-bin
 brave-bin brave-bin
+helium-browser-bin helium-browser-bin
 localsend localsend-bin
 spotify spotify
 spicetify-cli spicetify-cli
