@@ -22,6 +22,9 @@
 @define-color headerbar_bg_color {{ colors.bg_alt }};
 @define-color headerbar_fg_color {{ colors.fg }};
 @define-color headerbar_border_color {{ colors.surface }};
+@define-color sidebar_border_color {{ colors.surface }};
+@define-color borders {{ colors.surface }};
+@define-color unfocused_borders {{ colors.surface }};
 @define-color headerbar_backdrop_color {{ colors.bg_alt }};
 @define-color sidebar_bg_color {{ colors.bg_alt }};
 @define-color sidebar_fg_color {{ colors.fg }};
@@ -44,4 +47,64 @@ popover,
 tooltip,
 .csd decoration {
 	border-radius: {{ deco.rounding }}px;
+}
+
+/* adw-gtk3 writes its line color and item radius into each rule, so no color variable reaches them. */
+separator,
+separator:backdrop,
+.titlebar:not(headerbar) separator:backdrop {
+	background-color: {{ colors.surface }};
+}
+
+paned > separator,
+paned > separator:backdrop {
+	background-image: image({{ colors.surface }});
+}
+
+paned > separator.wide,
+paned > separator.wide:backdrop {
+	background-image: image({{ colors.surface }}), image({{ colors.surface }});
+}
+
+frame > border,
+.frame,
+.frame:backdrop,
+menu,
+.menu,
+.context-menu,
+popover.background,
+.csd popover.background,
+treeview.view header button,
+treeview.view header button:backdrop,
+treeview ~ scrollbar.vertical,
+actionbar > revealer > box,
+filechooser .dialog-action-box,
+.source-list {
+	border-color: {{ colors.surface }};
+}
+
+.csd menu,
+.csd .menu,
+.csd .context-menu,
+menubar > menuitem menu:dir(ltr),
+menubar > menuitem menu:dir(rtl) {
+	border-radius: {{ deco.rounding }}px;
+}
+
+menu menuitem,
+.menu menuitem,
+.context-menu menuitem,
+menubar > menuitem,
+menubar > menuitem menu:dir(ltr) menuitem,
+menubar > menuitem menu:dir(rtl) menuitem,
+modelbutton.flat,
+.view:selected,
+.view:selected:focus,
+iconview:selected,
+iconview:selected:focus,
+.sidebar row,
+scrolledwindow list row,
+notebook > header tab.reorderable-page,
+window.background:not(.solid-csd):not(.csd) > notebook > header tab {
+	border-radius: {{ [deco.rounding, 9] | min }}px;
 }
