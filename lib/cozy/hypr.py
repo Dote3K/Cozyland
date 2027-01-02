@@ -33,6 +33,8 @@ def verify(dots: Path, build_dir: Path) -> list[str]:
         result = subprocess.run(
             ["Hyprland", "--verify-config", "-c", str(config)],
             capture_output=True, text=True, cwd="/", timeout=60,
+            # Hyprland refuses to start without one, and a chroot of a new install has none.
+            env={**os.environ, "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR") or tmp},
         )
     if result.returncode == 0:
         return []
