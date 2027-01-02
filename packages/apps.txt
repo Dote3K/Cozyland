@@ -1,23 +1,22 @@
 # Applications offered by install.sh: group | packages | label | note | on by default
 # The first package names the entry for --apps.
 Browsers | firefox | Firefox | | yes
-Browsers | zen-browser-bin | Zen Browser | follows the cozy theme | no
+Browsers | zen-browser-bin | Zen Browser | uses the cozyland theme | no
 Browsers | chromium | Chromium | | no
 Browsers | brave-bin | Brave | | no
-Editors | code | VS Code (open source) | follows the cozy theme | no
-Editors | zed | Zed | follows the cozy theme | no
+Editors | code | VS Code | Code - OSS, uses the cozyland theme | no
+Editors | zed | Zed | uses the cozyland theme | no
 Media | mpv | mpv | video player | yes
 Media | loupe | Loupe | image viewer | yes
-Media | obs-studio | OBS Studio | recording and streaming | no
-Media | spotify spicetify-cli | Spotify | themed after one more step | no
-Files and documents | file-roller thunar-archive-plugin | File Roller | archives, also in Thunar's menu | yes
-Files and documents | papers | Papers | PDF viewer | yes
-Files and documents | libreoffice-fresh | LibreOffice | | no
-Files and documents | localsend | LocalSend | share files with nearby devices | no
+Media | obs-studio | OBS Studio | screen recording and streaming | no
+Media | spotify spicetify-cli | Spotify | uses the cozyland theme (via Spicetify) | no
+Files | file-roller thunar-archive-plugin | File Roller | archive manager, works from Thunar's menu | yes
+Files | papers | Papers | PDF viewer | yes
+Files | libreoffice-fresh | LibreOffice | | no
+Files | localsend | LocalSend | share files between devices on the same network | no
 Chat | discord | Discord | | no
 Chat | telegram-desktop | Telegram | | no
-Graphics and games | gimp | GIMP | | no
-Graphics and games | inkscape | Inkscape | | no
-Graphics and games | steam | Steam | turns on the multilib repository | no
-Languages | fcitx5 fcitx5-configtool fcitx5-gtk fcitx5-qt fcitx5-unikey | Fcitx 5 with Unikey | Vietnamese typing | no
-Languages | noto-fonts noto-fonts-cjk | Noto fonts | Chinese, Japanese, Korean and more | no
+Graphics | gimp | GIMP | | no
+Graphics | inkscape | Inkscape | | no
+Games | steam | Steam | turns on the multilib repo | no
+Fonts | noto-fonts noto-fonts-cjk | Noto fonts | fonts for Chinese, Japanese and Korean | no

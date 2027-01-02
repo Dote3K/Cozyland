@@ -1,6 +1,7 @@
 import fcntl
 import os
 import pty
+import re
 import select
 import struct
 import subprocess
@@ -21,7 +22,7 @@ STUBS = {
     "paru": "exit 1",
     "pacman": """case "$1" in
 -T) shift; printf '%s\\n' "$@"; exit 127 ;;
--Slq) printf '%s\\n' $REPOS ;;
+-Slq) printf '%s\\n' ${REPOS:-hyprland} ;;
 *) exit 1 ;;
 esac""",
 }
@@ -51,7 +52,8 @@ class InstallTest(unittest.TestCase):
                               stdin=subprocess.DEVNULL)
 
     def _system(self, script: str, **env: str) -> list[str]:
-        prelude = f'set -euo pipefail; repo="{ROOT}"; die() {{ exit 1; }}; source "$repo/install/system.sh"; '
+        prelude = f'set -euo pipefail; repo="{ROOT}"; for part in common hardware packages aur; do ' \
+                  'source "$repo/install/$part.sh"; done; assume_yes=true; '
         result = subprocess.run(["bash", "-c", prelude + script], env=self.env | env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout.split("\n")[:-1]
@@ -68,7 +70,7 @@ class InstallTest(unittest.TestCase):
         self._untouched()
 
     def test_refuses_unknown_names_and_missing_terminal(self) -> None:
-        for args in (["--theme", "nope"], ["--apps", "nope"], ["--nope"], ["--theme"], []):
+        for args in (["--theme", "nope"], ["--apps", "nope"], ["--aur-helper", "nope"], ["--nope"], ["--theme"], []):
             self.assertNotEqual(self._install(*args).returncode, 0, args)
         self._untouched()
 
@@ -98,6 +100,26 @@ class InstallTest(unittest.TestCase):
         stub.write_text("#!/bin/bash\nexit 1\n")
         self.assertEqual(self._system("steam_drivers"), ["vulkan-swrast", "lib32-vulkan-swrast"])
 
+    def test_helpers_get_their_own_flags(self) -> None:
+        self.assertIn("--provides=no", self._system("helper_flags paru"))
+        self.assertIn("--provides=false", self._system("helper_flags yay"))
+        self.assertNotIn("--skipreview", self._system("helper_flags yay"))
+
+    def test_helper_follows_what_is_installed(self) -> None:
+        self.assertIn("AUR helper     paru", self._install("--yes", "--dry-run").stdout)
+        self.assertIn("AUR helper     yay", self._install("--yes", "--dry-run", "--aur-helper", "yay").stdout)
+        (self.root / "bin" / "paru").rename(self.root / "bin" / "yay")
+        self.env["PATH"] = f"{self.root}/bin:{self._path_without('paru')}"
+        self.assertIn("AUR helper     yay", self._install("--yes", "--dry-run").stdout)
+
+    def _path_without(self, name: str) -> str:
+        folder = self.root / "usr"
+        folder.mkdir()
+        for tool in Path("/usr/bin").iterdir():
+            if tool.name != name:
+                (folder / tool.name).symlink_to(tool)
+        return str(folder)
+
     def test_app_list_is_well_formed(self) -> None:
         keys = []
         for line in read_list("apps.txt"):
@@ -107,11 +129,11 @@ class InstallTest(unittest.TestCase):
             keys.append(fields[1].split()[0])
         self.assertEqual(len(keys), len(set(keys)))
 
-    def _drive(self, keys: str) -> tuple[str, int]:
+    def _drive(self, keys: str, rows: int = 25, cols: int = 80) -> tuple[str, int]:
         pid, fd = pty.fork()
         if pid == 0:
             os.execve(ROOT / "install.sh", ["install.sh", "--dry-run"], self.env)
-        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 25, 80, 0, 0))
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
         output = ""
 
         def read_until(text: str, start: int) -> None:
@@ -125,30 +147,51 @@ class InstallTest(unittest.TestCase):
                         return
             self.assertIn(text, output[start:])
 
-        read_until("q quit", 0)
+        read_until("quit", 0)
         for key in keys:
             start = len(output)
             os.write(fd, key.encode())
-            read_until("nothing was changed" if key == "q" or "Ready" in output[-4000:] and key == "\r" else "q quit", start)
+            read_until("nothing was changed" if key == "q" or "Summary" in output[-9000:] and key == "\r" else "quit", start)
         return output, os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
 
     def test_wizard_keeps_choices_and_changes_nothing(self) -> None:
-        output, status = self._drive("k\r \rb\r\r\r")
+        output, status = self._drive("k\r \rb\rj\r\r\r")
         self.assertEqual(status, 0)
         summary = output[output.rindex("Theme   "):]
         self.assertIn("Rosé Pine", summary)
         self.assertNotIn("Firefox", summary)
         self.assertIn("mpv", summary)
+        self.assertIn("AUR helper     yay", summary)
         self._untouched()
 
     def test_wizard_always_shows_the_cursor(self) -> None:
         apps = len(read_list("apps.txt"))
         output, _ = self._drive("\r" + "j" * apps + "k" * apps + "q")
-        frames = [f for f in output.split("\x1b[H") if "Applications" in f and "q quit" in f]
+        frames = [f for f in output.split("\x1b[H") if "Apps  " in f and "q quit" in f]
         self.assertGreater(len(frames), 2 * apps)
         for frame in frames:
             self.assertIn("> [", frame)
             self.assertLessEqual(frame.count("\n"), 24)
+
+    def test_wizard_in_full_color_fits_the_window(self) -> None:
+        self.env |= {"TERM": "xterm-256color", "COLORTERM": "truecolor"}
+        apps = len(read_list("apps.txt"))
+        for rows, cols in ((26, 90), (60, 200)):
+            output, status = self._drive("j\r" + "j" * apps + "\r\r\r\r", rows, cols)
+            self.assertEqual(status, 0)
+            for frame in output.split("\x1b[?2026h")[1:]:
+                for row, col, text in re.findall(r"\x1b\[(\d+);(\d+)H([^\x1b]*(?:\x1b\[[\d;]*m[^\x1b]*)*)", frame):
+                    width = len(re.sub(r"\x1b\[[\d;]*m", "", text))
+                    self.assertLessEqual(int(row), rows)
+                    self.assertLessEqual(int(col) + width - 1, cols)
+        self._untouched()
+
+    def test_every_theme_has_the_colors_the_wizard_uses(self) -> None:
+        names = "bg bg_alt surface overlay fg fg_muted fg_subtle primary secondary accent warning".split()
+        show = f'source "$repo/install/tui.sh"; tui_colors "$repo/themes"; for t in "$repo"/themes/*/; do t="$(basename "$t")"; ' \
+               f'for c in {" ".join(names)}; do echo "$t.$c ${{TUI_COLORS[$t.$c]:-missing}}"; done; done'
+        for line in self._system(show):
+            self.assertRegex(line, r" \d+;\d+;\d+$")
 
     def test_wizard_can_be_left_at_once(self) -> None:
         output, status = self._drive("q")
