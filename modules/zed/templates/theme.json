@@ -1,0 +1,143 @@
+{%- set ansi_names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"] -%}
+{%- set clear = colors.bg ~ "00" -%}
+{%- set hover = colors.bg | mix(colors.surface, 0.6) -%}
+{%- set style = {
+  "background": ui.bg_dark,
+  "surface.background": ui.bg_dark,
+  "elevated_surface.background": ui.float,
+  "panel.background": ui.bg_dark,
+  "panel.focused_border": none,
+  "panel.indent_guide": ui.indent,
+  "panel.indent_guide_hover": ui.indent_scope,
+  "panel.indent_guide_active": ui.indent_scope,
+  "pane.focused_border": none,
+  "pane_group.border": colors.surface,
+  "border": colors.surface,
+  "border.variant": colors.surface,
+  "border.focused": colors.primary,
+  "border.selected": colors.primary,
+  "border.transparent": clear,
+  "border.disabled": colors.surface,
+  "element.background": colors.surface,
+  "element.hover": colors.surface | mix(colors.overlay, 0.5),
+  "element.active": colors.overlay,
+  "element.selected": colors.surface | mix(colors.overlay, 0.5),
+  "element.disabled": colors.surface,
+  "drop_target.background": colors.primary ~ "33",
+  "ghost_element.background": clear,
+  "ghost_element.hover": hover,
+  "ghost_element.active": colors.surface,
+  "ghost_element.selected": colors.surface,
+  "ghost_element.disabled": clear,
+  "text": colors.fg,
+  "text.muted": colors.fg_muted,
+  "text.placeholder": colors.fg_subtle,
+  "text.disabled": colors.fg_subtle,
+  "text.accent": colors.primary,
+  "icon": colors.fg_muted,
+  "icon.muted": colors.fg_subtle,
+  "icon.disabled": colors.overlay,
+  "icon.placeholder": colors.fg_subtle,
+  "icon.accent": colors.primary,
+  "link_text.hover": colors.accent,
+  "title_bar.background": ui.bg_dark,
+  "title_bar.inactive_background": ui.bg_dark,
+  "status_bar.background": ui.statusline,
+  "toolbar.background": ui.bg,
+  "tab_bar.background": ui.bg_dark,
+  "tab.inactive_background": ui.bg_dark,
+  "tab.active_background": ui.bg,
+  "search.match_background": ui.search,
+  "scrollbar.thumb.background": colors.overlay ~ "80",
+  "scrollbar.thumb.hover_background": colors.overlay,
+  "scrollbar.thumb.border": clear,
+  "scrollbar.track.background": clear,
+  "scrollbar.track.border": clear,
+  "editor.background": ui.bg,
+  "editor.foreground": colors.fg,
+  "editor.gutter.background": ui.bg,
+  "editor.subheader.background": ui.bg_dark,
+  "editor.active_line.background": ui.cursorline ~ "80",
+  "editor.highlighted_line.background": ui.cursorline,
+  "editor.line_number": ui.line_nr,
+  "editor.active_line_number": ui.line_nr_active,
+  "editor.invisible": ui.line_nr,
+  "editor.indent_guide": ui.indent,
+  "editor.indent_guide_active": ui.indent_scope,
+  "editor.wrap_guide": ui.indent,
+  "editor.active_wrap_guide": ui.indent_scope,
+  "editor.document_highlight.read_background": ui.reference,
+  "editor.document_highlight.write_background": ui.reference,
+  "editor.document_highlight.bracket_background": ui.reference,
+  "terminal.background": colors.bg,
+  "terminal.foreground": colors.fg,
+  "terminal.bright_foreground": colors.fg,
+  "terminal.dim_foreground": colors.fg_subtle,
+  "terminal.ansi.background": colors.bg,
+} -%}
+{%- for name in ansi_names -%}
+  {%- set _ = style.update({
+    "terminal.ansi." ~ name: colors.ansi[loop.index0],
+    "terminal.ansi.bright_" ~ name: colors.ansi[loop.index0 + 8],
+    "terminal.ansi.dim_" ~ name: colors.ansi[loop.index0] | mix(colors.bg, 0.4),
+  }) -%}
+{%- endfor -%}
+{%- for names, color, tint in [
+  (["error", "deleted"], ui.error, ui.diff_delete),
+  (["warning", "modified", "conflict"], ui.warn, ui.warn_bg),
+  (["success", "created"], ui.added, ui.diff_add),
+  (["info", "renamed"], ui.info, ui.info_bg),
+  (["hint", "predictive"], colors.fg_subtle, ui.hint_bg),
+  (["hidden", "ignored", "unreachable"], colors.fg_subtle, ui.bg_dark),
+] -%}
+  {%- for name in names -%}
+    {%- set _ = style.update({name: color, name ~ ".background": tint, name ~ ".border": tint}) -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- set code = {} -%}
+{%- for role, scopes in {
+  "comment": ["comment", "comment.doc"],
+  "keyword": ["keyword", "attribute", "preproc", "label", "function.decorator"],
+  "function": ["function", "function.method"],
+  "builtin": ["variable.special", "function.builtin"],
+  "string": ["string", "text.literal"],
+  "escape": ["string.escape", "string.special"],
+  "regex": ["string.regex", "link_uri", "link_text", "string.special.symbol"],
+  "type": ["type", "enum", "type.builtin"],
+  "constant": ["constant", "boolean", "variant"],
+  "number": ["number"],
+  "parameter": ["variable.parameter"],
+  "property": ["property", "variable.member"],
+  "variable": ["variable", "primary", "embedded", "emphasis", "emphasis.strong"],
+  "operator": ["operator", "punctuation.special"],
+  "punctuation": ["punctuation", "punctuation.bracket", "punctuation.delimiter", "punctuation.list_marker"],
+  "module": ["namespace", "module"],
+  "tag": ["tag"],
+  "constructor": ["constructor"],
+}.items() -%}
+  {%- for scope in scopes -%}
+    {%- set _ = code.update({scope: {
+      "color": syntax[role],
+      "font_style": "italic" if role == "comment" or scope in ("emphasis", "link_text", "variable.special") else none,
+      "font_weight": 700 if scope == "emphasis.strong" else none,
+    }}) -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- set _ = code.update({
+  "title": {"color": colors.primary, "font_style": none, "font_weight": 700},
+  "hint": {"color": colors.fg_subtle, "font_style": none, "font_weight": none},
+  "predictive": {"color": colors.fg_subtle, "font_style": "italic", "font_weight": none},
+}) -%}
+{%- set accents = [colors.primary, colors.secondary, colors.accent, colors.warning, colors.success, colors.error] -%}
+{%- set players = [{"cursor": colors.fg, "background": colors.primary, "selection": colors.selection}] -%}
+{%- for color in accents[1:] -%}
+  {%- set _ = players.append({"cursor": color, "background": color, "selection": colors.bg | mix(color, 0.25)}) -%}
+{%- endfor -%}
+{%- set _ = style.update({"accents": accents, "players": players, "syntax": code}) -%}
+
+{{ {
+  "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
+  "name": "cozyland",
+  "author": "cozyland",
+  "themes": [{"name": "cozyland", "appearance": gtk.scheme, "style": style}],
+} | tojson(indent=2) }}

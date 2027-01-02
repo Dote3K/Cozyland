@@ -1,0 +1,11 @@
+default = true
+optional = true
+packages = ["zed"]
+
+[[copy]]
+file = "{{ paths.config_home }}/zed/themes/cozyland.json"
+source = "{{ paths.unit }}/theme.json"
+
+[[settings]]
+file = "{{ paths.config_home }}/zed/settings.json"
+values = { theme = "cozyland" }
