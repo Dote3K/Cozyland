@@ -1,9 +1,12 @@
+import json
 import tempfile
 import time
 import unittest
 from pathlib import Path
 
 from cozy import build
+from cozy.apply import finish_pending
+from cozy.paths import Paths
 
 
 class BuildTest(unittest.TestCase):
@@ -42,6 +45,15 @@ class BuildTest(unittest.TestCase):
     def test_no_previous_without_active(self) -> None:
         self.make("1")
         self.assertIsNone(build.previous(self.state))
+
+    def test_apply_steps_missed_outside_a_session_run_once(self) -> None:
+        target, log = self.make("1"), self.state / "log"
+        (target / "on_apply.json").write_text(json.dumps([f"echo ran >> {log}"]))
+        build.activate(self.state, target)
+        paths = Paths(dots=self.state, config=self.state, state=self.state, cache=self.state, hypr_config=self.state)
+        self.assertEqual(finish_pending(paths), [])
+        self.assertEqual(finish_pending(paths), [])
+        self.assertEqual(log.read_text(), "ran\n")
 
 
 if __name__ == "__main__":

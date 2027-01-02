@@ -3,6 +3,8 @@ import os
 import shlex
 import shutil
 import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -273,9 +275,7 @@ def _switch(paths: Paths, target: Path) -> list[str]:
     changes += autostart.sync(paths, _read_json(target / "autostart.json", []))
     changes += inject.apply_all(paths, injects) + services.sync(old, services.read(target))
     if hypr.in_session():
-        for command in _read_json(target / "on_apply.json", []):
-            if subprocess.run(command, shell=True, capture_output=True).returncode != 0:
-                changes.append(f"failed: {command}")
+        changes += _run_on_apply(target)
         meta = _read_json(target / "meta.json", {})
         old_meta = _read_json(previous / "meta.json", {}) if previous else {}
         new_services = set(services.read(target)) - set(old)
@@ -284,6 +284,24 @@ def _switch(paths: Paths, target: Path) -> list[str]:
             subprocess.Popen([str(paths.dots / "bin" / "cozy"), "wallpaper", "restore"], start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return changes
+
+
+def _run_on_apply(target: Path) -> list[str]:
+    changes = []
+    for command in _read_json(target / "on_apply.json", []):
+        if subprocess.run(command, shell=True, capture_output=True).returncode != 0:
+            changes.append(f"failed: {command}")
+    (target / "on_apply.done").touch()
+    return changes
+
+
+def finish_pending(paths: Paths) -> list[str]:
+    # An apply outside a session, such as the installer's, has no desktop to talk to yet.
+    with _lock(paths):
+        target = build.current(paths.state)
+        if target is None or (target / "on_apply.done").exists():
+            return []
+        return _run_on_apply(target)
 
 
 def _write_env(paths: Paths, env: dict[str, str]) -> list[str]:
@@ -303,13 +321,19 @@ def _read_json(path: Path, default: Any) -> Any:
     return json.loads(path.read_text()) if path.exists() else default
 
 
-def apply(paths: Paths, dry_run: bool = False) -> Result:
+@contextmanager
+def _lock(paths: Paths) -> Iterator[None]:
     import fcntl
 
     # Wallpaper changes re-apply in the background; quick successive changes must not swap builds concurrently.
     paths.state.mkdir(parents=True, exist_ok=True)
     with open(paths.state / "apply.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def apply(paths: Paths, dry_run: bool = False) -> Result:
+    with _lock(paths):
         return _apply(paths, dry_run)
 
 

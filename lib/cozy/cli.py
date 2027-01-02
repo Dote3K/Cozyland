@@ -288,8 +288,10 @@ def cmd_reset(paths: Paths, args: argparse.Namespace) -> int:
 
 def cmd_startup(paths: Paths, args: argparse.Namespace) -> int:
     from . import modes, startup
+    from .apply import finish_pending
 
     modes.restore(paths)
+    finish_pending(paths)
     startup.welcome(paths)
     return 0
 
