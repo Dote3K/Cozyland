@@ -176,7 +176,8 @@ aur_install() {
 		FAILED+=("$@")
 		return 0
 	}
-	[[ "$helper" != */paru ]] || flags+=(--removemake)
+	# aur.txt already names the exact package, so paru need not offer its -git variants.
+	[[ "$helper" != */paru ]] || flags+=(--removemake --provides=no)
 	if $assume_yes; then
 		flags+=(--noconfirm)
 		[[ "$helper" != */paru ]] || flags+=(--skipreview)
