@@ -1,0 +1,8 @@
+#!/bin/sh
+# Open apps reload a theme only when its name changes, and miss a name that changes back at once.
+schema=org.gnome.desktop.interface
+for key in gtk-theme icon-theme; do
+	name=cozyland
+	[ "$(gsettings get $schema $key)" = "'cozyland'" ] && name=cozyland-alt
+	gsettings set $schema $key $name
+done
