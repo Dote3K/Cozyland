@@ -106,8 +106,6 @@ link() {
 	say "linked $link_path -> $target"
 }
 
-# --- choices
-
 theme_field() { sed -nE "s/^$2 = \"([^\"]+)\".*/\1/p" "$repo/themes/$1/theme.toml" | head -1; }
 
 swatch() {
@@ -244,8 +242,6 @@ wizard() {
 	tui_close
 }
 
-# --- steps
-
 packages_step() {
 	local key wanted extra=()
 	phase="updating the system"
@@ -364,8 +360,6 @@ closing() {
 		[[ ! "$reply" =~ ^[Yy] ]] || systemctl reboot
 	fi
 }
-
-# --- run
 
 preflight
 mapfile -t theme_names < <(for dir in "$repo"/themes/*/; do basename "$dir"; done)
