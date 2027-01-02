@@ -1,3 +1,4 @@
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ def _hypr(color: str, alpha: float = 1.0) -> str:
     return f"rgba({color.lstrip('#')}{round(alpha * 255):02x})"
 
 
+@cache
 def environment() -> jinja2.Environment:
     env = jinja2.Environment(
         undefined=jinja2.StrictUndefined,
@@ -40,9 +42,14 @@ def environment() -> jinja2.Environment:
     return env
 
 
+@cache
+def _compiled(env: jinja2.Environment, text: str) -> jinja2.Template:
+    return env.from_string(text)
+
+
 def render_string(env: jinja2.Environment, text: str, context: dict[str, Any], name: str = "<string>") -> str:
     try:
-        return env.from_string(text).render(context)
+        return _compiled(env, text).render(context)
     except jinja2.TemplateError as err:
         line = getattr(err, "lineno", None)
         where = f"{name}:{line}" if line else name
