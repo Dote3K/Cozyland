@@ -14,6 +14,7 @@ class UserConfig:
     components: dict[str, Any] = field(default_factory=dict)
     modules: dict[str, Any] = field(default_factory=dict)
     palette: str = "theme"
+    aur_helper: str = ""
 
 
 PALETTES = ("theme", "wallpaper", "hybrid")
@@ -38,6 +39,7 @@ def load_user_config(path: Path) -> UserConfig:
         components=data.get("components", {}),
         modules=data.get("modules", {}),
         palette=data.get("palette", UserConfig.palette),
+        aur_helper=data.get("aur_helper", UserConfig.aur_helper),
     )
 
 

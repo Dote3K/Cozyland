@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import CozyError, modes, stills, wallpaper
+from . import CozyError, modes, pacman, stills, wallpaper
 from .actions import load as load_actions
 from .config import load_icons, load_user_config
 from .paths import Paths
@@ -317,7 +317,7 @@ class Menu:
 
     def suggest_install(self, package: str) -> None:
         # cozy never installs packages itself; the command lands in the clipboard instead.
-        command = f"sudo pacman -S --needed {package}"
+        command = pacman.install_command(self.paths, package)
         subprocess.run(["wl-copy"], input=command.encode())
         self.spawn(f"notify-send -a cozyland 'Install {package}' '{command}  (copied to the clipboard)'")
 
@@ -382,7 +382,7 @@ class Menu:
             count = updates.cached(self.paths)
             if count is not None:
                 label += " (up to date)" if count == 0 else f" ({count})"
-        command = f"sudo pacman -Syu; {self.cozy} updates --refresh >/dev/null"
+        command = f"{pacman.upgrade_command(self.paths)}; {self.cozy} updates --refresh >/dev/null"
         return Item(label, self.i("package"), self.in_terminal(command, hold=True))
 
     def power_mode(self) -> Item | None:

@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, state, stills
+from . import CozyError, pacman, state, stills
 from .config import load_user_config
 from .paths import Paths
 
@@ -108,7 +108,7 @@ def _command(paths: Paths, image: Path) -> str:
     if "wallpaper.video" not in actions:
         raise CozyError("the wallpaper component cannot play videos")
     if not shutil.which("mpvpaper"):
-        raise CozyError("video wallpapers need mpvpaper; install: sudo pacman -S mpvpaper")
+        raise CozyError(f"video wallpapers need mpvpaper; install: {pacman.install_command(paths, 'mpvpaper')}")
     # The still fades in with the usual transition, so the screen is never empty while mpv starts.
     still = actions["wallpaper.set"].replace("{path}", shlex.quote(str(stills.still(image, paths.cache))))
     return f"{still}; {actions['wallpaper.video'].replace('{path}', shlex.quote(str(image)))}"

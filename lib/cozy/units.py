@@ -147,7 +147,8 @@ def missing_packages(names: list[str]) -> set[str]:
     return set(result.stdout.split())
 
 
-def drop_uninstalled(units: list[Unit], warnings: list[str], check=missing_packages) -> list[Unit]:
+def drop_uninstalled(units: list[Unit], warnings: list[str], check=missing_packages,
+                     helper: str | None = None) -> list[Unit]:
     missing = check(sorted({p for u in units for p in u.packages}))
     kept = []
     for unit in units:
@@ -155,7 +156,10 @@ def drop_uninstalled(units: list[Unit], warnings: list[str], check=missing_packa
         if lacking and unit.manifest.get("optional"):
             continue
         if lacking:
-            how = "install from the AUR:" if unit.manifest.get("aur") else "install: sudo pacman -S"
+            if helper:
+                how = f"install: {helper} -S"
+            else:
+                how = "install from the AUR:" if unit.manifest.get("aur") else "install: sudo pacman -S"
             warnings.append(f"{unit.label} disabled, {how} {' '.join(lacking)}")
             continue
         kept.append(unit)

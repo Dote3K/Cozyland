@@ -64,7 +64,8 @@ class CommandTest(unittest.TestCase):
             self.assertEqual(wallpaper._command(self.paths, Path("/w/v.mp4")), "set /c/still.png; video /w/v.mp4")
 
     def test_videos_without_mpvpaper_name_the_package(self) -> None:
-        with mock.patch("shutil.which", return_value=None), self.assertRaisesRegex(CozyError, "pacman -S mpvpaper"):
+        with mock.patch("shutil.which", return_value=None), mock.patch("cozy.pacman.install_command", return_value="get mpvpaper"), \
+                self.assertRaisesRegex(CozyError, "install: get mpvpaper"):
             wallpaper._command(self.paths, Path("/w/v.mp4"))
 
 

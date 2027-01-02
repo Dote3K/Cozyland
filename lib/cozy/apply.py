@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import CozyError, autostart, build, hypr, inject, services, stills, units
+from . import CozyError, autostart, build, hypr, inject, pacman, services, stills, units
 from .color import roles, scheme
 from .actions import inline as inline_actions
 from .actions import inline_json
@@ -73,7 +73,7 @@ def plan(paths: Paths, check_packages=units.missing_packages) -> Plan:
     tokens = current_tokens(paths, config, warnings)
     selected = units.components(paths, config.components, warnings) + units.modules(paths, config.modules, warnings)
     selected = units.drop_conflicts(selected, warnings)
-    selected = units.drop_uninstalled(selected, warnings, check_packages)
+    selected = units.drop_uninstalled(selected, warnings, check_packages, pacman.aur_helper(paths))
     selected = units.drop_unmet(selected, warnings)
     return Plan(config.theme, tokens, selected, warnings, load_icons(paths), config.palette)
 

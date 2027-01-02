@@ -4,7 +4,7 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
-from . import CozyError, build, hypr
+from . import CozyError, build, hypr, pacman
 from .apply import plan
 from .paths import Paths
 
@@ -36,7 +36,7 @@ def check_hyprland(paths: Paths) -> tuple[str, str]:
 def check_packages(paths: Paths) -> tuple[str, str]:
     missing = missing_packages(packages(paths))
     if missing:
-        return FAIL, f"missing packages, install with:\n    sudo pacman -S --needed {' '.join(missing)}"
+        return FAIL, f"missing packages, install with:\n    {pacman.install_command(paths, *missing)}"
     return OK, "all base packages installed"
 
 

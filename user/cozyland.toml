@@ -7,6 +7,9 @@ theme = "tokyonight"
 # or "hybrid" (the theme's backgrounds and text, accents from the wallpaper).
 # palette = "theme"
 
+# What the update menu and install hints use: "paru" or "yay". By default, the one that is installed.
+# aur_helper = "paru"
+
 # Any base16/base24 scheme can become a theme: cozy theme import scheme.yaml
 
 # Swap or tune a component. `impl = "none"` turns a role off.

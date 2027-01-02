@@ -58,6 +58,8 @@ class UnitsTest(unittest.TestCase):
         mods[0].manifest["aur"] = True
         units.drop_uninstalled(mods, warnings, check=lambda names: {"cliphist"})
         self.assertIn("from the AUR: cliphist", warnings[-1])
+        units.drop_uninstalled(mods, warnings, check=lambda names: {"cliphist"}, helper="yay")
+        self.assertIn("yay -S cliphist", warnings[-1])
 
 
     def test_requires_drops_module_without_role(self) -> None:
