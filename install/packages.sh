@@ -71,6 +71,7 @@ packages_step() {
 	begin "System update"
 	if grep -qx steam <<<"$(picked_apps)"; then enable_multilib || true; fi
 	update_system
+	! old_hyprland || die "cozyland needs Hyprland $HYPRLAND_MIN, your repos only have $(hyprland_version)"
 
 	begin "Packages"
 	if chosen notifier; then

@@ -1,5 +1,15 @@
 # shellcheck shell=bash
 
+HYPRLAND_MIN=0.57
+
+hyprland_version() { LC_ALL=C pacman -Si hyprland 2>/dev/null | awk '/^Version/ {print $3; exit}'; }
+
+old_hyprland() {
+	local version
+	version="$(hyprland_version)"
+	[[ -n "$version" ]] && (($(vercmp "$version" "$HYPRLAND_MIN") < 0))
+}
+
 preflight() {
 	((EUID)) || die "run this as your normal user, not root"
 	command -v pacman >/dev/null || die "cozyland only supports Arch-based systems"
@@ -20,9 +30,8 @@ foreign_session() {
 }
 
 notices() {
-	local id name found=()
-	id="$(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}")"
-	[[ "$id" == *manjaro* ]] && echo "Manjaro updates late; cozyland needs Hyprland 0.57"
+	local name found=()
+	old_hyprland && echo "cozyland needs Hyprland $HYPRLAND_MIN, your repos only have $(hyprland_version)"
 	for name in hypr waybar rofi swaync wlogout kitty gtk-3.0 gtk-4.0 nvim; do
 		[[ -e "$config_home/$name" ]] && found+=("$name")
 	done

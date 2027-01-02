@@ -100,6 +100,14 @@ class InstallTest(unittest.TestCase):
         stub.write_text("#!/bin/bash\nexit 1\n")
         self.assertEqual(self._system("steam_drivers"), ["vulkan-swrast", "lib32-vulkan-swrast"])
 
+    def test_warns_only_when_the_repos_have_an_old_hyprland(self) -> None:
+        stub = self.root / "bin" / "pacman"
+        original = stub.read_text()
+        for version, warned in (("0.55.4-1", True), ("0.57.0-1", False), ("0.100.1-1", False)):
+            stub.write_text(original.replace('case "$1" in', f'case "$1" in\n-Si) echo "Version         : {version}" ;;'))
+            output = self._install("--yes", "--dry-run").stdout
+            self.assertEqual(f"needs Hyprland 0.57, your repos only have {version}" in output, warned, output)
+
     def test_helpers_get_their_own_flags(self) -> None:
         self.assertIn("--provides=no", self._system("helper_flags paru"))
         self.assertIn("--provides=false", self._system("helper_flags yay"))
