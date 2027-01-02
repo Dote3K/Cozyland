@@ -30,6 +30,7 @@ hl.config({
 		},
 		blur = {
 			enabled = d.blur,
+			popups = true,
 			size = d.blur_size,
 			passes = d.blur_passes,
 			variant = d.blur_style,
