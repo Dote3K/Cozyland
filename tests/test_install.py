@@ -141,6 +141,15 @@ class InstallTest(unittest.TestCase):
         self.assertIn("mpv", summary)
         self._untouched()
 
+    def test_wizard_always_shows_the_cursor(self) -> None:
+        apps = len(read_list("apps.txt"))
+        output, _ = self._drive("\r" + "j" * apps + "k" * apps + "q")
+        frames = [f for f in output.split("\x1b[H") if "Applications" in f and "q quit" in f]
+        self.assertGreater(len(frames), 2 * apps)
+        for frame in frames:
+            self.assertIn("> [", frame)
+            self.assertLessEqual(frame.count("\n"), 24)
+
     def test_wizard_can_be_left_at_once(self) -> None:
         output, status = self._drive("q")
         self.assertEqual(status, 0)

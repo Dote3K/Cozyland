@@ -132,17 +132,17 @@ _tui_draw() {
 		fi
 	done
 
-	local height=$((rows - 7))
+	local height=$((rows - 8))
 	# One row above the cursor keeps a group's heading visible at the top of the list.
 	((at - 1 < top)) && top=$((at > 0 ? at - 1 : 0))
 	((at >= top + height)) && top=$((at - height + 1))
 	printf -v line '%*s' "$((cols - 4))" ""
 	out=$'\e[H\e[K\n  \e[1mcozyland\e[0m  '"$title"$'  \e[2m'"$TUI_STEP"$'\e[0m\e[K\n  \e[2m'"${line// /-}"$'\e[0m\e[K\n'
 	out+="  ${hint:0:cols-3}"$'\e[K\n\e[K\n'
-	for ((i = top; i < top + height - 1; i++)); do
+	for ((i = top; i < top + height; i++)); do
 		out+="${body[i]:-}"$'\e[K\n'
 	done
-	((top + height - 1 < ${#body[@]})) && out+=$'    \e[2m(more below)\e[0m'
+	((top + height < ${#body[@]})) && out+=$'    \e[2m(more below)\e[0m'
 	case "$mode" in
 	check) keys="arrows move   space select   enter $next   esc back   q quit" ;;
 	radio) keys="arrows move   enter $next   esc back   q quit" ;;
