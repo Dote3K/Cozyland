@@ -55,5 +55,7 @@ aur_step() {
 	$assume_yes || say "AUR packages are user-made, check the PKGBUILD before accepting"
 	for name in "${from_aur[@]}"; do
 		"$aur_helper" -S "${flags[@]}" "$name" || FAILED+=("$name")
+		# yay also installs the debug symbols that makepkg splits off.
+		! installed "$name-debug" || sudo pacman -Rns --noconfirm "$name-debug"
 	done
 }
