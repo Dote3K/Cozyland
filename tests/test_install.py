@@ -91,6 +91,13 @@ class InstallTest(unittest.TestCase):
         self.assertIn("nvidia-open-dkms", card("0x10de", "0x2484"))
         self.assertEqual(card("0x10de", "0x1b80"), ["mesa", "vulkan-nouveau"])
 
+    def test_steam_gets_the_driver_of_the_card(self) -> None:
+        stub = self.root / "bin" / "pacman"
+        stub.write_text('#!/bin/bash\n[[ "$1" == -Qq && "$2" == vulkan-radeon ]]\n')
+        self.assertEqual(self._system("steam_drivers"), ["lib32-vulkan-radeon"])
+        stub.write_text("#!/bin/bash\nexit 1\n")
+        self.assertEqual(self._system("steam_drivers"), ["vulkan-swrast", "lib32-vulkan-swrast"])
+
     def test_app_list_is_well_formed(self) -> None:
         keys = []
         for line in read_list("apps.txt"):

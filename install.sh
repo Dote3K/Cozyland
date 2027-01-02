@@ -255,8 +255,9 @@ packages_step() {
 	phase="installing packages"
 	mapfile -t wanted < <(read_list "$repo/packages/base.txt")
 	chosen gpu && wanted+=("${gpu[@]}")
-	# Otherwise pacman's default provider for jack is jack2, which bypasses PipeWire.
+	# Left to itself, pacman takes the first provider: jack2, which bypasses PipeWire, and a bare fallback font.
 	pacman -T jack >/dev/null || wanted+=(pipewire-jack)
+	pacman -T ttf-font >/dev/null || wanted+=(noto-fonts)
 	resolve "${wanted[@]}"
 	local from_aur=("${IN_AUR[@]}") lost=("${NOWHERE[@]}")
 	((${#IN_REPOS[@]} == 0)) || pacman_install "${IN_REPOS[@]}" || die "pacman could not install the cozyland packages"
@@ -266,6 +267,9 @@ packages_step() {
 		# shellcheck disable=SC2206
 		extra+=(${app_packages[$key]})
 	done < <(picked_apps)
+	if [[ " ${extra[*]} " == *" steam "* ]]; then
+		mapfile -t -O "${#extra[@]}" extra < <(steam_drivers)
+	fi
 	if ((${#extra[@]})); then
 		resolve "${extra[@]}"
 		from_aur+=("${IN_AUR[@]}") lost+=("${NOWHERE[@]}")

@@ -71,6 +71,15 @@ gpu_packages() {
 	done | tr ' ' '\n' | sort -u
 }
 
+# pacman would pick the NVIDIA driver for Steam on any card, as it comes first by name.
+steam_drivers() {
+	local name found=false
+	for name in vulkan-radeon vulkan-intel nvidia-utils vulkan-nouveau; do
+		installed "$name" && echo "lib32-$name" && found=true
+	done
+	$found || printf '%s\n' vulkan-swrast lib32-vulkan-swrast
+}
+
 network_manager_in_use() {
 	local unit
 	for unit in systemd-networkd iwd dhcpcd connman; do
