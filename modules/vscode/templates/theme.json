@@ -1,0 +1,131 @@
+{%- set palette = [
+  (colors.bg, ["editor.background", "editorGutter.background", "editorStickyScroll.background", "breadcrumb.background", "tab.activeBackground", "tab.unfocusedActiveBackground", "terminal.background", "input.background", "dropdown.background", "checkbox.background", "terminalCursor.background"]),
+  (ui.bg_dark, ["sideBar.background", "sideBarSectionHeader.background", "activityBar.background", "titleBar.activeBackground", "titleBar.inactiveBackground", "statusBar.background", "statusBar.noFolderBackground", "panel.background", "editorGroupHeader.tabsBackground", "tab.inactiveBackground", "tab.unfocusedInactiveBackground", "menu.background", "quickInput.background", "quickInputTitle.background", "editorWidget.background", "editorSuggestWidget.background", "editorHoverWidget.background", "notifications.background", "notificationCenterHeader.background", "dropdown.listBackground", "breadcrumbPicker.background", "peekViewEditor.background", "peekViewResult.background", "commandCenter.background", "textCodeBlock.background", "textBlockQuote.background", "debugToolBar.background", "surface.background", "agents.background", "agentsPanel.background", "agentsChatInput.background"]),
+  (colors.surface, ["sideBar.border", "activityBar.border", "titleBar.border", "statusBar.border", "panel.border", "tab.border", "editorGroup.border", "editorGroupHeader.tabsBorder", "sideBarSectionHeader.border", "panelSection.border", "menu.separatorBackground", "pickerGroup.border", "peekViewTitle.background", "list.activeSelectionBackground", "list.inactiveSelectionBackground", "list.focusBackground", "quickInputList.focusBackground", "editorSuggestWidget.selectedBackground", "menu.selectionBackground", "menubar.selectionBackground", "statusBarItem.hoverBackground", "statusBarItem.prominentBackground", "button.secondaryBackground", "keybindingLabel.background", "commandCenter.activeBackground", "inputOption.activeBackground", "editorStickyScrollHover.background", "chat.requestBubbleBackground", "activityBar.activeBackground"]),
+  (colors.overlay, ["input.border", "dropdown.border", "checkbox.border", "widget.border", "menu.border", "quickInput.border", "editorWidget.border", "editorSuggestWidget.border", "editorHoverWidget.border", "notifications.border", "notificationCenter.border", "notificationToast.border", "commandCenter.border", "button.secondaryHoverBackground", "editorWhitespace.foreground", "editorRuler.foreground", "surface.border", "agentsPanel.border", "agentsChatInput.border", "keybindingLabel.border"]),
+  (colors.fg, ["foreground", "editor.foreground", "editorCursor.foreground", "sideBarTitle.foreground", "sideBarSectionHeader.foreground", "activityBar.foreground", "tab.activeForeground", "tab.hoverForeground", "panelTitle.activeForeground", "menu.foreground", "menu.selectionForeground", "menubar.selectionForeground", "input.foreground", "dropdown.foreground", "quickInput.foreground", "quickInputList.focusForeground", "editorWidget.foreground", "editorSuggestWidget.foreground", "editorSuggestWidget.selectedForeground", "editorHoverWidget.foreground", "notifications.foreground", "notificationCenterHeader.foreground", "list.activeSelectionForeground", "list.inactiveSelectionForeground", "list.focusForeground", "list.hoverForeground", "terminal.foreground", "terminalCursor.foreground", "breadcrumb.focusForeground", "button.secondaryForeground", "statusBarItem.prominentForeground", "checkbox.foreground", "peekViewTitleLabel.foreground", "inputOption.activeForeground", "commandCenter.activeForeground", "surface.foreground", "agentsPanel.foreground", "agentsChatInput.foreground"]),
+  (colors.fg_muted, ["sideBar.foreground", "icon.foreground", "titleBar.activeForeground", "statusBar.foreground", "statusBar.noFolderForeground", "tab.inactiveForeground", "tab.unfocusedActiveForeground", "descriptionForeground", "commandCenter.foreground", "textPreformat.foreground", "peekViewResult.lineForeground", "keybindingLabel.foreground"]),
+  (colors.fg_subtle, ["disabledForeground", "input.placeholderForeground", "activityBar.inactiveForeground", "titleBar.inactiveForeground", "panelTitle.inactiveForeground", "tab.unfocusedInactiveForeground", "breadcrumb.foreground", "editorCodeLens.foreground", "editorInlayHint.foreground", "editorGhostText.foreground", "gitDecoration.ignoredResourceForeground", "peekViewTitleDescription.foreground", "agentsChatInput.placeholderForeground"]),
+  (colors.primary, ["focusBorder", "button.background", "badge.background", "activityBarBadge.background", "activityBar.activeBorder", "activityBarTop.activeBorder", "panelTitle.activeBorder", "tab.activeBorderTop", "progressBar.background", "list.highlightForeground", "editorSuggestWidget.highlightForeground", "quickInputList.focusHighlightForeground", "pickerGroup.foreground", "breadcrumb.activeSelectionForeground", "inputOption.activeBorder", "textLink.foreground", "notificationLink.foreground", "statusBarItem.remoteBackground", "extensionButton.prominentBackground", "peekView.border", "terminal.tab.activeBorder", "sash.hoverBorder", "editorLink.activeForeground", "editorLineNumber.activeForeground", "textBlockQuote.border", "agentsBadge.background", "agentsChatInput.focusBorder", "agentsNewSessionButton.background"]),
+  (colors.on_primary, ["button.foreground", "badge.foreground", "activityBarBadge.foreground", "statusBarItem.remoteForeground", "extensionButton.prominentForeground", "agentsBadge.foreground", "agentsNewSessionButton.foreground"]),
+  (colors.accent, ["textLink.activeForeground"]),
+  (ui.line_nr, ["editorLineNumber.foreground"]),
+  (ui.indent, ["editorIndentGuide.background1", "tree.indentGuidesStroke"]),
+  (ui.indent_scope, ["editorIndentGuide.activeBackground1"]),
+  (colors.selection, ["editor.selectionBackground", "terminal.selectionBackground", "selection.background"]),
+  (ui.search, ["editor.findMatchHighlightBackground", "peekViewEditor.matchHighlightBackground", "peekViewResult.matchHighlightBackground"]),
+  (ui.match, ["editorBracketMatch.border"]),
+  (ui.error, ["errorForeground", "editorError.foreground", "list.errorForeground", "editorOverviewRuler.errorForeground", "notificationsErrorIcon.foreground", "editorGutter.deletedBackground", "gitDecoration.deletedResourceForeground", "gitDecoration.stageDeletedResourceForeground", "gitDecoration.conflictingResourceForeground", "testing.iconFailed", "charts.red"]),
+  (ui.warn, ["editorWarning.foreground", "list.warningForeground", "editorOverviewRuler.warningForeground", "notificationsWarningIcon.foreground", "statusBar.debuggingBackground", "editorGutter.modifiedBackground", "gitDecoration.modifiedResourceForeground", "gitDecoration.stageModifiedResourceForeground", "charts.yellow"]),
+  (ui.on_search_current, ["statusBar.debuggingForeground"]),
+  (ui.info, ["editorInfo.foreground", "notificationsInfoIcon.foreground", "charts.blue"]),
+  (ui.added, ["editorGutter.addedBackground", "gitDecoration.addedResourceForeground", "gitDecoration.untrackedResourceForeground", "testing.iconPassed", "charts.green"]),
+  (colors.secondary, ["charts.purple"]),
+] -%}
+{%- set view = {} -%}
+{%- for color, keys in palette -%}
+  {%- for key in keys -%}{%- set _ = view.update({key: color}) -%}{%- endfor -%}
+{%- endfor -%}
+{%- set _ = view.update({
+  "button.hoverBackground": colors.primary | mix(colors.fg, 0.15),
+  "extensionButton.prominentHoverBackground": colors.primary | mix(colors.fg, 0.15),
+  "list.hoverBackground": colors.surface ~ "80",
+  "toolbar.hoverBackground": colors.surface,
+  "tab.hoverBackground": colors.bg,
+  "editor.lineHighlightBackground": ui.cursorline ~ "80",
+  "editor.lineHighlightBorder": colors.bg ~ "00",
+  "editor.inactiveSelectionBackground": colors.selection ~ "80",
+  "editor.selectionHighlightBackground": colors.primary ~ "2e",
+  "editor.wordHighlightBackground": colors.primary ~ "2e",
+  "editor.wordHighlightStrongBackground": colors.primary ~ "2e",
+  "editor.findMatchBackground": colors.warning ~ "80",
+  "editorBracketMatch.background": colors.bg ~ "00",
+  "editorOverviewRuler.border": colors.bg ~ "00",
+  "scrollbar.shadow": colors.bg ~ "00",
+  "widget.shadow": colors.bg_alt ~ "80",
+  "scrollbarSlider.background": colors.overlay ~ "80",
+  "scrollbarSlider.hoverBackground": colors.overlay ~ "b3",
+  "scrollbarSlider.activeBackground": colors.overlay,
+  "minimapSlider.background": colors.overlay ~ "40",
+  "minimapSlider.hoverBackground": colors.overlay ~ "60",
+  "minimapSlider.activeBackground": colors.overlay ~ "80",
+  "diffEditor.insertedTextBackground": colors.success ~ "33",
+  "diffEditor.insertedLineBackground": colors.success ~ "1f",
+  "diffEditor.removedTextBackground": colors.error ~ "33",
+  "diffEditor.removedLineBackground": colors.error ~ "1f",
+  "list.dropBackground": colors.primary ~ "33",
+  "editorGroup.dropBackground": colors.primary ~ "33",
+  "inputValidation.errorBackground": ui.error_bg,
+  "inputValidation.errorBorder": ui.error,
+  "inputValidation.warningBackground": ui.warn_bg,
+  "inputValidation.warningBorder": ui.warn,
+  "inputValidation.infoBackground": ui.info_bg,
+  "inputValidation.infoBorder": ui.info,
+}) -%}
+{%- for color in [colors.primary, colors.secondary, colors.accent, colors.warning, colors.success, colors.info] -%}
+  {%- set _ = view.update({"editorBracketHighlight.foreground" ~ loop.index: color}) -%}
+{%- endfor -%}
+{%- for name in ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White"] -%}
+  {%- set _ = view.update({"terminal.ansi" ~ name: colors.ansi[loop.index0], "terminal.ansiBright" ~ name: colors.ansi[loop.index0 + 8]}) -%}
+{%- endfor -%}
+{%- set tokens = [] -%}
+{%- for role, scopes in {
+  "variable": ["variable", "meta.embedded", "source"],
+  "punctuation": ["punctuation", "meta.brace"],
+  "operator": ["keyword.operator", "punctuation.accessor", "storage.type.function.arrow"],
+  "keyword": ["keyword", "storage", "storage.type", "storage.modifier", "keyword.operator.new", "keyword.operator.expression", "keyword.operator.logical.python", "entity.other.attribute-name.class.css", "entity.name.function.decorator", "punctuation.definition.list.begin.markdown"],
+  "string": ["string", "punctuation.definition.string", "markup.inline.raw", "markup.fenced_code"],
+  "escape": ["constant.character.escape", "punctuation.definition.template-expression", "punctuation.section.embedded"],
+  "regex": ["string.regexp", "markup.underline.link", "string.other.link"],
+  "number": ["constant.numeric", "keyword.other.unit"],
+  "constant": ["constant", "constant.language", "variable.other.constant", "variable.other.enummember", "support.constant"],
+  "function": ["entity.name.function", "support.function", "meta.function-call.generic"],
+  "builtin": ["support.function.builtin", "variable.language", "support.variable"],
+  "type": ["entity.name.type", "entity.name.class", "entity.other.inherited-class", "support.type", "support.class", "storage.type.java", "storage.type.cs"],
+  "module": ["entity.name.namespace", "entity.name.type.module", "entity.name.module"],
+  "parameter": ["variable.parameter"],
+  "property": ["variable.other.property", "variable.other.object.property", "support.type.property-name", "entity.other.attribute-name", "meta.object-literal.key", "support.variable.property"],
+  "tag": ["entity.name.tag", "punctuation.definition.tag"],
+  "constructor": ["entity.name.function.constructor"],
+}.items() -%}
+  {%- set _ = tokens.append({"scope": scopes, "settings": {"foreground": syntax[role]}}) -%}
+{%- endfor -%}
+{%- set _ = tokens.extend([
+  {"scope": ["comment", "punctuation.definition.comment"], "settings": {"foreground": syntax.comment, "fontStyle": "italic"}},
+  {"scope": ["markup.heading", "entity.name.section"], "settings": {"foreground": colors.primary, "fontStyle": "bold"}},
+  {"scope": ["markup.bold"], "settings": {"fontStyle": "bold"}},
+  {"scope": ["markup.italic"], "settings": {"fontStyle": "italic"}},
+  {"scope": ["markup.quote"], "settings": {"foreground": colors.fg_muted, "fontStyle": "italic"}},
+  {"scope": ["markup.inserted"], "settings": {"foreground": ui.added}},
+  {"scope": ["markup.deleted"], "settings": {"foreground": ui.removed}},
+  {"scope": ["markup.changed"], "settings": {"foreground": ui.changed}},
+  {"scope": ["invalid"], "settings": {"foreground": ui.error}},
+]) -%}
+
+{{ {
+  "$schema": "vscode://schemas/color-theme",
+  "name": "cozyland",
+  "type": gtk.scheme,
+  "semanticHighlighting": true,
+  "colors": view,
+  "tokenColors": tokens,
+  "semanticTokenColors": {
+    "variable": syntax.variable,
+    "parameter": syntax.parameter,
+    "property": syntax.property,
+    "function": syntax.function,
+    "method": syntax.function,
+    "function.defaultLibrary": syntax.builtin,
+    "namespace": syntax.module,
+    "class": syntax.type,
+    "interface": syntax.type,
+    "enum": syntax.type,
+    "type": syntax.type,
+    "typeParameter": syntax.type,
+    "enumMember": syntax.constant,
+    "variable.readonly": syntax.constant,
+    "macro": syntax.builtin,
+    "decorator": syntax.keyword,
+    "selfParameter": syntax.builtin,
+  },
+} | tojson(indent=2) }}

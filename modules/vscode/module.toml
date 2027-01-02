@@ -1,0 +1,11 @@
+default = true
+optional = true
+packages = ["code"]
+on_apply = ["{{ paths.unit_src }}/install-theme {{ paths.unit }}"]
+
+[[settings]]
+file = "{{ paths.config_home }}/Code - OSS/User/settings.json"
+[settings.values]
+"window.autoDetectColorScheme" = true
+"workbench.preferredDarkColorTheme" = "cozyland dark"
+"workbench.preferredLightColorTheme" = "cozyland light"

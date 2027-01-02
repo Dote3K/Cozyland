@@ -1,0 +1,13 @@
+{{ {
+  "name": "cozyland-theme",
+  "displayName": "cozyland",
+  "description": "Colors of the current cozyland theme",
+  "publisher": "cozyland",
+  "version": "1.0.0",
+  "engines": {"vscode": "*"},
+  "categories": ["Themes"],
+  "contributes": {"themes": [
+    {"id": "cozyland dark", "label": "cozyland dark", "uiTheme": "vs-dark", "path": "./theme.json", "_watch": true},
+    {"id": "cozyland light", "label": "cozyland light", "uiTheme": "vs", "path": "./theme.json", "_watch": true},
+  ]},
+} | tojson(indent=2) }}

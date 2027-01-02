@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
+<Metadata><Identity Language="en-US" Id="cozyland-theme" Version="1.0.0" Publisher="cozyland"/>
+<DisplayName>cozyland</DisplayName></Metadata>
+<Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>
+<Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json"/></Assets>
+</PackageManifest>
+"""
+
+
+def main() -> None:
+    unit = Path(sys.argv[1])
+    installed = list((Path.home() / ".vscode-oss" / "extensions").glob("cozyland.cozyland-theme-*"))
+    if not installed:
+        # VS Code ignores extension folders it did not install itself.
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp) / "cozyland.vsix"
+            with zipfile.ZipFile(package, "w") as archive:
+                archive.writestr("extension.vsixmanifest", MANIFEST)
+                for name in ("package.json", "theme.json"):
+                    archive.write(unit / name, f"extension/{name}")
+            subprocess.run(["code-oss", "--install-extension", str(package)], check=True)
+        return
+    theme = (unit / "theme.json").read_bytes()
+    for folder in installed:
+        # Written in place: VS Code watches this file and recolors open windows.
+        if (folder / "theme.json").read_bytes() != theme:
+            (folder / "theme.json").write_bytes(theme)
+
+
+main()
